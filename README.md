@@ -2,7 +2,7 @@
 
 A clean-room implementation of the CHAOS MR few-shot segmentation benchmark defined in
 [`spec/clean-room-benchmark-spec.md`](spec/clean-room-benchmark-spec.md) (SHA-256
-`9e3b35781986dfed6cbe29efa030959f9f3ff289f90f729abc9f59702ed84635`). Everything here is written from
+`2ead7046d43258342b3f60cf074654e4c5ac9f9e1b70c00cb9b93fee53718347`). Everything here is written from
 scratch: papers and earlier projects are specifications and evidence, not code to copy, import or run.
 No historical model or optimizer state is used.
 
@@ -16,9 +16,9 @@ Nothing in this repository authorizes a launch; each block's manifest is approve
 | `cleanroom/data/raw.py` | Raw T2SPIR DICOM + label PNG reader: stem matching, geometry checks, physical plane order, label map 0/63/126/189/252 → 0..4, unknown labels rejected (§1) |
 | `cleanroom/data/folds.py` | EP2 / ADNet CHAOST2 folds: five positions from 4f, last ID supports, others query (§1) |
 | `cleanroom/data/preprocess.py` | 256×256 half-pixel bilinear images, nearest masks (ties high), Setting-2 eligibility from native labels, per-scan z-score (eligible planes for training, all planes at evaluation), native reprojection (§1) |
-| `cleanroom/data/supervoxel3d.py` | 3D 26-neighbour Felzenszwalb per contiguous eligible run, physical edge weighting, scale 1/255, min size 5000, SSL pair pools (≥200 px on both planes) (§1) |
+| `cleanroom/data/supervoxel3d.py` | `ssl-admissibility-v2`: 3D 26-neighbour Felzenszwalb per contiguous eligible run on the patient-wide 0–255 graph image, physical edge weighting, scale 1/255, min size 5000; then a per-plane image-only body mask (`I_graph>10`, largest 8-connected component, holes filled) sets outside-body IDs to 0; SSL pair pools (≥200 post-mask px on both planes) (§1) |
 | `cleanroom/data/augment.py` | One-view gamma and centred zoom/rotation/translation with frozen parameters (§1) |
-| `cleanroom/data/manifest.py` | Frozen per-fold episode stream (p(SSL)=0.5), separate RNG derivations from seed 2024, validation of every draw (§1) |
+| `cleanroom/data/manifest.py` | Frozen per-fold episode stream (p(SSL)=0.5), separate RNG derivations from seed 2024; SSL proposals conditioned on admissibility at preparation time (support banks before and after the warp, warped query FG; ≤64 proposals per slot, rejections logged); validation of every frozen draw (§1) |
 | `cleanroom/models/encoder.py` | DeepLabV3-ResNet101 stride-8 + COCO ASPP (SHA-256 checked), fresh 1×1 projection + ReLU (§1) |
 | `cleanroom/models/alp.py` | Occupancy/bilinear projection, 4×4 train / 2×2 eval windows, >0.95 rule, FG global prototype, local-only BG bank, 20·cos scoring (§1) |
 | `cleanroom/train/loop.py` | SGD schedule, global clip 10, 10k base → 5k fork, atomic 1k checkpoints with RNG state, per-step journal, match25 with calibrated floor; arms `B00`, `B01` (§1–2) |
@@ -34,7 +34,7 @@ Data never enters this repository (CHAOS is CC BY-NC-SA 4.0). Download `CHAOS_Tr
 # tests (synthetic DICOM, no real data)
 python -m pytest -q
 # 1. per-patient cache and frozen manifests (Stage 1: right kidney held out, Setting 2)
-python scripts/prepare.py --raw <CHAOS>/Train_Sets/MR --out <work>/cache
+python scripts/prepare.py --raw <CHAOS>/Train_Sets/MR --out <work>/cache-v2   # fresh directory per SSL rule
 # 2. shared 10k base per fold, then each arm's 5k continuation
 python scripts/run.py base --cache <work>/cache --runs <work>/runs --fold 0
 python scripts/run.py arm  --cache <work>/cache --runs <work>/runs --fold 0 --arm B00

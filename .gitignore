@@ -1,7 +1,7 @@
 # Data and results never enter the repository (CHAOS is CC BY-NC-SA and stays on the training host)
-data/
-runs/
-cache/
+/data/
+/runs/
+/cache/
 *.dcm
 *.npz
 *.npy

@@ -14,7 +14,7 @@ from cleanroom.data import augment, manifest as mf
 from cleanroom.data.folds import ep2_fold
 from cleanroom.data.preprocess import nearest_index, prepare_eval_scan, prepare_training_scan, resize_image, resize_mask
 from cleanroom.data.raw import DataError, read_patient
-from cleanroom.data.supervoxel3d import contiguous_runs, felzenszwalb3d, region_map, ssl_pairs
+from cleanroom.data.supervoxel3d import body_mask, contiguous_runs, felzenszwalb3d, graph_image, region_map, ssl_pairs
 from cleanroom.eval.ep2 import counts, support_slice
 from cleanroom.eval.stats import report
 from cleanroom.models.alp import BankError, alp_logits, banks, project
@@ -53,6 +53,9 @@ def make_patient(root, pid, Z=12, H=64, seed=0, rk_planes=range(3, 6)):
         if i in rk_planes:
             lab[20:30, 44:56] = 126     # right kidney
         img = 100 + 300 * (lab > 0) + 50 * (lab == 252) + rng.normal(0, 5, (H, H))
+        air = np.ones((H, H), bool)
+        air[4:H - 4, 4:H - 4] = False   # body block; air outside (for the image-only body mask)
+        img[air] = np.abs(rng.normal(0, 2, int(air.sum())))
         stem = f"IMG-{pid:04d}-{order[i]:05d}"
         _write_plane(os.path.join(d, "DICOM_anon", stem + ".dcm"), np.clip(img, 0, 4000), z=8.0 * i)
         Image.fromarray(lab).save(os.path.join(d, "Ground", stem + ".png"))
@@ -119,9 +122,11 @@ def test_felzenszwalb_two_blocks_and_runs():
 
 def test_region_map_respects_gaps(raw):
     p = prepare_training_scan(read_patient(raw, 2), heldout=2)
-    regions, runs = region_map(p, min_size=500)
+    regions, runs, info = region_map(p, min_size=500)
     assert runs == [(0, 3), (6, 12)] and (regions[3:6] == -1).all()
-    assert not set(np.unique(regions[0:3])) & set(np.unique(regions[6:12]))  # no region spans the gap
+    e = np.concatenate([regions[0:3], regions[6:12]])
+    assert (e[:, :8, :] == 0).all() and (e[:, 24:232, 24:232] > 0).all()   # air masked to 0, body positive
+    assert not (set(np.unique(regions[0:3])) & set(np.unique(regions[6:12]))) - {0}  # no region spans the gap (0 = outside body)
     pairs = ssl_pairs(regions, runs)
     assert pairs and all(z + 1 < 12 and not (3 <= z <= 5 or 3 <= z + 1 <= 5) for v in pairs.values() for z in v)
 
@@ -154,15 +159,15 @@ def _fold_inputs(raw, pids):
     preps, regions, pools = {}, {}, {}
     for pid in pids:
         preps[pid] = prepare_training_scan(read_patient(raw, pid), heldout=2)
-        regions[pid], runs = region_map(preps[pid], min_size=500)
+        regions[pid], runs, _ = region_map(preps[pid], min_size=500)
         pools[pid] = ssl_pairs(regions[pid], runs, min_pixels=50)
     return preps, regions, pools
 
 
 def test_manifest_is_deterministic_and_valid(raw):
     preps, regions, pools = _fold_inputs(raw, [1, 2, 3])
-    e1, e2 = mf.build(0, preps, pools, 200), mf.build(0, preps, pools, 200)
-    assert mf.digest(e1) == mf.digest(e2) and mf.digest(e1) != mf.digest(mf.build(1, preps, pools, 200))
+    (e1, r1), (e2, _) = mf.build(0, preps, pools, regions, 200), mf.build(0, preps, pools, regions, 200)
+    assert mf.digest(e1) == mf.digest(e2) and mf.digest(e1) != mf.digest(mf.build(1, preps, pools, regions, 200)[0])
     assert 60 < sum(e["type"] == "ssl" for e in e1) < 140
     for e in e1:
         if e["type"] == "labeled":
@@ -170,7 +175,51 @@ def test_manifest_is_deterministic_and_valid(raw):
             assert preps[e["support"]["pid"]]["eligible"][e["support"]["plane"]]
         else:
             assert e["support"]["pid"] == e["query"]["pid"] and abs(e["support"]["plane"] - e["query"]["plane"]) == 1
-    assert mf.validate(e1[:40], preps, regions) == []
+    assert mf.validate(e1, preps, regions) == []
+    assert all(mf.ssl_admissible(e, preps, regions) is None for e in e1 if e["type"] == "ssl")
+
+
+def test_graph_image_and_body_mask():
+    img = np.random.default_rng(0).normal(size=(3, 8, 8))
+    g, (lo, hi) = graph_image(img, np.array([True, True, False]))
+    assert np.isclose(g[:2].min(), 0) and np.isclose(g[:2].max(), 255) and lo == img[:2].min()
+    with pytest.raises(ValueError):
+        graph_image(np.ones((2, 4, 4)), np.array([True, True]))
+    p = np.zeros((10, 10))
+    p[1:4, 1:4] = 50        # 9 px, first in raster order
+    p[6:9, 6:9] = 50        # 9 px tie -> first component wins
+    assert body_mask(p).sum() == 9 and body_mask(p)[2, 2]
+    ring = np.zeros((10, 10))
+    ring[2:8, 2:8] = 50
+    ring[4:6, 4:6] = 0      # enclosed hole is filled
+    assert body_mask(ring)[4:6, 4:6].all() and body_mask(ring).sum() == 36
+    assert not body_mask(np.zeros((5, 5))).any()
+
+
+def test_ssl_admissibility_rejects_and_conditions(raw):
+    preps, regions, pools = _fold_inputs(raw, [1, 2, 3])
+    eps, _ = mf.build(0, preps, pools, regions, 120)
+    # labeled episodes and episode types do not depend on the SSL pool or its rejections
+    small = {pid: (v if pid != 3 else {}) for pid, v in pools.items()}
+    eps2, _ = mf.build(0, preps, small, regions, 120)
+    assert [e["type"] for e in eps] == [e["type"] for e in eps2]
+    assert [e for e in eps if e["type"] == "labeled"] == [e for e in eps2 if e["type"] == "labeled"]
+    # a region filling the whole plane has no local BG window: every proposal fails, build stops at 64
+    full = {pid: np.where(r >= 0, 1, r).astype(np.int32) for pid, r in regions.items()}
+    fpools = {pid: {1: [z for z in range(r.shape[0] - 1) if (r[z] >= 0).all() and (r[z + 1] >= 0).all()]}
+              for pid, r in full.items()}
+    ep = mf._ssl_proposal(0, 0, 0, fpools, sorted(fpools))
+    assert mf.ssl_admissible(ep, preps, full).startswith("support before warp")
+    with pytest.raises(mf.AdmissibilityError):
+        mf.build(0, preps, fpools, full, 50)
+    # a sliver at the border that leaves the field of view after the warp is rejected after the warp
+    sliver = {pid: np.where(r >= 0, 0, r).astype(np.int32) for pid, r in regions.items()}
+    for r in sliver.values():
+        r[r[:, 0, 0] >= 0, :, 250:] = 7
+    ep = {"id": 0, "type": "ssl", "region": 7, "support": {"pid": 1, "plane": 0}, "query": {"pid": 1, "plane": 1},
+          "aug": {"gamma": {"view": "query", "g": 1.0},
+                  "affine": {"view": "query", "zoom": 1.2, "rot_deg": 0.0, "tx": 0.0, "ty": 0.0}}}
+    assert mf.ssl_admissible(ep, preps, sliver) == "query mask empty after warp"
 
 
 def test_ep2_support_slice_and_counts():
@@ -207,7 +256,7 @@ def test_train_fork_and_b01_update(raw, tmp_path, monkeypatch):
     monkeypatch.setattr(loop, "CALIB_EPISODES", 2)
     monkeypatch.setattr(loop, "Encoder", lambda coco=True: __import__("cleanroom.models.encoder", fromlist=["Encoder"]).Encoder(coco=False))
     preps, regions, pools = _fold_inputs(raw, [1, 2, 3])
-    eps = mf.build(0, preps, pools, 4)
+    eps, _ = mf.build(0, preps, pools, regions, 4)
     t = loop.Trainer(0, preps, regions, eps, str(tmp_path), torch.device("cpu"), {"fold": 0})
     orig = loop.Trainer._loop
 
