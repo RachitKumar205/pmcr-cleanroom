@@ -1,0 +1,9 @@
+# Pinned to the training container (deploy/Containerfile); the base image provides torch/torchvision.
+torch==2.11.0
+torchvision==0.26.0
+numpy==2.4.3
+scipy==1.18.1
+pydicom==3.0.2
+pillow==12.3.0
+PyYAML==6.0.3
+pytest==9.1.1

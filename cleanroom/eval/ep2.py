@@ -1,0 +1,69 @@
+"""EP2 evaluation (spec §1, "Common evaluation and validity").
+
+For each organ and fold: list the support patient's organ-positive native axial slices in physical order
+and take position n//2 (the later middle when n is even). That one labeled slice conditions the frozen
+model for every axial slice of each query volume. No test-time adaptation, no BN updates, no query labels
+in prediction. The continuous FG-BG margin is reprojected to the native query grid (half-pixel bilinear)
+and thresholded at margin > 0 (ties BG). 3D Dice = 2TP / (2TP + FP + FN); both empty gives 1.
+"""
+import numpy as np
+import torch
+
+from ..models.alp import alp_logits
+from ..data.preprocess import reproject_margin
+
+ORGANS = (1, 2, 3, 4)
+EVAL_WINDOW = 2
+
+
+def support_slice(label_native, organ):
+    pos = np.nonzero((label_native == organ).reshape(label_native.shape[0], -1).any(1))[0]
+    if len(pos) == 0:
+        raise ValueError(f"support has no slice of organ {organ}")
+    return int(pos[len(pos) // 2])
+
+
+def three(x):
+    return x[None].expand(3, *x.shape)
+
+
+@torch.no_grad()
+def predict_volume(model, sup, z_sup, organ, qry, mode="occupancy", batch=16):
+    """Returns a native-grid boolean prediction volume for one query scan."""
+    dev = next(model.parameters()).device
+    s_img = torch.from_numpy(sup["image"][z_sup])
+    s_mask = torch.from_numpy((sup["label"][z_sup] == organ).astype(np.float32))
+    s_feat = model(three(s_img)[None].to(dev))[0]
+    preds = []
+    for s in range(0, qry["image"].shape[0], batch):
+        q = torch.from_numpy(qry["image"][s:s + batch])
+        qf = model(torch.stack([three(x) for x in q]).to(dev))
+        for f in qf:
+            lg = alp_logits(f, s_feat, s_mask.to(dev), EVAL_WINDOW, mode)
+            margin = reproject_margin((lg[1] - lg[0]).cpu(), qry["native_shape"])
+            preds.append((margin > 0).numpy())
+    return np.stack(preds)
+
+
+def counts(pred, gt):
+    tp = int(np.logical_and(pred, gt).sum())
+    fp = int(np.logical_and(pred, ~gt).sum())
+    fn = int(np.logical_and(~pred, gt).sum())
+    dice = 1.0 if tp + fp + fn == 0 else 2 * tp / (2 * tp + fp + fn)
+    return {"tp": tp, "fp": fp, "fn": fn, "dice": dice}
+
+
+def evaluate(model, fold, support, queries, unseen=2, mode="occupancy"):
+    """support/queries: prepared eval scans (preprocess.prepare_eval_scan). Returns (rows, predictions)."""
+    model.eval()
+    rows, preds = [], {}
+    for organ in ORGANS:
+        z = support_slice(support["label_native"], organ)
+        for q in queries:
+            pred = predict_volume(model, support, z, organ, q, mode)
+            c = counts(pred, q["label_native"] == organ)
+            rows.append({"fold": fold, "query": q["pid"], "organ": organ, "seen": organ != unseen,
+                         "support": support["pid"], "support_slice": z,
+                         "support_stem": support["stems"][z], "n_slices": int(pred.shape[0]), **c})
+            preds[f"q{q['pid']}_o{organ}"] = pred
+    return rows, preds

@@ -1,0 +1,18 @@
+# Data and results never enter the repository (CHAOS is CC BY-NC-SA and stays on the training host)
+data/
+runs/
+cache/
+*.dcm
+*.npz
+*.npy
+*.pth
+*.pt
+*.zip
+# Local tooling
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.DS_Store
+# Host-specific operator notes (infrastructure names) stay out of the public repository
+deploy/HOST_NOTES.md
