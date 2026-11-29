@@ -49,7 +49,12 @@ def affine(img, mask, p):
 
 
 def apply(views, params):
-    """views: {"support": (img, mask), "query": (img, mask)} as tensors; returns the same structure."""
+    """views: {"support": (img, mask), "query": (img, mask)} as tensors; returns the same structure.
+    Parameters with keys beyond gamma/affine (stream variants, e.g. B12 flip/elastic) are handled by
+    augment_ext; default episodes take the unchanged path below."""
+    if set(params) - {"gamma", "affine"}:
+        from . import augment_ext
+        return augment_ext.apply(views, params)
     out = {}
     for v, (img, mask) in views.items():
         img = img.clone()

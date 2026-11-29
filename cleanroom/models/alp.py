@@ -39,8 +39,10 @@ def _windows(x, w):
     return F.avg_pool2d(x[None], w)[0].reshape(C, -1).t()
 
 
-def banks(feat, m, window):
-    """feat: D x h x w, m: h x w FG weight. Returns (fg_bank, bg_bank) as n x D."""
+def banks(feat, m, window, global_bg=False):
+    """feat: D x h x w, m: h x w FG weight. Returns (fg_bank, bg_bank) as n x D. global_bg (B10) appends the
+    mask-weighted global BG prototype sum((1-m) x)/sum(1-m) to the local BG windows (not a fallback: an
+    empty local BG bank is still an error)."""
     fg_mass, bg_mass = m.sum(), (1 - m).sum()
     if not (fg_mass > 0 and bg_mass > 0):
         raise BankError(f"projected mask has FG mass {float(fg_mass):.3g}, BG mass {float(bg_mass):.3g}")
@@ -51,6 +53,8 @@ def banks(feat, m, window):
     bg = fx[(1 - occ) > THRESH]
     if bg.shape[0] == 0:
         raise BankError("empty BG bank")
+    if global_bg:
+        bg = torch.cat([bg, ((feat * (1 - m)).sum((1, 2)) / bg_mass)[None]], 0)
     return fg, bg
 
 
@@ -64,11 +68,11 @@ def class_logit(q, bank):
     return (F.softmax(d, dim=1) * d).sum(1)
 
 
-def alp_logits(qfeat, sfeat, smask, window, mode="occupancy", out_size=256):
+def alp_logits(qfeat, sfeat, smask, window, mode="occupancy", out_size=256, global_bg=False):
     """qfeat, sfeat: D x h x w; smask: H x W binary support mask -> 2 x out x out logits [BG, FG]."""
     D, h, w = qfeat.shape
     m = project(smask, mode, h)
-    fg, bg = banks(sfeat, m, window)
+    fg, bg = banks(sfeat, m, window, global_bg)
     q = qfeat.reshape(D, -1).t()
     lg = torch.stack([class_logit(q, bg), class_logit(q, fg)]).reshape(2, h, w)
     return F.interpolate(lg[None], size=(out_size, out_size), mode="bilinear", align_corners=False)[0]

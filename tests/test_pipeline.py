@@ -254,17 +254,11 @@ def test_train_fork_and_b01_update(raw, tmp_path, monkeypatch):
     monkeypatch.setattr(loop, "BASE_UPDATES", 2)
     monkeypatch.setattr(loop, "CONT_UPDATES", 2)
     monkeypatch.setattr(loop, "CALIB_EPISODES", 2)
+    monkeypatch.setattr(loop, "CKPT_EVERY", 1)
     monkeypatch.setattr(loop, "Encoder", lambda coco=True: __import__("cleanroom.models.encoder", fromlist=["Encoder"]).Encoder(coco=False))
     preps, regions, pools = _fold_inputs(raw, [1, 2, 3])
     eps, _ = mf.build(0, preps, pools, regions, 4)
     t = loop.Trainer(0, preps, regions, eps, str(tmp_path), torch.device("cpu"), {"fold": 0})
-    orig = loop.Trainer._loop
-
-    def short(self, arm, model, opt, start, stop, lam, log_every):   # checkpoint at every step for the test
-        model, last = orig(self, arm, model, opt, start, stop, lam, 0)
-        self.checkpoint(arm, model, opt, stop, {"match25": lam} if lam else None)
-        return model, last
-    monkeypatch.setattr(loop.Trainer, "_loop", short)
     t.run_base(log_every=0)
     base = os.path.join(tmp_path, "base", "step00002.pth")
     _, last = t.run_arm("B01", base, log_every=0)
@@ -273,6 +267,12 @@ def test_train_fork_and_b01_update(raw, tmp_path, monkeypatch):
     assert last["lam"] > 0 and last["step"] == 4
     rows = [json.loads(x) for x in open(os.path.join(tmp_path, "B01_journal.jsonl"))]
     assert [r["step"] for r in rows] == [3, 4] and abs(rows[0]["lr"] - 1e-3) < 1e-12
+    ck = torch.load(os.path.join(tmp_path, "B01", "step00004.pth"), weights_only=False)
+    assert ck["head"] is None and 0 in ck["extra"]["match25"]
+    # resume from the 3-step arm checkpoint reproduces the same final journal row
+    os.remove(os.path.join(tmp_path, "B01_journal.jsonl"))
+    _, again = t.run_arm("B01", base, resume=os.path.join(tmp_path, "B01", "step00003.pth"), log_every=0)
+    assert again["step"] == 4 and abs(again["loss_base"] - last["loss_base"]) < 1e-6
 
 
 def test_eval_scan_uses_all_planes(raw):

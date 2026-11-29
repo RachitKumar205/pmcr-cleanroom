@@ -9,8 +9,8 @@ and thresholded at margin > 0 (ties BG). 3D Dice = 2TP / (2TP + FP + FN); both e
 import numpy as np
 import torch
 
-from ..models.alp import alp_logits
 from ..data.preprocess import reproject_margin
+from ..models.arm_model import EpisodeContext
 
 ORGANS = (1, 2, 3, 4)
 EVAL_WINDOW = 2
@@ -28,18 +28,21 @@ def three(x):
 
 
 @torch.no_grad()
-def predict_volume(model, sup, z_sup, organ, qry, mode="occupancy", batch=16):
-    """Returns a native-grid boolean prediction volume for one query scan."""
+def predict_volume(model, sup, z_sup, organ, qry, batch=16, fold=None):
+    """model: ArmModel (frozen). Returns a native-grid boolean prediction volume and the saved margins'
+    summary for one query scan. The head (if any) runs in eval mode with no state writes."""
     dev = next(model.parameters()).device
     s_img = torch.from_numpy(sup["image"][z_sup])
-    s_mask = torch.from_numpy((sup["label"][z_sup] == organ).astype(np.float32))
-    s_feat = model(three(s_img)[None].to(dev))[0]
+    s_mask = torch.from_numpy((sup["label"][z_sup] == organ).astype(np.float32)).to(dev)
+    s_feat = model.encoder(three(s_img)[None].to(dev))[0]
+    ctx = EpisodeContext({"type": "labeled", "target": organ}, None, fold, None, model.sw, training=False)
+    ctx.s_mask = s_mask
     preds = []
     for s in range(0, qry["image"].shape[0], batch):
         q = torch.from_numpy(qry["image"][s:s + batch])
-        qf = model(torch.stack([three(x) for x in q]).to(dev))
+        qf = model.encoder(torch.stack([three(x) for x in q]).to(dev))
         for f in qf:
-            lg = alp_logits(f, s_feat, s_mask.to(dev), EVAL_WINDOW, mode)
+            lg = model.eval_logits(f, s_feat, s_mask, ctx)
             margin = reproject_margin((lg[1] - lg[0]).cpu(), qry["native_shape"])
             preds.append((margin > 0).numpy())
     return np.stack(preds)
@@ -53,14 +56,14 @@ def counts(pred, gt):
     return {"tp": tp, "fp": fp, "fn": fn, "dice": dice}
 
 
-def evaluate(model, fold, support, queries, unseen=2, mode="occupancy"):
+def evaluate(model, fold, support, queries, unseen=2):
     """support/queries: prepared eval scans (preprocess.prepare_eval_scan). Returns (rows, predictions)."""
     model.eval()
     rows, preds = [], {}
     for organ in ORGANS:
         z = support_slice(support["label_native"], organ)
         for q in queries:
-            pred = predict_volume(model, support, z, organ, q, mode)
+            pred = predict_volume(model, support, z, organ, q, fold=fold)
             c = counts(pred, q["label_native"] == organ)
             rows.append({"fold": fold, "query": q["pid"], "organ": organ, "seen": organ != unseen,
                          "support": support["pid"], "support_slice": z,
