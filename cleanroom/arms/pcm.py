@@ -239,3 +239,45 @@ def pm14_raw_scorer(qfeat, sfeat, smask, window, mode, sw):
 @hooks.scorer("pm14_rank16")
 def pm14_rank16_scorer(qfeat, sfeat, smask, window, mode, sw):
     return M.affinity_logits(qfeat, sfeat, smask, 16)
+
+
+# ------------------------------------------------------------------ amendment pcm-sinkhorn-500 (declared)
+# The fold-0 numerical preflight at the 10k fork (scripts/preflight.py, 64 development episodes) found
+# the spec's 50-sweep Sinkhorn residual gate (<= 1e-4) failing on 32-53 of 64 episodes for P01-P03 and
+# their shams, while the spec's separately named 500-sweep variant (PM10-sweeps500) passed 64/64. Per the
+# spec the 50-sweep failure is terminal for those arms (kept as recorded failures under their own IDs).
+# Declared amendment: every Sinkhorn PCM arm on the 50-sweep default gets an `-s500` sibling with
+# sweeps=500 and otherwise identical switches; comparators and frozen parents are remapped to their own
+# `-s500` siblings. Same residual gate, same eps; no adaptive stopping. New IDs, no name reuse.
+AMEND_SWEEPS = 500
+
+
+def _needs_amend(a):
+    terms = [t for t in a["switches"].get("aux", ()) if t["name"] == "pcm"]
+    return a.get("kind", "train") in ("train", "frozen") and any(
+        t["params"]["transport"] == "sinkhorn" and t["params"]["homotopy"] is None
+        and int(t["params"]["sweeps"]) == 50 and not t["params"]["unrolled"] for t in terms)
+
+
+def _amended(a, ids):
+    b = {**a, "switches": dict(a["switches"])}
+    b["switches"]["aux"] = tuple(
+        {**t, "params": {**t["params"], "sweeps": AMEND_SWEEPS}} if t["name"] == "pcm" else t
+        for t in a["switches"]["aux"])
+    b["comparators"] = [c + "-s500" if c in ids else c for c in a.get("comparators", [])]
+    if b.get("parent") in ids:
+        b["parent"] = b["parent"] + "-s500"
+    b["note"] = (a.get("note", "") + "; amendment pcm-sinkhorn-500: 500 fixed sweeps").lstrip("; ")
+    b["amendment"] = "pcm-sinkhorn-500"
+    return b
+
+
+_AMEND_IDS = {k for k, v in ARMS.items() if _needs_amend(v)}
+for _k in sorted(_AMEND_IDS):
+    ARMS[_k + "-s500"] = _amended(ARMS[_k], _AMEND_IDS)
+# PM10-sweeps500 has exactly the switches of P02-s500: one trained cell, the PM10 ID becomes its alias.
+ARMS["PM10-sweeps500"] = {**_alias("P02-s500", "PM10 500 sweeps"), "comparators": ["P02", "P02-s500"]}
+# PM11-mean (squared mean at the default K=16) is exactly PM02-K16: one trained cell per stream.
+ARMS["PM11-mean"] = {**_alias("PM02-K16", "PM11 squared mean"), "comparators": ["P02", "PM02-K16"]}
+ARMS["PM11-mean-s500"] = {**_alias("PM02-K16-s500", "PM11 squared mean, 500 sweeps"),
+                          "comparators": ["P02-s500", "PM02-K16-s500"]}
