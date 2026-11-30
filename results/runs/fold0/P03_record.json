@@ -1,0 +1,87 @@
+{
+ "id": "P03",
+ "kind": "train",
+ "family": "pcm",
+ "switches": {
+  "alp.mask": "occupancy",
+  "alp.global_bg": false,
+  "loss.ce": "plain",
+  "loss.ce_w": null,
+  "loss.reverse_alignment": false,
+  "loss.dice": false,
+  "aux": [
+   {
+    "name": "pcm",
+    "params": {
+     "K": 16,
+     "selector": "occupancy_pos",
+     "svd": "exact",
+     "bases": "detached",
+     "init": "svd",
+     "head_init": "fanin_uniform",
+     "attn": "sigmoid_norm_residual",
+     "within": "both",
+     "joint": "full",
+     "sim": "cos",
+     "marginal": "s_plus_1",
+     "transport": "sinkhorn",
+     "eps": 0.1,
+     "sweeps": 50,
+     "homotopy": null,
+     "solver": "native",
+     "unrolled": false,
+     "scale": "k",
+     "target": "fg",
+     "sham": false,
+     "ref": "live",
+     "m_q": "soft",
+     "reduction": "sum",
+     "path_norms": true
+    },
+    "weight": {
+     "policy": "fixed",
+     "value": 0.05
+    },
+    "clip": null
+   }
+  ],
+  "head": null,
+  "train.freeze": null,
+  "optim.decay": {},
+  "optim.decoupled": [],
+  "stream": "default",
+  "eval.scorer": "alp",
+  "eval.window": 2
+ },
+ "comparators": [
+  "B00",
+  "B01",
+  "P03s"
+ ],
+ "note": "P02 with FG-loading target, lambda .05 (fix-fg-lam005)",
+ "parent": null,
+ "reason": null,
+ "clone": null,
+ "digest": "16f549db9fb208dc9e436ce6ebead449dc33292ac7739e8a103df41b3458d6a8",
+ "binding": {
+  "fold": 0,
+  "manifest_sha256": "b87c11b4175531cda1363d70137c07ff1f4cb736e21606fc2bf5fc84cdd72195",
+  "sources": {
+   "10": "912b0950ef247b1359825cdd48d104ed1b274a1ccb153eccb23a6be4e1e8452e",
+   "13": "9094a1fca88151843365f03763b38e4ad960061e75d22e57090846d3f16328fa",
+   "15": "611bdd96a5831f9d5131b576327351ced36b58dd2680772817d567459ca8d323",
+   "19": "1ca8df0133df3c7286ebb94d4e43128b513035908ec9cf4283fdb3169690c2ab",
+   "20": "95f964e12264252853ab6e312c4f762244eabdb94a965718af21df7430adde92",
+   "21": "4af3f316717c07a03e3027ab7610baddb3024e7639f885b32bf4d08a799e539d",
+   "22": "ea7a846ec27cf33feec1a5ede3dbcc2000b92d8cbefa3fc904c22d98d8e553fe",
+   "31": "f785ca72638a66307dc598b291b68a50acee548b69c079b505940136128f904f",
+   "32": "86155abf4146de261201cdaf0ee7d70e76010143a20ddbdce4ac5f6e5245f9fb",
+   "33": "5a7da7a2f1dc162735b074f95a10415d6086e6a5a1af81eab8ac369424bb32bd",
+   "34": "a1baf351a3760dcc05e426b16f281fafef1b94aff555bdcce70f8b4336ace060",
+   "36": "bf55ca6261e3f94aca44115548369a961fa99785af036fb9fd8339c150642517",
+   "37": "93c952ba0c3ca77b77ca6855348a2f183031dd9e1ad199f58a6223f106508834",
+   "38": "93db4fafaa74f6fce50276da4df80906e3523b6cc41321a2c561a845d3e8e4da",
+   "39": "61a0cb77f6b2dd9971bff8a66d7609d1532261b7ac9737eeba7737453a4d9cbe"
+  }
+ }
+}

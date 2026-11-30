@@ -1,0 +1,3097 @@
+{
+ "fold": 0,
+ "episodes": 64,
+ "results": [
+  {
+   "arm": "P01",
+   "digest": "86948f9de246fafa75dc976f24298d9e28f4a1779a1c2cc2d6885b2197bd91af",
+   "episodes": 64,
+   "failures": [
+    {
+     "episode": 10000,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00161 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00161 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10001,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.235 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.235 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10002,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.102 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.102 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10003,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.126 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.126 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10004,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0184 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0184 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10005,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0031 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0031 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10007,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0574 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0574 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10008,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0942 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0942 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10009,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00358 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00358 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10010,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0503 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0503 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10011,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0967 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0967 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10012,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 10.9 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 10.9 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10013,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 16 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 16 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10014,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0405 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0405 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10015,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 15 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 15 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10016,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 2.88 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 2.88 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10017,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 12.9 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 12.9 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10020,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.113 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.113 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10021,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 16 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 16 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10022,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 16 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 16 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10023,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.183 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.183 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10025,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 1.25 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 1.25 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10026,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 15.9 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 15.9 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10027,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.102 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.102 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10028,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.165 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.165 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10030,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 15.9 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 15.9 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10031,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 5.92 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 5.92 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10033,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 11.9 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 11.9 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10034,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.2 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.2 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10035,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 11.9 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 11.9 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10036,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 10.9 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 10.9 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10037,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0664 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0664 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10038,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 15.9 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 15.9 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10039,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.998 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.998 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10040,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000207 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000207 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10042,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0151 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0151 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10044,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00387 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00387 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10045,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.131 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.131 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10046,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 9.93 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 9.93 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10047,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.022 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.022 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10048,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 7.94 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 7.94 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10050,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 14.9 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 14.9 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10051,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000927 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000927 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10052,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.014 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.014 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10054,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 1.87 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 1.87 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10055,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 16 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 16 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10056,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 12.9 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 12.9 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10057,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000464 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000464 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10059,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 14.9 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 14.9 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10060,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000266 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000266 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10061,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 16 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 16 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10062,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 15.9 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 15.9 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10063,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 16 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 16 after 50 sweeps (tol 0.0001)"
+     ]
+    }
+   ],
+   "aux_none": 0,
+   "telemetry_keys": [],
+   "telemetry": {
+    "loss_ce": {
+     "min": 0.04205453395843506,
+     "median": 0.0696173906326294,
+     "max": 0.22141540050506592
+    },
+    "pcm_loss": {
+     "min": 3350861.75,
+     "median": 5845145.0,
+     "max": 9021743.0
+    },
+    "pcm_Ns": {
+     "min": 41.0,
+     "median": 97.0,
+     "max": 289.0
+    },
+    "pcm_k": {
+     "min": 16.0,
+     "median": 16.0,
+     "max": 16.0
+    },
+    "pcm_rank": {
+     "min": 41.0,
+     "median": 97.0,
+     "max": 244.0
+    },
+    "pcm_eff_rank": {
+     "min": 5.0193980104511144,
+     "median": 9.91662565982393,
+     "max": 18.551576250756888
+    },
+    "pcm_energy_k": {
+     "min": 0.9974674794987681,
+     "median": 0.9987651587841531,
+     "max": 0.9996347824374091
+    },
+    "pcm_ties": {
+     "min": 0.0,
+     "median": 0.0,
+     "max": 0.0
+    },
+    "pcm_flipped": {
+     "min": 5.0,
+     "median": 8.0,
+     "max": 9.0
+    },
+    "pcm_purity": {
+     "min": 0.15625,
+     "median": 0.504436731338501,
+     "max": 0.7701124548912048
+    },
+    "pcm_occ_pos": {
+     "min": 41.0,
+     "median": 97.0,
+     "max": 289.0
+    },
+    "pcm_ref_diff": {
+     "min": 0.0,
+     "median": 0.0,
+     "max": 0.0
+    },
+    "pcm_W_hat_norm": {
+     "min": 0.0006574660656042397,
+     "median": 0.019322754815220833,
+     "max": 18.53131103515625
+    },
+    "pcm_R_norm": {
+     "min": 1830.8267822265625,
+     "median": 2417.698486328125,
+     "max": 3004.462646484375
+    },
+    "pcm_M0": {
+     "min": 185.8234100341797,
+     "median": 232.49935913085938,
+     "max": 302.0329895019531
+    },
+    "pcm_M1": {
+     "min": -6098.884765625,
+     "median": -3156.861328125,
+     "max": -1608.255859375
+    },
+    "pcm_M2": {
+     "min": 0.009615820832550526,
+     "median": 0.22289535403251648,
+     "max": 280.4307556152344
+    },
+    "pcm_u_min": {
+     "min": 0.04667356237769127,
+     "median": 0.05100706219673157,
+     "max": 0.05506250634789467
+    },
+    "pcm_v_min": {
+     "min": 0.03163916617631912,
+     "median": 0.0356018990278244,
+     "max": 0.03968672826886177
+    },
+    "pcm_plan_residual": {
+     "min": 2.2351741790771484e-08,
+     "median": 4.470348358154297e-08,
+     "max": 1.2040138244628906e-05
+    },
+    "pcm_plan_sweeps": {
+     "min": 50.0,
+     "median": 50.0,
+     "max": 50.0
+    },
+    "pcm_plan_eps": {
+     "min": 0.1,
+     "median": 0.1,
+     "max": 0.1
+    },
+    "pcm_plan_objective": {
+     "min": -276.18133544921875,
+     "median": 0.2332558035850525,
+     "max": 0.43952006101608276
+    },
+    "pcm_plan_mass": {
+     "min": 0.9999731183052063,
+     "median": 0.9999998807907104,
+     "max": 1.0000001192092896
+    },
+    "pcm_plan_entropy": {
+     "min": 5.494232177734375,
+     "median": 5.502546310424805,
+     "max": 5.5138068199157715
+    },
+    "pcm_plan_diag_mass": {
+     "min": 0.063484787940979,
+     "median": 0.06368847191333771,
+     "max": 0.06392240524291992
+    },
+    "pcm_gn_pred": {
+     "min": 2.5930923419759457,
+     "median": 84.9194043193583,
+     "max": 80715.85874519795
+    },
+    "pcm_gn_heads": {
+     "min": 206.72797192710135,
+     "median": 8417.75938852365,
+     "max": 6484443.231840611
+    },
+    "pcm_gn_ref": {
+     "min": 235761.61740887008,
+     "median": 373179.38630310126,
+     "max": 487818.4027848054
+    }
+   }
+  },
+  {
+   "arm": "P01s",
+   "digest": "b177444eda324ca8bbcdb4ed0e3febda61c6827fe0fdad0ac0ef3cd29be0f5fd",
+   "episodes": 64,
+   "failures": [
+    {
+     "episode": 10000,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000641 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000641 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10005,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.248 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.248 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10011,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000111 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000111 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10012,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000154 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000154 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10013,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00204 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00204 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10014,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.039 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.039 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10015,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0177 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0177 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10016,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000196 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000196 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10017,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00529 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00529 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10022,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00216 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00216 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10025,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.02 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.02 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10026,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0381 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0381 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10027,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.576 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.576 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10030,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0041 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0041 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10031,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000392 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000392 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10033,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00094 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00094 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10040,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.531 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.531 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10048,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00109 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00109 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10050,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00747 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00747 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10052,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0116 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0116 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10054,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000111 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000111 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10056,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.019 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.019 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10059,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0117 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0117 after 50 sweeps (tol 0.0001)"
+     ]
+    }
+   ],
+   "aux_none": 0,
+   "telemetry_keys": [],
+   "telemetry": {
+    "loss_ce": {
+     "min": 0.0020903144031763077,
+     "median": 0.0421694815158844,
+     "max": 0.21218225359916687
+    },
+    "pcm_loss": {
+     "min": 6306.00341796875,
+     "median": 1708559.5,
+     "max": 9967259.0
+    },
+    "pcm_Ns": {
+     "min": 2.0,
+     "median": 71.0,
+     "max": 289.0
+    },
+    "pcm_k": {
+     "min": 2.0,
+     "median": 16.0,
+     "max": 16.0
+    },
+    "pcm_rank": {
+     "min": 2.0,
+     "median": 71.0,
+     "max": 242.0
+    },
+    "pcm_eff_rank": {
+     "min": 1.5356759370636026,
+     "median": 7.828734455496935,
+     "max": 18.13769033271376
+    },
+    "pcm_energy_k": {
+     "min": 0.9974228210706702,
+     "median": 0.9990340603110907,
+     "max": 1.0
+    },
+    "pcm_ties": {
+     "min": 0.0,
+     "median": 0.0,
+     "max": 0.0
+    },
+    "pcm_flipped": {
+     "min": 1.0,
+     "median": 7.0,
+     "max": 10.0
+    },
+    "pcm_purity": {
+     "min": 0.08504464477300644,
+     "median": 0.5101207494735718,
+     "max": 0.8081109523773193
+    },
+    "pcm_occ_pos": {
+     "min": 2.0,
+     "median": 71.0,
+     "max": 289.0
+    },
+    "pcm_ref_diff": {
+     "min": 115.32495880126953,
+     "median": 1848.5450439453125,
+     "max": 4464.80908203125
+    },
+    "pcm_W_hat_norm": {
+     "min": 0.0,
+     "median": 1.9610391532864924e-08,
+     "max": 173.16171264648438
+    },
+    "pcm_R_norm": {
+     "min": 81.54705810546875,
+     "median": 1307.1187744140625,
+     "max": 3157.0966796875
+    },
+    "pcm_M0": {
+     "min": 19.0828800201416,
+     "median": 139.60250854492188,
+     "max": 314.63671875
+    },
+    "pcm_M1": {
+     "min": -5265.67822265625,
+     "median": -88.38187408447266,
+     "max": 6395.58349609375
+    },
+    "pcm_M2": {
+     "min": -5.226798975854763e-07,
+     "median": 1.8469050733216363e-09,
+     "max": 1601.5867919921875
+    },
+    "pcm_u_min": {
+     "min": 0.04396870359778404,
+     "median": 0.05116458609700203,
+     "max": 0.34200337529182434
+    },
+    "pcm_v_min": {
+     "min": 0.029795920476317406,
+     "median": 0.03798014298081398,
+     "max": 0.2461845576763153
+    },
+    "pcm_informative": {
+     "min": 1.0,
+     "median": 1.0,
+     "max": 1.0
+    },
+    "pcm_plan_residual": {
+     "min": 2.2351741790771484e-08,
+     "median": 3.725290298461914e-08,
+     "max": 7.11679458618164e-05
+    },
+    "pcm_plan_sweeps": {
+     "min": 50.0,
+     "median": 50.0,
+     "max": 50.0
+    },
+    "pcm_plan_eps": {
+     "min": 0.1,
+     "median": 0.1,
+     "max": 0.1
+    },
+    "pcm_plan_objective": {
+     "min": -1602.5615234375,
+     "median": 0.4484896659851074,
+     "max": 0.45081454515457153
+    },
+    "pcm_plan_mass": {
+     "min": 0.999900221824646,
+     "median": 1.0,
+     "max": 1.0001258850097656
+    },
+    "pcm_plan_entropy": {
+     "min": 1.2004613876342773,
+     "median": 5.495460510253906,
+     "max": 5.515756607055664
+    },
+    "pcm_plan_diag_mass": {
+     "min": 0.054249122738838196,
+     "median": 0.0637931302189827,
+     "max": 0.5798130035400391
+    },
+    "pcm_gn_pred": {
+     "min": 0.0,
+     "median": 2.835439873555388e-06,
+     "max": 391707.8766015298
+    },
+    "pcm_gn_heads": {
+     "min": 0.0,
+     "median": 0.0001327130798201056,
+     "max": 6991393.805717912
+    },
+    "pcm_gn_ref": {
+     "min": 10756.272308364723,
+     "median": 175891.63850393778,
+     "max": 525789.2110982942
+    }
+   }
+  },
+  {
+   "arm": "P02",
+   "digest": "f0fd75ae3bf4de5b53ae70d5c70e5d55cd87a2046eacd4b9b8c91a155a9709be",
+   "episodes": 64,
+   "failures": [
+    {
+     "episode": 10000,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000102 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000102 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10001,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000208 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000208 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10003,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00019 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00019 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10006,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00175 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00175 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10007,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000853 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000853 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10009,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000706 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000706 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10010,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00076 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00076 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10014,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000172 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000172 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10017,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000272 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000272 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10018,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000249 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000249 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10019,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00117 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00117 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10021,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000258 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000258 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10022,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000165 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000165 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10024,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00175 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00175 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10027,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000244 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000244 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10028,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00117 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00117 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10029,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000721 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000721 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10030,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000152 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000152 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10032,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0006 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0006 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10040,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00022 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00022 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10041,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0017 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0017 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10043,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00101 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00101 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10044,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00134 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00134 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10046,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000134 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000134 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10047,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00101 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00101 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10049,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000154 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000154 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10051,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000373 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000373 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10052,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000192 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000192 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10053,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000574 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000574 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10055,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000516 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000516 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10057,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000157 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000157 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10058,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000262 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000262 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10060,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000177 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000177 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10061,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000213 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000213 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10063,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00032 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00032 after 50 sweeps (tol 0.0001)"
+     ]
+    }
+   ],
+   "aux_none": 0,
+   "telemetry_keys": [],
+   "telemetry": {
+    "loss_ce": {
+     "min": 0.0022144645918160677,
+     "median": 0.008973057381808758,
+     "max": 0.11374085396528244
+    },
+    "pcm_loss": {
+     "min": 0.17763963341712952,
+     "median": 1.0028069019317627,
+     "max": 1.8442002534866333
+    },
+    "pcm_Ns": {
+     "min": 2.0,
+     "median": 21.0,
+     "max": 225.0
+    },
+    "pcm_k": {
+     "min": 2.0,
+     "median": 16.0,
+     "max": 16.0
+    },
+    "pcm_rank": {
+     "min": 2.0,
+     "median": 21.0,
+     "max": 220.0
+    },
+    "pcm_eff_rank": {
+     "min": 1.4384065833930686,
+     "median": 4.972459214353847,
+     "max": 18.972989060482636
+    },
+    "pcm_energy_k": {
+     "min": 0.9971569978868616,
+     "median": 0.9997804643530375,
+     "max": 1.0
+    },
+    "pcm_ties": {
+     "min": 0.0,
+     "median": 0.0,
+     "max": 0.0
+    },
+    "pcm_flipped": {
+     "min": 1.0,
+     "median": 6.0,
+     "max": 12.0
+    },
+    "pcm_purity": {
+     "min": 0.1529947966337204,
+     "median": 0.5290178656578064,
+     "max": 0.816521167755127
+    },
+    "pcm_occ_pos": {
+     "min": 2.0,
+     "median": 21.0,
+     "max": 225.0
+    },
+    "pcm_ref_diff": {
+     "min": 0.0,
+     "median": 0.0,
+     "max": 0.0
+    },
+    "pcm_W_hat_norm": {
+     "min": 0.12250591069459915,
+     "median": 1.3918962478637695,
+     "max": 2.5350658893585205
+    },
+    "pcm_R_norm": {
+     "min": 0.5404397249221802,
+     "median": 2.0965516567230225,
+     "max": 2.7985947132110596
+    },
+    "pcm_M0": {
+     "min": 0.3473884165287018,
+     "median": 0.53240567445755,
+     "max": 0.6941770315170288
+    },
+    "pcm_M1": {
+     "min": 0.28930598497390747,
+     "median": 0.45973536372184753,
+     "max": 0.6721376180648804
+    },
+    "pcm_M2": {
+     "min": 0.12974679470062256,
+     "median": 0.43350672721862793,
+     "max": 0.6714521646499634
+    },
+    "pcm_u_min": {
+     "min": 0.03740876913070679,
+     "median": 0.05131126940250397,
+     "max": 0.3113481104373932
+    },
+    "pcm_v_min": {
+     "min": 0.031791869550943375,
+     "median": 0.04392175376415253,
+     "max": 0.25787046551704407
+    },
+    "pcm_plan_residual": {
+     "min": 4.470348358154297e-08,
+     "median": 1.0386109352111816e-05,
+     "max": 8.372217416763306e-05
+    },
+    "pcm_plan_sweeps": {
+     "min": 50.0,
+     "median": 50.0,
+     "max": 50.0
+    },
+    "pcm_plan_eps": {
+     "min": 0.1,
+     "median": 0.1,
+     "max": 0.1
+    },
+    "pcm_plan_objective": {
+     "min": 0.06176263093948364,
+     "median": 0.22680535912513733,
+     "max": 0.7979896664619446
+    },
+    "pcm_plan_mass": {
+     "min": 0.9999998211860657,
+     "median": 1.0,
+     "max": 1.0000001192092896
+    },
+    "pcm_plan_entropy": {
+     "min": 1.1318644285202026,
+     "median": 4.03032112121582,
+     "max": 4.671346664428711
+    },
+    "pcm_plan_diag_mass": {
+     "min": 0.38720083236694336,
+     "median": 0.6314424276351929,
+     "max": 0.8833793997764587
+    },
+    "pcm_gn_pred": {
+     "min": 0.11082446358999502,
+     "median": 0.3235583075532026,
+     "max": 0.692714162166174
+    },
+    "pcm_gn_heads": {
+     "min": 0.7491100563818536,
+     "median": 1.5230838078367424,
+     "max": 4.3041299383559535
+    },
+    "pcm_gn_ref": {
+     "min": 0.17598086719857536,
+     "median": 1.5762699892379815,
+     "max": 2.8384644781928765
+    }
+   }
+  },
+  {
+   "arm": "P02s",
+   "digest": "4e8d6c34d4530fbfb7cd991a8f5d5c5813e9f806fd28be04dae8f5c52eaadecb",
+   "episodes": 64,
+   "failures": [
+    {
+     "episode": 10001,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000715 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000715 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10005,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000353 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000353 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10006,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00103 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00103 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10007,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00065 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00065 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10009,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000988 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000988 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10010,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00116 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00116 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10011,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000133 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000133 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10017,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000237 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000237 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10018,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.001 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.001 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10019,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000431 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000431 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10021,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000109 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000109 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10022,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000124 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000124 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10024,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00191 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00191 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10025,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000321 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000321 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10026,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000404 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000404 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10027,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000162 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000162 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10028,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000117 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000117 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10029,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00107 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00107 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10030,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000125 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000125 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10032,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000926 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000926 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10040,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000123 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000123 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10041,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00209 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00209 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10043,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0015 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0015 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10044,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00213 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00213 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10046,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000173 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000173 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10047,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000387 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000387 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10049,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000453 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000453 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10050,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000192 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000192 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10051,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0011 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0011 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10052,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000448 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000448 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10053,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000283 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000283 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10056,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00078 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00078 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10057,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00128 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00128 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10058,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00107 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00107 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10059,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00012 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00012 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10060,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000116 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000116 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10063,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000506 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000506 after 50 sweeps (tol 0.0001)"
+     ]
+    }
+   ],
+   "aux_none": 0,
+   "telemetry_keys": [],
+   "telemetry": {
+    "loss_ce": {
+     "min": 0.0024921910371631384,
+     "median": 0.008005945943295956,
+     "max": 0.09729327261447906
+    },
+    "pcm_loss": {
+     "min": 0.3757125735282898,
+     "median": 6.578688144683838,
+     "max": 16.052181243896484
+    },
+    "pcm_Ns": {
+     "min": 2.0,
+     "median": 18.0,
+     "max": 165.0
+    },
+    "pcm_k": {
+     "min": 2.0,
+     "median": 16.0,
+     "max": 16.0
+    },
+    "pcm_rank": {
+     "min": 2.0,
+     "median": 18.0,
+     "max": 165.0
+    },
+    "pcm_eff_rank": {
+     "min": 1.4394043481208674,
+     "median": 5.168874927861503,
+     "max": 15.025751307537487
+    },
+    "pcm_energy_k": {
+     "min": 0.9976291216922731,
+     "median": 0.9998447615651249,
+     "max": 1.0
+    },
+    "pcm_ties": {
+     "min": 0.0,
+     "median": 0.0,
+     "max": 0.0
+    },
+    "pcm_flipped": {
+     "min": 1.0,
+     "median": 6.0,
+     "max": 11.0
+    },
+    "pcm_purity": {
+     "min": 0.3020833432674408,
+     "median": 0.5260416865348816,
+     "max": 0.8125
+    },
+    "pcm_occ_pos": {
+     "min": 2.0,
+     "median": 18.0,
+     "max": 165.0
+    },
+    "pcm_ref_diff": {
+     "min": 0.7849148511886597,
+     "median": 2.9847981929779053,
+     "max": 4.230899333953857
+    },
+    "pcm_W_hat_norm": {
+     "min": 0.3284156620502472,
+     "median": 1.390189290046692,
+     "max": 2.6674981117248535
+    },
+    "pcm_R_norm": {
+     "min": 0.5550186038017273,
+     "median": 2.1105711460113525,
+     "max": 2.9916977882385254
+    },
+    "pcm_M0": {
+     "min": 0.36767280101776123,
+     "median": 0.5216531157493591,
+     "max": 0.746356725692749
+    },
+    "pcm_M1": {
+     "min": 0.3493318557739258,
+     "median": 0.44814667105674744,
+     "max": 0.7078437209129333
+    },
+    "pcm_M2": {
+     "min": 0.18260517716407776,
+     "median": 0.428112655878067,
+     "max": 0.6979374289512634
+    },
+    "pcm_u_min": {
+     "min": 0.03973742946982384,
+     "median": 0.051159825176000595,
+     "max": 0.33282938599586487
+    },
+    "pcm_v_min": {
+     "min": 0.03063722886145115,
+     "median": 0.04338733106851578,
+     "max": 0.2459980845451355
+    },
+    "pcm_informative": {
+     "min": 1.0,
+     "median": 1.0,
+     "max": 1.0
+    },
+    "pcm_plan_residual": {
+     "min": 3.725290298461914e-08,
+     "median": 4.477798938751221e-06,
+     "max": 8.845329284667969e-05
+    },
+    "pcm_plan_sweeps": {
+     "min": 50.0,
+     "median": 50.0,
+     "max": 50.0
+    },
+    "pcm_plan_eps": {
+     "min": 0.1,
+     "median": 0.1,
+     "max": 0.1
+    },
+    "pcm_plan_objective": {
+     "min": 0.026885628700256348,
+     "median": 0.2326221466064453,
+     "max": 0.6755872368812561
+    },
+    "pcm_plan_mass": {
+     "min": 0.9999998807907104,
+     "median": 1.0,
+     "max": 1.0000001192092896
+    },
+    "pcm_plan_entropy": {
+     "min": 1.149254560470581,
+     "median": 4.067873954772949,
+     "max": 4.831408500671387
+    },
+    "pcm_plan_diag_mass": {
+     "min": 0.38437893986701965,
+     "median": 0.5846230983734131,
+     "max": 0.9106877446174622
+    },
+    "pcm_gn_pred": {
+     "min": 0.09725547376288614,
+     "median": 0.4910914582610152,
+     "max": 0.727001673388137
+    },
+    "pcm_gn_heads": {
+     "min": 1.2372839545728018,
+     "median": 2.3360259620566057,
+     "max": 4.163304150413635
+    },
+    "pcm_gn_ref": {
+     "min": 0.6386636012099738,
+     "median": 2.5918435721785276,
+     "max": 3.8122392822204163
+    }
+   }
+  },
+  {
+   "arm": "P03",
+   "digest": "16f549db9fb208dc9e436ce6ebead449dc33292ac7739e8a103df41b3458d6a8",
+   "episodes": 64,
+   "failures": [
+    {
+     "episode": 10001,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000465 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000465 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10006,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000966 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000966 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10007,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00166 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00166 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10009,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0011 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0011 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10010,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000686 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000686 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10014,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000334 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000334 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10017,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000115 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000115 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10018,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000145 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000145 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10019,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000246 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000246 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10021,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000224 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000224 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10024,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00238 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00238 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10025,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000104 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000104 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10028,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00133 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00133 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10029,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000732 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000732 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10030,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000155 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000155 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10032,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00183 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00183 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10033,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000145 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000145 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10036,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000167 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000167 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10040,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000146 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000146 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10041,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.0004 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.0004 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10043,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00126 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00126 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10044,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00195 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00195 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10046,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00012 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00012 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10047,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000786 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000786 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10049,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000992 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000992 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10051,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000225 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000225 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10052,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000265 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000265 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10053,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000147 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000147 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10056,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000626 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000626 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10058,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000435 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000435 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10060,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000113 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000113 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10063,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000119 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000119 after 50 sweeps (tol 0.0001)"
+     ]
+    }
+   ],
+   "aux_none": 0,
+   "telemetry_keys": [],
+   "telemetry": {
+    "loss_ce": {
+     "min": 0.002659046556800604,
+     "median": 0.009687642566859722,
+     "max": 0.10906469821929932
+    },
+    "pcm_loss": {
+     "min": 0.09597174823284149,
+     "median": 1.6752556562423706,
+     "max": 5.767945766448975
+    },
+    "pcm_Ns": {
+     "min": 2.0,
+     "median": 26.5,
+     "max": 225.0
+    },
+    "pcm_k": {
+     "min": 2.0,
+     "median": 16.0,
+     "max": 16.0
+    },
+    "pcm_rank": {
+     "min": 2.0,
+     "median": 26.5,
+     "max": 220.0
+    },
+    "pcm_eff_rank": {
+     "min": 1.4443334587025136,
+     "median": 5.5091883141664795,
+     "max": 19.031682742222824
+    },
+    "pcm_energy_k": {
+     "min": 0.9970631527945044,
+     "median": 0.9994780003907463,
+     "max": 1.0
+    },
+    "pcm_ties": {
+     "min": 0.0,
+     "median": 0.0,
+     "max": 0.0
+    },
+    "pcm_flipped": {
+     "min": 1.0,
+     "median": 7.0,
+     "max": 11.0
+    },
+    "pcm_purity": {
+     "min": 0.1529947966337204,
+     "median": 0.527529776096344,
+     "max": 0.8055959343910217
+    },
+    "pcm_occ_pos": {
+     "min": 2.0,
+     "median": 26.5,
+     "max": 225.0
+    },
+    "pcm_ref_diff": {
+     "min": 0.0,
+     "median": 0.0,
+     "max": 0.0
+    },
+    "pcm_W_hat_norm": {
+     "min": 0.31347987055778503,
+     "median": 1.4441630840301514,
+     "max": 2.6719369888305664
+    },
+    "pcm_R_norm": {
+     "min": 0.0,
+     "median": 0.08089017495512962,
+     "max": 1.2064059972763062
+    },
+    "pcm_M0": {
+     "min": 0.37164098024368286,
+     "median": 0.5428809523582458,
+     "max": 0.7389394640922546
+    },
+    "pcm_M1": {
+     "min": 0.3177188038825989,
+     "median": 0.4547271132469177,
+     "max": 0.7015110850334167
+    },
+    "pcm_M2": {
+     "min": 0.14357997477054596,
+     "median": 0.4377443641424179,
+     "max": 0.6936911344528198
+    },
+    "pcm_u_min": {
+     "min": 0.04064634069800377,
+     "median": 0.05229726806282997,
+     "max": 0.3315509557723999
+    },
+    "pcm_v_min": {
+     "min": 0.030879803001880646,
+     "median": 0.04468655213713646,
+     "max": 0.2617345154285431
+    },
+    "pcm_g_sum": {
+     "min": 0.0,
+     "median": 0.41263267397880554,
+     "max": 4.846850872039795
+    },
+    "pcm_plan_residual": {
+     "min": 2.2351741790771484e-08,
+     "median": 8.52346420288086e-06,
+     "max": 8.929520845413208e-05
+    },
+    "pcm_plan_sweeps": {
+     "min": 50.0,
+     "median": 50.0,
+     "max": 50.0
+    },
+    "pcm_plan_eps": {
+     "min": 0.1,
+     "median": 0.1,
+     "max": 0.1
+    },
+    "pcm_plan_objective": {
+     "min": 0.030992507934570312,
+     "median": 0.22750376164913177,
+     "max": 0.689856767654419
+    },
+    "pcm_plan_mass": {
+     "min": 0.9999998807907104,
+     "median": 1.0,
+     "max": 1.0000001192092896
+    },
+    "pcm_plan_entropy": {
+     "min": 1.1900765895843506,
+     "median": 3.8320255279541016,
+     "max": 4.6618971824646
+    },
+    "pcm_plan_diag_mass": {
+     "min": 0.41855883598327637,
+     "median": 0.6658859252929688,
+     "max": 0.9126503467559814
+    },
+    "pcm_gn_pred": {
+     "min": 0.1443733677064693,
+     "median": 0.49659313822529494,
+     "max": 0.7615348273510739
+    },
+    "pcm_gn_heads": {
+     "min": 1.4196701629830335,
+     "median": 2.2837025154457944,
+     "max": 3.5324269970205817
+    },
+    "pcm_gn_ref": {
+     "min": 0.0,
+     "median": 0.0,
+     "max": 0.0
+    }
+   }
+  },
+  {
+   "arm": "P03s",
+   "digest": "c80507b6e5f855911bd33cf844924210f794e464c30d95e064e972d7cc9c4167",
+   "episodes": 64,
+   "failures": [
+    {
+     "episode": 10003,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000591 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000591 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10006,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000312 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000312 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10007,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000466 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000466 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10009,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00188 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00188 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10010,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000405 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000405 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10014,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00042 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00042 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10017,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000134 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000134 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10018,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000205 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000205 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10019,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000509 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000509 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10021,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000218 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000218 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10024,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000677 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000677 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10025,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000289 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000289 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10026,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000186 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000186 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10028,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000236 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000236 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10029,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000711 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000711 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10030,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000248 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000248 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10032,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00215 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00215 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10033,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000161 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000161 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10040,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000348 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000348 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10041,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000104 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000104 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10043,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000651 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000651 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10044,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000267 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000267 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10047,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000177 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000177 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10049,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00155 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00155 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10051,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000918 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000918 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10052,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000196 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000196 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10053,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00169 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00169 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10055,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000501 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000501 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10056,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000375 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000375 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10057,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.00152 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.00152 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10058,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000115 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000115 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10059,
+     "type": "labeled",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000129 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000129 after 50 sweeps (tol 0.0001)"
+     ]
+    },
+    {
+     "episode": 10063,
+     "type": "ssl",
+     "error": "SinkhornError: Sinkhorn failed: residual 0.000102 after 50 sweeps (tol 0.0001)",
+     "where": [
+      "    return self._call_impl(*args, **kwargs)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "cleanroom.models.pcm.SinkhornError: Sinkhorn failed: residual 0.000102 after 50 sweeps (tol 0.0001)"
+     ]
+    }
+   ],
+   "aux_none": 0,
+   "telemetry_keys": [],
+   "telemetry": {
+    "loss_ce": {
+     "min": 0.002486271783709526,
+     "median": 0.008257393725216389,
+     "max": 0.07707121223211288
+    },
+    "pcm_loss": {
+     "min": 0.035148441791534424,
+     "median": 1.6215550899505615,
+     "max": 5.335691452026367
+    },
+    "pcm_Ns": {
+     "min": 2.0,
+     "median": 21.0,
+     "max": 150.0
+    },
+    "pcm_k": {
+     "min": 2.0,
+     "median": 16.0,
+     "max": 16.0
+    },
+    "pcm_rank": {
+     "min": 2.0,
+     "median": 21.0,
+     "max": 150.0
+    },
+    "pcm_eff_rank": {
+     "min": 1.5020448510912399,
+     "median": 5.153991146786425,
+     "max": 16.268150192606566
+    },
+    "pcm_energy_k": {
+     "min": 0.997353667366996,
+     "median": 0.9997531674932676,
+     "max": 1.0
+    },
+    "pcm_ties": {
+     "min": 0.0,
+     "median": 0.0,
+     "max": 0.0
+    },
+    "pcm_flipped": {
+     "min": 1.0,
+     "median": 7.0,
+     "max": 11.0
+    },
+    "pcm_purity": {
+     "min": 0.08504464477300644,
+     "median": 0.5189732313156128,
+     "max": 0.8055959343910217
+    },
+    "pcm_occ_pos": {
+     "min": 2.0,
+     "median": 21.0,
+     "max": 150.0
+    },
+    "pcm_ref_diff": {
+     "min": 0.0,
+     "median": 0.042789388447999954,
+     "max": 0.32250019907951355
+    },
+    "pcm_W_hat_norm": {
+     "min": 0.19350279867649078,
+     "median": 1.375218391418457,
+     "max": 2.5411391258239746
+    },
+    "pcm_R_norm": {
+     "min": 0.0,
+     "median": 0.06766856461763382,
+     "max": 0.7789328098297119
+    },
+    "pcm_M0": {
+     "min": 0.3531455397605896,
+     "median": 0.5389876365661621,
+     "max": 0.6985098123550415
+    },
+    "pcm_M1": {
+     "min": 0.2837449610233307,
+     "median": 0.44365695118904114,
+     "max": 0.6587700247764587
+    },
+    "pcm_M2": {
+     "min": 0.19181838631629944,
+     "median": 0.42729905247688293,
+     "max": 0.6690042614936829
+    },
+    "pcm_u_min": {
+     "min": 0.03886820375919342,
+     "median": 0.05145525559782982,
+     "max": 0.32733747363090515
+    },
+    "pcm_v_min": {
+     "min": 0.0337500162422657,
+     "median": 0.044599778950214386,
+     "max": 0.2765296697616577
+    },
+    "pcm_informative": {
+     "min": 0.0,
+     "median": 1.0,
+     "max": 1.0
+    },
+    "pcm_g_sum": {
+     "min": 0.0,
+     "median": 0.37680020928382874,
+     "max": 3.7842962741851807
+    },
+    "pcm_plan_residual": {
+     "min": 5.21540641784668e-08,
+     "median": 2.987682819366455e-06,
+     "max": 9.789317846298218e-05
+    },
+    "pcm_plan_sweeps": {
+     "min": 50.0,
+     "median": 50.0,
+     "max": 50.0
+    },
+    "pcm_plan_eps": {
+     "min": 0.1,
+     "median": 0.1,
+     "max": 0.1
+    },
+    "pcm_plan_objective": {
+     "min": 0.057054877281188965,
+     "median": 0.24194329977035522,
+     "max": 0.7210626602172852
+    },
+    "pcm_plan_mass": {
+     "min": 0.9999998807907104,
+     "median": 1.0,
+     "max": 1.0000001192092896
+    },
+    "pcm_plan_entropy": {
+     "min": 1.196472406387329,
+     "median": 4.007465839385986,
+     "max": 4.711459159851074
+    },
+    "pcm_plan_diag_mass": {
+     "min": 0.4085141122341156,
+     "median": 0.6075307130813599,
+     "max": 0.8885664939880371
+    },
+    "pcm_gn_pred": {
+     "min": 0.05099002115226451,
+     "median": 0.44659449546433544,
+     "max": 0.7754178593016908
+    },
+    "pcm_gn_heads": {
+     "min": 0.845077800297754,
+     "median": 2.1721183678810303,
+     "max": 4.1259207911971885
+    },
+    "pcm_gn_ref": {
+     "min": 0.0,
+     "median": 0.0,
+     "max": 0.0
+    }
+   }
+  }
+ ]
+}

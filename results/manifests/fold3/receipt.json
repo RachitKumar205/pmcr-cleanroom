@@ -1,0 +1,410 @@
+{
+ "fold": {
+  "fold": 3,
+  "support": 36,
+  "queries": [
+   31,
+   32,
+   33,
+   34
+  ],
+  "train": [
+   1,
+   2,
+   3,
+   5,
+   8,
+   10,
+   13,
+   15,
+   19,
+   20,
+   21,
+   22,
+   37,
+   38,
+   39
+  ]
+ },
+ "heldout": 2,
+ "setting": 2,
+ "updates": 15000,
+ "ssl_rule": "ssl-admissibility-v2",
+ "alp_projections_checked": [
+  "occupancy"
+ ],
+ "max_proposals": 64,
+ "rejections": {
+  "n_rejected": 0,
+  "slots_with_rejections": 0,
+  "max_rejections_in_slot": 0,
+  "by_reason": {},
+  "by_patient": {}
+ },
+ "manifest_sha256": "239e1da933cc6f365a398915357746d02cf63902b60a45ab3861eae8b724a0c3",
+ "sources": {
+  "1": "e5906256f131a891024c522f3876d4099b3d32f76124966affec9840cf865514",
+  "2": "25324342db6148558fbdfb579f4f74490d1e008c010ad78ec863beee971a9b2f",
+  "3": "fd8c397fca012e53b52f24c989d752a61313148bf85d157be1f75a1405cd36cc",
+  "5": "8a89dbdc3fcc34a43072144d1990e9083feec760b4648a3e4ee875b98d44cac7",
+  "8": "423a2a20a0542e71432ea090c5f9df107b39bca0ae81733a72416c17ba102b73",
+  "10": "912b0950ef247b1359825cdd48d104ed1b274a1ccb153eccb23a6be4e1e8452e",
+  "13": "9094a1fca88151843365f03763b38e4ad960061e75d22e57090846d3f16328fa",
+  "15": "611bdd96a5831f9d5131b576327351ced36b58dd2680772817d567459ca8d323",
+  "19": "1ca8df0133df3c7286ebb94d4e43128b513035908ec9cf4283fdb3169690c2ab",
+  "20": "95f964e12264252853ab6e312c4f762244eabdb94a965718af21df7430adde92",
+  "21": "4af3f316717c07a03e3027ab7610baddb3024e7639f885b32bf4d08a799e539d",
+  "22": "ea7a846ec27cf33feec1a5ede3dbcc2000b92d8cbefa3fc904c22d98d8e553fe",
+  "37": "93c952ba0c3ca77b77ca6855348a2f183031dd9e1ad199f58a6223f106508834",
+  "38": "93db4fafaa74f6fce50276da4df80906e3523b6cc41321a2c561a845d3e8e4da",
+  "39": "61a0cb77f6b2dd9971bff8a66d7609d1532261b7ac9737eeba7737453a4d9cbe"
+ },
+ "n_ssl": 7536,
+ "distinct_planes": 267,
+ "eligible_planes": {
+  "1": 22,
+  "2": 14,
+  "3": 19,
+  "5": 18,
+  "8": 15,
+  "10": 22,
+  "13": 18,
+  "15": 12,
+  "19": 18,
+  "20": 12,
+  "21": 21,
+  "22": 20,
+  "37": 20,
+  "38": 23,
+  "39": 14
+ },
+ "ssl_regions": {
+  "1": 9,
+  "2": 8,
+  "3": 7,
+  "5": 9,
+  "8": 8,
+  "10": 13,
+  "13": 8,
+  "15": 5,
+  "19": 7,
+  "20": 6,
+  "21": 13,
+  "22": 8,
+  "37": 11,
+  "38": 9,
+  "39": 11
+ },
+ "invalid": [],
+ "streams": {
+  "B09": {
+   "manifest_sha256": "d39e0d53bdaaea3b526c33d3ee3b61f51cf200bb9db300ae8a0e14030c4e1460",
+   "base_manifest_sha256": "239e1da933cc6f365a398915357746d02cf63902b60a45ab3861eae8b724a0c3",
+   "invalid": [],
+   "rejections": {
+    "n_rejected": 0,
+    "slots_with_rejections": 0,
+    "max_rejections_in_slot": 0,
+    "by_reason": {},
+    "by_patient": {}
+   },
+   "fork": 10000,
+   "n": 15000,
+   "purpose": 101,
+   "changed_slots": 2562,
+   "n_negative": 0,
+   "flips_on": 0,
+   "prefix_sha256": "2136fd0e44ba0f862b44fa1370c492a9a660d8d109c01d259ec9d4f2d021dc3d",
+   "ssl2d_rule": "b09-felzenszwalb2d-v1",
+   "fz2d_sha256": {
+    "1": "4b029ae4992a93fd5f8ef4fc1909c2df7d4f2ee1b2e9d4fd63b2f44f99cc32e6",
+    "2": "5755bbdceeb489c8877a13efa34194ad8a85f3221e154c62f4ba911c001c3e8d",
+    "3": "c47e851fe27780fd282349bfb44115158689c1ae6e9414b2b086ed59938cae03",
+    "5": "7d5ff9606a1c70cd5932f09dddb40534ff50671d0a89bd6ad46962ec6b00452a",
+    "8": "166a4293b12c99789617f616e79895b3b122970c29d985a39d109abd0f357985",
+    "10": "3ccafe9ab5eec20d6fb94c319ddfd359f821dbf94ace9cbb62f6d79190640cb4",
+    "13": "4ffaa8cf9c53f0500cb76ba160853b29ce89544c0780d65379f8367ccd3834bb",
+    "15": "aca962053b10f04dc27ed80711b817795421ed141f43fc50f7d4ce3e47462fd8",
+    "19": "48713e9da99787c722aba71ab4c4b87be09a9d360d9ab42683975efc055308e7",
+    "20": "5307b6e75b32726b8790635fb611100929c2416c0eaf40c0b24a1f537639e3d5",
+    "21": "492a42e1a6a4274600b3ce26cc1ebae9ecaa578185327d60758a4f4215da9316",
+    "22": "a06aae04ac165d4286c5dc4a0b520cbebc793b70eb4470ec1fe4e13e8df66e73",
+    "37": "0a68b7be607768a539ddf26fc1e0e1f4b3deb2a904adcdfa2dd15510ae4e37d0",
+    "38": "89261b3f628789eec2fba3cfd184fdb4c785e9055bb5e08117d781757d57ce92",
+    "39": "daa0f6b62fb00d718adb77bd6c3ef968039b957335c8ef6958c4a1f352fe20df"
+   }
+  },
+  "B12a": {
+   "manifest_sha256": "81f0997c5a3f3e7afe3945b947b6a3e92e6c7424abd36a9707076cb4b830b6ce",
+   "base_manifest_sha256": "239e1da933cc6f365a398915357746d02cf63902b60a45ab3861eae8b724a0c3",
+   "invalid": [],
+   "rejections": {
+    "n_rejected": 0,
+    "slots_with_rejections": 0,
+    "max_rejections_in_slot": 0,
+    "by_reason": {},
+    "by_patient": {}
+   },
+   "fork": 10000,
+   "n": 15000,
+   "purpose": 103,
+   "changed_slots": 5000,
+   "n_negative": 0,
+   "flips_on": 2537,
+   "prefix_sha256": "2136fd0e44ba0f862b44fa1370c492a9a660d8d109c01d259ec9d4f2d021dc3d"
+  },
+  "B12b": {
+   "manifest_sha256": "9bc4114c4672d83dc83a13a3a3580b50181e77eaaa016bd6b7ddc8b29b51b856",
+   "base_manifest_sha256": "239e1da933cc6f365a398915357746d02cf63902b60a45ab3861eae8b724a0c3",
+   "invalid": [],
+   "rejections": {
+    "n_rejected": 0,
+    "slots_with_rejections": 0,
+    "max_rejections_in_slot": 0,
+    "by_reason": {},
+    "by_patient": {}
+   },
+   "fork": 10000,
+   "n": 15000,
+   "purpose": 104,
+   "changed_slots": 5000,
+   "n_negative": 0,
+   "flips_on": 0,
+   "prefix_sha256": "2136fd0e44ba0f862b44fa1370c492a9a660d8d109c01d259ec9d4f2d021dc3d"
+  }
+ },
+ "projection_checks": {
+  "default": {
+   "bilinear": {
+    "manifest_sha256": "239e1da933cc6f365a398915357746d02cf63902b60a45ab3861eae8b724a0c3",
+    "invalid": [
+     [
+      359,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3423,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3455,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3697,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3719,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4605,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4968,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5725,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7592,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8477,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13228,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13696,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14150,
+      "support (bilinear): projected FG or BG mass is zero"
+     ]
+    ]
+   }
+  },
+  "B09": {
+   "bilinear": {
+    "manifest_sha256": "d39e0d53bdaaea3b526c33d3ee3b61f51cf200bb9db300ae8a0e14030c4e1460",
+    "invalid": [
+     [
+      359,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3423,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3455,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3697,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3719,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4605,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4968,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5725,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7592,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8477,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10486,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13228,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13696,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14150,
+      "support (bilinear): projected FG or BG mass is zero"
+     ]
+    ]
+   }
+  },
+  "B12a": {
+   "bilinear": {
+    "manifest_sha256": "81f0997c5a3f3e7afe3945b947b6a3e92e6c7424abd36a9707076cb4b830b6ce",
+    "invalid": [
+     [
+      359,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3423,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3455,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3697,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3719,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4605,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4968,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5725,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7592,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8477,
+      "support (bilinear): projected FG or BG mass is zero"
+     ]
+    ]
+   }
+  },
+  "B12b": {
+   "bilinear": {
+    "manifest_sha256": "9bc4114c4672d83dc83a13a3a3580b50181e77eaaa016bd6b7ddc8b29b51b856",
+    "invalid": [
+     [
+      359,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3423,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3455,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3697,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3719,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4605,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4968,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5725,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7592,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8477,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13228,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13696,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13878,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14150,
+      "support (bilinear): projected FG or BG mass is zero"
+     ]
+    ]
+   }
+  }
+ }
+}

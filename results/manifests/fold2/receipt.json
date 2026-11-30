@@ -1,0 +1,2626 @@
+{
+ "fold": {
+  "fold": 2,
+  "support": 31,
+  "queries": [
+   19,
+   20,
+   21,
+   22
+  ],
+  "train": [
+   1,
+   2,
+   3,
+   5,
+   8,
+   10,
+   13,
+   15,
+   32,
+   33,
+   34,
+   36,
+   37,
+   38,
+   39
+  ]
+ },
+ "heldout": 2,
+ "setting": 2,
+ "updates": 15000,
+ "ssl_rule": "ssl-admissibility-v2",
+ "alp_projections_checked": [
+  "occupancy"
+ ],
+ "max_proposals": 64,
+ "rejections": {
+  "n_rejected": 0,
+  "slots_with_rejections": 0,
+  "max_rejections_in_slot": 0,
+  "by_reason": {},
+  "by_patient": {}
+ },
+ "manifest_sha256": "8b79c2a5fa7a4ed17b5d3fdd49928769dbff4b21ce4d119b12f84c28c60b2296",
+ "sources": {
+  "1": "e5906256f131a891024c522f3876d4099b3d32f76124966affec9840cf865514",
+  "2": "25324342db6148558fbdfb579f4f74490d1e008c010ad78ec863beee971a9b2f",
+  "3": "fd8c397fca012e53b52f24c989d752a61313148bf85d157be1f75a1405cd36cc",
+  "5": "8a89dbdc3fcc34a43072144d1990e9083feec760b4648a3e4ee875b98d44cac7",
+  "8": "423a2a20a0542e71432ea090c5f9df107b39bca0ae81733a72416c17ba102b73",
+  "10": "912b0950ef247b1359825cdd48d104ed1b274a1ccb153eccb23a6be4e1e8452e",
+  "13": "9094a1fca88151843365f03763b38e4ad960061e75d22e57090846d3f16328fa",
+  "15": "611bdd96a5831f9d5131b576327351ced36b58dd2680772817d567459ca8d323",
+  "32": "86155abf4146de261201cdaf0ee7d70e76010143a20ddbdce4ac5f6e5245f9fb",
+  "33": "5a7da7a2f1dc162735b074f95a10415d6086e6a5a1af81eab8ac369424bb32bd",
+  "34": "a1baf351a3760dcc05e426b16f281fafef1b94aff555bdcce70f8b4336ace060",
+  "36": "bf55ca6261e3f94aca44115548369a961fa99785af036fb9fd8339c150642517",
+  "37": "93c952ba0c3ca77b77ca6855348a2f183031dd9e1ad199f58a6223f106508834",
+  "38": "93db4fafaa74f6fce50276da4df80906e3523b6cc41321a2c561a845d3e8e4da",
+  "39": "61a0cb77f6b2dd9971bff8a66d7609d1532261b7ac9737eeba7737453a4d9cbe"
+ },
+ "n_ssl": 7535,
+ "distinct_planes": 281,
+ "eligible_planes": {
+  "1": 22,
+  "2": 14,
+  "3": 19,
+  "5": 18,
+  "8": 15,
+  "10": 22,
+  "13": 18,
+  "15": 12,
+  "32": 26,
+  "33": 16,
+  "34": 17,
+  "36": 26,
+  "37": 20,
+  "38": 23,
+  "39": 14
+ },
+ "ssl_regions": {
+  "1": 9,
+  "2": 8,
+  "3": 7,
+  "5": 9,
+  "8": 8,
+  "10": 13,
+  "13": 8,
+  "15": 5,
+  "32": 10,
+  "33": 9,
+  "34": 7,
+  "36": 14,
+  "37": 11,
+  "38": 9,
+  "39": 11
+ },
+ "invalid": [],
+ "streams": {
+  "B09": {
+   "manifest_sha256": "924c2fd335bd18aa2929db9202321175ba8da8064e7613d411d1fcd1321fc928",
+   "base_manifest_sha256": "8b79c2a5fa7a4ed17b5d3fdd49928769dbff4b21ce4d119b12f84c28c60b2296",
+   "invalid": [],
+   "rejections": {
+    "n_rejected": 0,
+    "slots_with_rejections": 0,
+    "max_rejections_in_slot": 0,
+    "by_reason": {},
+    "by_patient": {}
+   },
+   "fork": 10000,
+   "n": 15000,
+   "purpose": 101,
+   "changed_slots": 2504,
+   "n_negative": 0,
+   "flips_on": 0,
+   "prefix_sha256": "e04ca3faaf64e03affb192b3c91795e98b363b6be72354d6f90c2da331dfc2f0",
+   "ssl2d_rule": "b09-felzenszwalb2d-v1",
+   "fz2d_sha256": {
+    "1": "4b029ae4992a93fd5f8ef4fc1909c2df7d4f2ee1b2e9d4fd63b2f44f99cc32e6",
+    "2": "5755bbdceeb489c8877a13efa34194ad8a85f3221e154c62f4ba911c001c3e8d",
+    "3": "c47e851fe27780fd282349bfb44115158689c1ae6e9414b2b086ed59938cae03",
+    "5": "7d5ff9606a1c70cd5932f09dddb40534ff50671d0a89bd6ad46962ec6b00452a",
+    "8": "166a4293b12c99789617f616e79895b3b122970c29d985a39d109abd0f357985",
+    "10": "3ccafe9ab5eec20d6fb94c319ddfd359f821dbf94ace9cbb62f6d79190640cb4",
+    "13": "4ffaa8cf9c53f0500cb76ba160853b29ce89544c0780d65379f8367ccd3834bb",
+    "15": "aca962053b10f04dc27ed80711b817795421ed141f43fc50f7d4ce3e47462fd8",
+    "32": "1d2d835f701b52613842bbe33045afafb62dfed2dafc708a49ce15146ed2eb1f",
+    "33": "247029b287171f6a38c2ab15488336c9648cf4fc003ceb55996630ef44f691e5",
+    "34": "73226e348afc45543adc0725fb8ecd964c238b16def90f265f288d64246a7ef3",
+    "36": "6f98b1903d8ee8bbdafecbf85b7ecaba5056d64dea5245bd93d72ce90abf9073",
+    "37": "0a68b7be607768a539ddf26fc1e0e1f4b3deb2a904adcdfa2dd15510ae4e37d0",
+    "38": "89261b3f628789eec2fba3cfd184fdb4c785e9055bb5e08117d781757d57ce92",
+    "39": "daa0f6b62fb00d718adb77bd6c3ef968039b957335c8ef6958c4a1f352fe20df"
+   }
+  },
+  "B12a": {
+   "manifest_sha256": "1992d4806692459ba1ade30b6e86b1238e79c1176eb21f4a5e873f876bcafe0d",
+   "base_manifest_sha256": "8b79c2a5fa7a4ed17b5d3fdd49928769dbff4b21ce4d119b12f84c28c60b2296",
+   "invalid": [],
+   "rejections": {
+    "n_rejected": 0,
+    "slots_with_rejections": 0,
+    "max_rejections_in_slot": 0,
+    "by_reason": {},
+    "by_patient": {}
+   },
+   "fork": 10000,
+   "n": 15000,
+   "purpose": 103,
+   "changed_slots": 5000,
+   "n_negative": 0,
+   "flips_on": 2519,
+   "prefix_sha256": "e04ca3faaf64e03affb192b3c91795e98b363b6be72354d6f90c2da331dfc2f0"
+  },
+  "B12b": {
+   "manifest_sha256": "1d048d7436c397377786040666bf37fa4994f1e3649b8e412b113df32bce092c",
+   "base_manifest_sha256": "8b79c2a5fa7a4ed17b5d3fdd49928769dbff4b21ce4d119b12f84c28c60b2296",
+   "invalid": [],
+   "rejections": {
+    "n_rejected": 0,
+    "slots_with_rejections": 0,
+    "max_rejections_in_slot": 0,
+    "by_reason": {},
+    "by_patient": {}
+   },
+   "fork": 10000,
+   "n": 15000,
+   "purpose": 104,
+   "changed_slots": 5000,
+   "n_negative": 0,
+   "flips_on": 0,
+   "prefix_sha256": "e04ca3faaf64e03affb192b3c91795e98b363b6be72354d6f90c2da331dfc2f0"
+  }
+ },
+ "projection_checks": {
+  "default": {
+   "bilinear": {
+    "manifest_sha256": "8b79c2a5fa7a4ed17b5d3fdd49928769dbff4b21ce4d119b12f84c28c60b2296",
+    "invalid": [
+     [
+      62,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      288,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      363,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      385,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      552,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      709,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      770,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      788,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      957,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1284,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1446,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1528,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1590,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1607,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1647,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1788,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1996,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2016,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2072,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2165,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2248,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2272,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2329,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2345,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2398,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2552,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2636,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2774,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2846,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2978,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3145,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3272,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3316,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3416,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3507,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3690,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3858,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4270,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4383,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4544,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4604,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4725,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4870,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4903,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4970,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5023,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5058,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5115,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5124,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5216,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5221,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5343,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5368,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5497,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5671,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5682,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5719,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5936,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6005,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6028,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6072,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6220,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6240,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6378,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6433,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6461,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6474,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6493,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6712,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6733,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6769,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7023,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7105,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7155,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7228,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7480,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7500,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7545,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7569,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7604,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7689,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7801,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7857,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7883,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7889,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8196,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8307,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8442,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8488,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8544,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8590,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8701,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8735,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8842,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8919,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9193,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9451,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9538,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9552,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9577,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9712,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9801,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9808,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10077,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10081,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10388,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10593,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10635,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10675,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10815,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10868,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10958,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11260,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11364,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11493,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11510,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11634,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11880,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11927,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12047,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12051,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12055,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12126,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12488,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12653,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12674,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12715,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12899,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12905,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12916,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13062,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13205,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13315,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13356,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13387,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13929,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13952,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14154,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14329,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14621,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14628,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14655,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14684,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14699,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14752,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14802,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14819,
+      "support (bilinear): projected FG or BG mass is zero"
+     ]
+    ]
+   }
+  },
+  "B09": {
+   "bilinear": {
+    "manifest_sha256": "924c2fd335bd18aa2929db9202321175ba8da8064e7613d411d1fcd1321fc928",
+    "invalid": [
+     [
+      62,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      288,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      363,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      385,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      552,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      709,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      770,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      788,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      957,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1284,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1446,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1528,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1590,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1607,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1647,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1788,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1996,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2016,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2072,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2165,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2248,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2272,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2329,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2345,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2398,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2552,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2636,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2774,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2846,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2978,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3145,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3272,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3316,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3416,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3507,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3690,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3858,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4270,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4383,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4544,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4604,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4725,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4870,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4903,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4970,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5023,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5058,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5115,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5124,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5216,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5221,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5343,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5368,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5497,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5671,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5682,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5719,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5936,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6005,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6028,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6072,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6220,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6240,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6378,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6433,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6461,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6474,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6493,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6712,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6733,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6769,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7023,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7105,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7155,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7228,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7480,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7500,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7545,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7569,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7604,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7689,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7801,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7857,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7883,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7889,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8196,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8307,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8442,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8488,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8544,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8590,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8701,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8735,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8842,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8919,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9193,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9451,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9538,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9552,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9577,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9712,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9801,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9808,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10077,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10081,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10388,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10593,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10635,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10675,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10815,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10868,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10958,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11260,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11364,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11493,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11510,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11634,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11880,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11927,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12047,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12051,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12055,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12126,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12488,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12653,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12674,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12715,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12899,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12905,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12916,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13062,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13205,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13227,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13315,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13356,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13387,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13929,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13952,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14154,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14329,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14621,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14628,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14655,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14684,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14699,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14752,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14802,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14819,
+      "support (bilinear): projected FG or BG mass is zero"
+     ]
+    ]
+   }
+  },
+  "B12a": {
+   "bilinear": {
+    "manifest_sha256": "1992d4806692459ba1ade30b6e86b1238e79c1176eb21f4a5e873f876bcafe0d",
+    "invalid": [
+     [
+      62,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      288,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      363,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      385,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      552,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      709,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      770,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      788,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      957,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1284,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1446,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1528,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1590,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1607,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1647,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1788,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1996,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2016,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2072,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2165,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2248,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2272,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2329,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2345,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2398,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2552,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2636,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2774,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2846,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2978,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3145,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3272,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3316,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3416,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3507,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3690,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3858,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4270,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4383,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4544,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4604,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4725,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4870,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4903,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4970,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5023,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5058,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5115,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5124,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5216,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5221,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5343,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5368,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5497,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5671,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5682,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5719,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5936,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6005,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6028,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6072,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6220,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6240,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6378,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6433,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6461,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6474,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6493,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6712,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6733,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6769,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7023,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7105,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7155,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7228,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7480,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7500,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7545,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7569,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7604,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7689,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7801,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7857,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7883,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7889,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8196,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8307,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8442,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8488,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8544,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8590,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8701,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8735,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8842,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8919,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9193,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9451,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9538,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9552,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9577,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9712,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9801,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9808,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10077,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10081,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10265,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10326,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10388,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10593,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10635,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10675,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10815,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10868,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10958,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11260,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11326,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11334,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11364,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11477,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11493,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11510,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11634,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11765,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11767,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11880,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11927,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12047,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12051,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12055,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12126,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12488,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12625,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12653,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12674,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12715,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12905,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12907,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12916,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13062,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13205,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13315,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13356,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13387,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13432,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13457,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13929,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13936,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13952,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14154,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14329,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14413,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14564,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14621,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14655,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14684,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14699,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14752,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14802,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14819,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14919,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14997,
+      "support (bilinear): projected FG or BG mass is zero"
+     ]
+    ]
+   }
+  },
+  "B12b": {
+   "bilinear": {
+    "manifest_sha256": "1d048d7436c397377786040666bf37fa4994f1e3649b8e412b113df32bce092c",
+    "invalid": [
+     [
+      62,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      288,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      363,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      385,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      552,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      709,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      770,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      788,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      957,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1284,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1446,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1528,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1590,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1607,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1647,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1788,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      1996,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2016,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2072,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2165,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2248,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2272,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2329,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2345,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2398,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2552,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2636,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2774,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2846,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      2978,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3145,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3272,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3316,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3416,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3507,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3690,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      3858,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4270,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4383,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4544,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4604,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4725,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4870,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4903,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      4970,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5023,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5058,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5115,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5124,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5216,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5221,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5343,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5368,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5497,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5671,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5682,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5719,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      5936,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6005,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6028,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6072,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6220,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6240,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6378,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6433,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6461,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6474,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6493,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6712,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6733,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      6769,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7023,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7105,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7155,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7228,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7480,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7500,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7545,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7569,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7604,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7689,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7801,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7857,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7883,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      7889,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8196,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8307,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8442,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8488,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8544,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8590,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8701,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8735,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8842,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      8919,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9193,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9451,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9538,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9552,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9577,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9712,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9801,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      9808,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10077,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10081,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10388,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10593,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10635,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10675,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10815,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10868,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      10958,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11260,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11364,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11493,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11510,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11634,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11880,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      11927,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12047,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12051,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12055,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12126,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12488,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12625,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12653,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12674,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12715,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12899,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12905,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      12916,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13062,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13205,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13315,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13356,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13387,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13929,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      13952,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14154,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14329,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14413,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14621,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14628,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14655,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14684,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14699,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14752,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14802,
+      "support (bilinear): projected FG or BG mass is zero"
+     ],
+     [
+      14819,
+      "support (bilinear): projected FG or BG mass is zero"
+     ]
+    ]
+   }
+  }
+ }
+}
