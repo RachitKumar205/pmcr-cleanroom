@@ -334,7 +334,7 @@ def test_every_geometry_arm_resolves():
             assert rec["parent"] == "B00"
         for c in rec["comparators"]:
             arms.resolve(c)
-    assert set(kinds["frozen"]) == {"G10", "G11"}
+    assert set(kinds["frozen"]) == {"G10", "G11", "G11f"}
     assert "T00" in kinds["train"] and "T01" in kinds["deferred"] and "G08c" in kinds["deferred"]
     want_t = {f"T{i:02d}" for i in range(15)} - {"T06", "T08"} | {"T06a", "T06b", "T08a", "T08b"}
     assert want_t <= set(garms.ARMS)

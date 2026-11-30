@@ -101,6 +101,11 @@ DEFINITIONS = {
             "X_q V_s V_s^T X_s^T vs raw A and paired rank-k truncation (relative Frobenius errors, "
             "||A_so-A_k||/||A||) and cosine scoring AUC/gap of raw, truncated and support-only at matched k. "
             "Diagnostic scores only; not paired PCM or its target.",
+    "g11f": "G11f frozen support-composition diagnostic, as frozen in spec/g11f-definition.md (commit 5b05926): "
+            "B00 eval ALP banks; development episodes 10000-10255 (query + donor 1), modes K=4 balanced spherical "
+            "fit per (target, class) on supports of 10256-10511; conditions control, two_donor, {fg,bg}_flatten, "
+            "{fg,bg}_drop_dominant, {fg,bg}_drop_minor at fixed per-class anchor count; never-win counted over "
+            "distinct anchor identities. Descriptive, reported apart from EP2.",
     "g11": "G11 support composition (closest declared version): labeled development episodes; recipient query = "
            "episode query; donor1 = its support; donor2 = support of the next labeled development episode (id "
            "order, cyclic) with the same target and a support patient different from donor1's and the query's. "
@@ -125,7 +130,7 @@ STRATA_RULE = {
 
 def kind_of(arm_id):
     base = arm_id[:-5] if arm_id.endswith("-s500") else arm_id
-    return {"PM12": "pm12", "PM02-scoring": "pm02", "PM03-support_only": "pm03", "G11": "g11"}.get(base)
+    return {"PM12": "pm12", "PM02-scoring": "pm02", "PM03-support_only": "pm03", "G11": "g11", "G11f": "g11f"}.get(base)
 
 
 # ---------------------------------------------------------------------------------------------- helpers
@@ -390,6 +395,241 @@ def g11_episode(sw, fold, ep, e, donor2):
     return {"single": single, "two_donor": two, "delta_two_minus_single": delta}
 
 
+# ---------------------------------------------------------------------------------------------- G11f
+G11F_TAG = 1012
+G11F_EVAL_N = 256                   # continuation episodes BASE .. BASE+255: labeled ones give query + donor 1
+G11F_FIT_N = 256                    # the next 256: labeled supports fit the modes only
+
+
+def g11f_blocks():
+    a = loop.BASE_UPDATES
+    return (a, a + G11F_EVAL_N), (a + G11F_EVAL_N, a + G11F_EVAL_N + G11F_FIT_N)
+G11F_K = 4
+G11F_CONDITIONS = ("control", "two_donor", "fg_flatten", "bg_flatten", "fg_drop_dominant", "bg_drop_dominant",
+                   "fg_drop_minor", "bg_drop_minor")
+
+
+def g11f_fit_modes(banks_by_target):
+    """{target: {"fg": [rows...], "bg": [rows...]}} -> {(target, cls): K x D float64 unit centers}."""
+    out = {}
+    for target, by_cls in sorted(banks_by_target.items()):
+        for cls in ("fg", "bg"):
+            u = torch.cat(by_cls[cls], 0).detach().double().cpu().numpy()
+            if u.shape[0] < G11F_K:
+                raise geo.GeometryError(f"G11f modes: target {target} {cls} has {u.shape[0]} pooled rows < {G11F_K}")
+            _, centers = geo.balanced_spherical(u, k=G11F_K)
+            out[(target, cls)] = centers
+    return out
+
+
+def g11f_assign(bank, centers):
+    """Mode of each unit bank row: argmax cosine to the fixed centers, lowest index on ties."""
+    c = torch.as_tensor(centers, dtype=torch.float64, device=bank.device)
+    return torch.argmax(bank.double() @ c.t(), dim=1).cpu().numpy()      # first maximum on ties
+
+
+def g11f_flatten_counts(a, n):
+    """a: per-mode donor-1 anchor counts (length K), n = sum(a). Equal targets over present modes."""
+    present = [m for m in range(len(a)) if a[m] > 0]
+    t = [0] * len(a)
+    base, rem = divmod(n, len(present))
+    for i, m in enumerate(present):
+        t[m] = base + (1 if i < rem else 0)
+    return t
+
+
+def g11f_drop_counts(a, which):
+    """Remove the dominant (most anchors) or minor (fewest) present mode, lowest index on ties; give its count
+    to the remaining present modes in proportion to a_m by largest remainder (ties to the lower index)."""
+    present = [m for m in range(len(a)) if a[m] > 0]
+    key = (lambda m: (-a[m], m)) if which == "dominant" else (lambda m: (a[m], m))
+    r = min(present, key=key)
+    rest = [m for m in present if m != r]
+    total = sum(a[m] for m in rest)
+    quota = {m: a[r] * a[m] / total for m in rest}
+    share = {m: int(math.floor(quota[m])) for m in rest}
+    left = a[r] - sum(share.values())
+    for m in sorted(rest, key=lambda m: (-(quota[m] - share[m]), m))[:left]:
+        share[m] += 1
+    t = [0] * len(a)
+    for m in rest:
+        t[m] = a[m] + share[m]
+    return t, r
+
+
+def g11f_fill(modes, t, rng):
+    """Row indices of a bank with exactly t[m] rows of mode m: each of the mode's anchors t//a times, plus a
+    uniform without-replacement draw of t mod a of them once more. Modes in ascending order."""
+    idx = []
+    for m, tm in enumerate(t):
+        if tm == 0:
+            continue
+        own = np.nonzero(modes == m)[0]
+        rep, extra = divmod(int(tm), len(own))
+        idx.extend(np.tile(own, rep).tolist())
+        if extra:
+            idx.extend(own[np.sort(rng.choice(len(own), size=extra, replace=False))].tolist())
+    return np.asarray(idx, dtype=np.int64)
+
+
+def g11f_scores(q, hq, banks):
+    """banks: {"fg"|"bg": (rows, identity ids, mode labels, donor-2 flags or None)} on the same query."""
+    lf, lb = alp.class_logit(q, banks["fg"][0]), alp.class_logit(q, banks["bg"][0])
+    m = lf - lb
+    fg, bg = m[hq], m[~hq]
+    out = {"fg_margin_mean": float(fg.mean()) if fg.numel() else None,
+           "bg_margin_mean": float(bg.mean()) if bg.numel() else None, "auc_margin": auc(fg, bg)}
+    uq = geo.unit(q)
+    for cls, (rows_, ids, modes, d2) in banks.items():
+        win = (uq @ rows_.t()).argmax(1).cpu().numpy()
+        won_ids = set(np.asarray(ids)[win].tolist())
+        uniq = sorted(set(np.asarray(ids).tolist()))
+        out[f"{cls}_anchors"] = int(len(ids))
+        out[f"{cls}_identities"] = len(uniq)
+        out[f"{cls}_never_win"] = sum(i not in won_ids for i in uniq)          # distinct identities
+        out[f"{cls}_used_frac"] = sum(i in won_ids for i in uniq) / len(uniq)
+        present = sorted(set(np.asarray(modes).tolist()))
+        won_modes = set(np.asarray(modes)[win].tolist())
+        out[f"{cls}_modes_present"] = len(present)
+        out[f"{cls}_modes_never_win"] = [int(x) for x in present if x not in won_modes]
+        if d2 is not None:
+            out[f"{cls}_donor2_win_share"] = float(np.asarray(d2)[win].mean())
+    return out
+
+
+def g11f_episode(sw, fold, ep, e, donor2, centers):
+    window, mode = int(sw["eval.window"]), sw["alp.mask"]
+    target = ep["target"]
+    b1 = dict(zip(("fg", "bg"), geo.alp_banks(e["fs"], e["s_mask"], mode, window)))
+    m1 = {c: g11f_assign(b1[c], centers[(target, c)]) for c in ("fg", "bg")}
+    a = {c: np.bincount(m1[c], minlength=G11F_K).tolist() for c in ("fg", "bg")}
+    q, hq = _rows(e["fq"]), geo.hard_fg(e["q_mask"])
+
+    def ctrl(c):
+        n = b1[c].shape[0]
+        return b1[c], list(range(n)), m1[c], None
+
+    def rng_for(ci):
+        return np.random.default_rng(np.random.SeedSequence(mf.DESIGN_SEED,
+                                                            spawn_key=(fold, G11F_TAG, int(ep["id"]), ci)))
+
+    res = {}
+    control = g11f_scores(q, hq, {"fg": ctrl("fg"), "bg": ctrl("bg")})
+    res["control"] = {"status": "ok", "scores": control}
+    # two_donor
+    if donor2 is None:
+        res["two_donor"] = {"status": "no_second_donor"}
+    else:
+        rng = rng_for(1)
+        b2 = dict(zip(("fg", "bg"), geo.alp_banks(donor2["fs"], donor2["s_mask"], mode, window)))
+        banks, alloc = {}, {}
+        for c in ("fg", "bg"):
+            n = int(b1[c].shape[0])
+            k = min(n // 2, int(b2[c].shape[0]))
+            i1 = geo.sample_rows(n, n - k, rng)
+            i2 = geo.sample_rows(int(b2[c].shape[0]), k, rng)
+            dev = b1[c].device
+            rows_ = torch.cat([b1[c][torch.as_tensor(i1, device=dev)], b2[c][torch.as_tensor(i2, device=dev)]], 0)
+            ids = [f"d1:{i}" for i in i1] + [f"d2:{i}" for i in i2]
+            modes = np.concatenate([m1[c][i1], g11f_assign(b2[c], centers[(target, c)])[i2]])
+            banks[c] = (rows_, ids, modes, [False] * len(i1) + [True] * len(i2))
+            alloc[c] = {"donor1": int(n - k), "donor2": int(k)}
+        res["two_donor"] = {"status": "ok", "allocation": alloc, "scores": g11f_scores(q, hq, banks)}
+    # single-class stresses at fixed identities
+    for ci, name in enumerate(G11F_CONDITIONS[2:], start=2):
+        c, kind = name.split("_", 1)
+        if sum(x > 0 for x in a[c]) < 2:
+            res[name] = {"status": "not_applicable", "reason": f"{c} bank has < 2 present modes"}
+            continue
+        if kind == "flatten":
+            t, removed = g11f_flatten_counts(a[c], int(sum(a[c]))), None
+        else:
+            t, removed = g11f_drop_counts(a[c], kind.split("_")[1])
+        idx = g11f_fill(m1[c], t, rng_for(ci))
+        if len(idx) != b1[c].shape[0]:
+            raise RuntimeError(f"G11f {name}: {len(idx)} anchors, expected {b1[c].shape[0]}")
+        stressed = (b1[c][torch.as_tensor(idx, device=b1[c].device)], idx.tolist(), m1[c][idx], None)
+        other = "bg" if c == "fg" else "fg"
+        res[name] = {"status": "ok", "mode_counts": t, "removed_mode": removed,
+                     "scores": g11f_scores(q, hq, {c: stressed, other: ctrl(other)})}
+    for name, r in res.items():
+        if name != "control" and r["status"] == "ok":
+            r["delta"] = {k: r["scores"][k] - control[k] for k in ("fg_margin_mean", "bg_margin_mean", "auc_margin")
+                          if _finite(r["scores"][k]) and _finite(control[k])}
+    return {"mode_counts_donor1": a, "conditions": res}
+
+
+def g11f_summary(records):
+    out = {}
+    groups = {"all": records}
+    for t in sorted({r["target"] for r in records}):
+        groups[f"target{t}"] = [r for r in records if r["target"] == t]
+    for g, rs in groups.items():
+        out[g] = {}
+        for name in G11F_CONDITIONS[1:]:
+            ok = [r["values"]["conditions"][name] for r in rs if r["values"]["conditions"][name]["status"] == "ok"]
+            st = [r["values"]["conditions"][name]["status"] for r in rs]
+            out[g][name] = {"status_counts": {s: st.count(s) for s in sorted(set(st))},
+                            **{f"delta.{k}": describe([x["delta"].get(k) for x in ok])
+                               for k in ("fg_margin_mean", "bg_margin_mean", "auc_margin")},
+                            **{f"{c}_never_win": describe([x["scores"][f"{c}_never_win"] for x in ok])
+                               for c in ("fg", "bg")},
+                            **{f"{c}_modes_never_win": describe([len(x["scores"][f"{c}_modes_never_win"])
+                                                                 for x in ok]) for c in ("fg", "bg")}}
+            if name == "two_donor":
+                for c in ("fg", "bg"):
+                    out[g][name][f"{c}_donor2_win_share"] = describe([x["scores"][f"{c}_donor2_win_share"]
+                                                                      for x in ok])
+    return out
+
+
+def g11f_run(t, sw, eps, enc, failures):
+    lab = [ep for ep in eps if ep["type"] == "labeled"]
+    (e0, e1), (f0, f1) = g11f_blocks()
+    fit = [ep for ep in lab if f0 <= ep["id"] < f1]
+    evl = [ep for ep in lab if e0 <= ep["id"] < e1]
+    window, mode = int(sw["eval.window"]), sw["alp.mask"]
+    pooled = {}
+    for ep in fit:
+        if ep["id"] not in enc:
+            continue
+        try:
+            fg, bg = geo.alp_banks(enc[ep["id"]]["fs"], enc[ep["id"]]["s_mask"], mode, window)
+        except Exception as ex:
+            failures.append(_fail(ep, ex))
+            continue
+        d = pooled.setdefault(ep["target"], {"fg": [], "bg": []})
+        d["fg"].append(fg)
+        d["bg"].append(bg)
+    missing = sorted({ep["target"] for ep in evl} - set(pooled))
+    if missing:
+        raise geo.GeometryError(f"G11f modes: no mode-fit support for eval targets {missing}")
+    centers = g11f_fit_modes(pooled)
+    fit_info = {str(tg): {"supports": len(d["fg"]), "fg_rows": int(sum(x.shape[0] for x in d["fg"])),
+                          "bg_rows": int(sum(x.shape[0] for x in d["bg"]))} for tg, d in sorted(pooled.items())}
+    records, no2 = [], []
+    for i, ep in enumerate(evl):
+        if ep["id"] not in enc:
+            continue
+        j = g11_partner(evl, i)
+        d2 = enc.get(evl[j]["id"]) if j is not None else None
+        if d2 is None:
+            no2.append(ep["id"])
+        try:
+            vals = g11f_episode(sw, t.fold, ep, enc[ep["id"]], d2, centers)
+        except Exception as ex:
+            failures.append(_fail(ep, ex))
+            continue
+        records.append({"episode": ep["id"], "type": ep["type"], "target": ep["target"],
+                        "donor1": dict(ep["support"]), "query": dict(ep["query"]),
+                        "donor2": dict(evl[j]["support"]) if d2 is not None else None,
+                        "donor2_episode": evl[j]["id"] if d2 is not None else None, "values": vals})
+    extra = {"modes": {"k": G11F_K, "fit_block": [f0, f1 - 1], "eval_block": [e0, e1 - 1],
+                       "fit": fit_info, "n_eval_labeled": len(evl), "n_fit_labeled": len(fit)},
+             "no_second_donor": no2, "conditions": list(G11F_CONDITIONS)}
+    return records, g11f_summary(records), extra
+
+
 # ---------------------------------------------------------------------------------------------- driver
 def _fail(ep, e):
     return {"episode": ep["id"], "type": ep["type"], "error": f"{type(e).__name__}: {e}",
@@ -426,6 +666,8 @@ def run(t, arm_id, runs, n_episodes):
     rng_cuda = torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None
     model, parent, ck, path = load_frozen(t, rec, runs)
     before = {k: v.detach().clone() for k, v in model.state_dict().items()}
+    if kind == "g11f":
+        n_episodes = G11F_EVAL_N + G11F_FIT_N               # fixed by the frozen definition, not the CLI
     eps = dev_episodes(t, n_episodes)
     pcm_params = None
     if kind in ("pm12", "pm02", "pm03"):
@@ -438,11 +680,15 @@ def run(t, arm_id, runs, n_episodes):
     enc = {}
     records, failures, extra = [], [], {}
     for ep in eps:
+        if kind == "g11f" and ep["type"] != "labeled":
+            continue
         try:
             enc[ep["id"]] = encode(model, t, ep)
         except Exception as ex:     # recorded, never skipped silently
             failures.append(_fail(ep, ex))
-    if kind == "g11":
+    if kind == "g11f":
+        records, summary, extra = g11f_run(t, parent["switches"], eps, enc, failures)
+    elif kind == "g11":
         lab = [ep for ep in eps if ep["type"] == "labeled"]
         sizes = [int(geo.hard_fg(enc[ep["id"]]["s_mask"].cpu()).sum()) for ep in lab if ep["id"] in enc]
         med = float(np.median(sizes)) if sizes else None
