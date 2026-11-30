@@ -21,6 +21,7 @@ Paired candidate − comparator Dice in points, mean over query patients, patien
 | B10 | B00 | 5 | -0.58 [-1.02, -0.14] W/L 4/15 (n=19) | +1.87 [-0.94, +4.93] W/L 11/8 (n=19) |
 | B12a | B00 | 5 | -9.53 [-12.11, -7.13] W/L 1/18 (n=19) | -11.33 [-19.94, -1.96] W/L 5/14 (n=19) |
 | B12b | B00 | 5 | -0.81 [-1.21, -0.42] W/L 4/15 (n=19) | +3.15 [+0.58, +6.07] W/L 10/9 (n=19) |
+| B13 | B00 | 5 | +3.76 [+2.10, +5.47] W/L 16/3 (n=19) | -1.42 [-3.15, +0.40] W/L 6/13 (n=19) |
 | C01 | B00 | 5 | +0.52 [-0.30, +1.39] W/L 11/8 (n=19) | +5.21 [+1.73, +8.91] W/L 14/5 (n=19) |
 | C02 | C01 | 5 | -0.29 [-1.05, +0.37] W/L 11/8 (n=19) | -1.10 [-4.00, +1.61] W/L 11/8 (n=19) |
 | C02 | B00 | 5 | +0.23 [-0.38, +0.78] W/L 11/8 (n=19) | +4.11 [+1.23, +6.92] W/L 17/2 (n=19) |
@@ -128,6 +129,7 @@ Per arm over its scored folds: continuation updates executed (min across folds, 
 | B10 | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
 | B12a | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
 | B12b | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| B13 | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
 | C01 | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
 | C02 | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
 | C03 | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
@@ -163,6 +165,11 @@ Continuation streams (episodes 10,000–14,999): distinct source planes and supp
 | B12b/fold2 | 281 | 2476 | `1d048d7436c39737` |
 | B12b/fold3 | 267 | 2437 | `9bc4114c4672d83d` |
 | B12b/fold4 | 266 | 2511 | `a64c4bc0b6c8dc97` |
+| B13/fold0 | 284 | 2549 | `3eb3f10c0c779a50` |
+| B13/fold1 | 287 | 2498 | `4c2ca09c9f89808a` |
+| B13/fold2 | 282 | 2551 | `a50b12fc52fba940` |
+| B13/fold3 | 268 | 2495 | `646eed4232ff0004` |
+| B13/fold4 | 267 | 2576 | `ba2f751480c5323d` |
 | default/fold0 | 283 | 2479 | `b87c11b4175531cd` |
 | default/fold1 | 287 | 2427 | `fbf43db4acee0d1d` |
 | default/fold2 | 281 | 2476 | `8b79c2a5fa7a4ed1` |
@@ -207,6 +214,21 @@ Two-donor win share of donor-2 anchors: FG +0.2727 (median +0.1172, n=635); BG +
 
 **G11 (provisional, not a G11 result).** `readouts/G11/diagnostic.json` is an earlier closest-declared-version run whose donor selection, mode assignment and replacement were not frozen as the G11 decision requires (spec/stage1-interpretation-decisions.md). It is kept as an artifact and not reported; G11f is the frozen definition.
 
+
+## Addendum: B13 negative-query arm (post hoc, exploratory)
+
+Defined in spec/b13-negative-query.md after the Stage-1 outcomes were seen; not ranked with the prospective arms. The primary B13 − B00 EP2 contrast is in the table above. Below, the predeclared diagnostic from saved predictions, pooled over folds [0, 1, 2, 3, 4]: false-positive voxels on query slices without the target versus with it, target-absent slices with any false positive, and voxel recall.
+
+| Organ | Arm | FP on absent slices | FP on present slices | Absent slices with FP | Recall | Mean Dice |
+|---|---|---|---|---|---|---|
+| liver | B00 | 223,131 | 262,888 | 197/223 | 0.806 | 75.9 |
+| liver | B13 | 70,937 | 188,926 | 139/223 | 0.799 | 80.6 |
+| right kidney (unseen) | B00 | 350,456 | 171,946 | 341/380 | 0.638 | 37.5 |
+| right kidney (unseen) | B13 | 385,535 | 208,078 | 344/380 | 0.688 | 36.5 |
+| left kidney | B00 | 82,915 | 83,559 | 256/364 | 0.806 | 63.3 |
+| left kidney | B13 | 83,070 | 88,936 | 232/364 | 0.816 | 62.0 |
+| spleen | B00 | 122,488 | 69,862 | 289/390 | 0.836 | 63.6 |
+| spleen | B13 | 57,673 | 70,610 | 210/390 | 0.841 | 70.9 |
 
 ## Failed jobs (kept as recorded failures)
 

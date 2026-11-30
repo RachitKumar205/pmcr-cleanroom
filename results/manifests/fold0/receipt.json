@@ -171,6 +171,32 @@
    "n_negative": 0,
    "flips_on": 0,
    "prefix_sha256": "cffd449902e76fce7489366e2945dbb1a17cbcb7d77d0c1a211a682535e42a4e"
+  },
+  "B13": {
+   "manifest_sha256": "3eb3f10c0c779a50172bfa6135dbf449b99a40f6cb17f806ba993e5e44960837",
+   "base_manifest_sha256": "b87c11b4175531cda1363d70137c07ff1f4cb736e21606fc2bf5fc84cdd72195",
+   "invalid": [],
+   "rejections": {
+    "n_rejected": 0,
+    "slots_with_rejections": 0,
+    "max_rejections_in_slot": 0,
+    "by_reason": {},
+    "by_patient": {}
+   },
+   "fork": 10000,
+   "n": 15000,
+   "purpose": 105,
+   "changed_slots": 247,
+   "n_negative": 247,
+   "flips_on": 0,
+   "prefix_sha256": "cffd449902e76fce7489366e2945dbb1a17cbcb7d77d0c1a211a682535e42a4e",
+   "negative_by_target": {
+    "1": 78,
+    "3": 84,
+    "4": 85
+   },
+   "n_fallback": 3,
+   "distinct_negative_planes": 137
   }
  },
  "projection_checks": {
