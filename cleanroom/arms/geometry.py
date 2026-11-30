@@ -83,6 +83,10 @@ ARMS = {
             "reason": "needs a multi-donor support driver and development-only mode strata (not in the EP2 "
                       "evaluator); geometry.compose_bank provides exact-count banks",
             "note": "support-composition diagnostics: single vs two-donor bank at equal anchor count"},
+    "G11f": {"switches": {}, "comparators": ["B00"], "kind": "frozen", "parent": "B00",
+             "note": "frozen support-composition diagnostic (spec/g11f-definition.md): development episodes "
+                     "10000-10255, modes fit on 10256-10511; two-donor, prevalence-flatten and missing-mode "
+                     "stresses at fixed per-class anchor count; reported apart from EP2"},
     # ---- context / spatial consistency -------------------------------------------------------------------
     "S01": {"switches": _cons("gamma", False), "comparators": ["S01s", "B00", "B01"],
             "note": "query gamma {.7,1.3} consistency to detached ALP anchor scores"},
