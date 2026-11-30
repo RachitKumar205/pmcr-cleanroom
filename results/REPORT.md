@@ -9,6 +9,10 @@ Paired candidate − comparator Dice in points, mean over query patients, patien
 | B01 | B00 | 5 | -1.43 [-2.41, -0.57] W/L 3/16 (n=19) | +1.19 [-0.26, +2.70] W/L 11/8 (n=19) |
 | B02a | B00 | 5 | -1.69 [-2.35, -1.09] W/L 3/16 (n=19) | +1.29 [-0.05, +2.60] W/L 13/6 (n=19) |
 | B02a | B01 | 5 | -0.26 [-1.05, +0.53] W/L 8/11 (n=19) | +0.10 [-1.68, +1.81] W/L 11/8 (n=19) |
+| B02b | B00 | 5 | -1.43 [-2.26, -0.66] W/L 5/14 (n=19) | +2.80 [+0.94, +4.65] W/L 15/4 (n=19) |
+| B02b | B01 | 5 | +0.00 [-1.38, +1.38] W/L 9/10 (n=19) | +1.61 [+0.28, +2.86] W/L 15/4 (n=19) |
+| B03 | B00 | 5 | -0.72 [-3.14, +1.02] W/L 12/7 (n=19) | -4.18 [-7.70, -0.70] W/L 6/13 (n=19) |
+| B04a | B00 | 5 | -7.27 [-9.24, -5.20] W/L 1/18 (n=19) | -1.14 [-6.78, +4.11] W/L 10/9 (n=19) |
 | B06 | B00 | 5 | -1.87 [-2.79, -0.99] W/L 4/15 (n=19) | +0.15 [-1.56, +1.97] W/L 11/8 (n=19) |
 | B07 | B00 | 5 | +0.46 [-0.55, +1.52] W/L 10/9 (n=19) | +0.07 [-2.01, +2.08] W/L 8/11 (n=19) |
 | C01 | B00 | 5 | +0.52 [-0.30, +1.39] W/L 11/8 (n=19) | +5.21 [+1.73, +8.91] W/L 14/5 (n=19) |
@@ -55,6 +59,9 @@ Paired candidate − comparator Dice in points, mean over query patients, patien
 | I01-B01 | C01 | 5 | -0.96 [-2.02, -0.06] W/L 8/11 (n=19) | -1.25 [-3.13, +0.54] W/L 11/8 (n=19) |
 | I01-B01 | B01 | 5 | +0.99 [-0.08, +2.13] W/L 13/6 (n=19) | +2.77 [+0.82, +4.73] W/L 16/3 (n=19) |
 | I01-B01 | B00 | 5 | -0.44 [-1.08, +0.18] W/L 6/13 (n=19) | +3.96 [+1.48, +6.45] W/L 15/4 (n=19) |
+| I01-P03-s500 | C01 | 5 | -1.18 [-2.65, +0.20] W/L 6/13 (n=19) | -11.17 [-19.34, -3.98] W/L 4/15 (n=19) |
+| I01-P03-s500 | P03-s500 | 5 | +0.26 [-0.79, +1.37] W/L 11/8 (n=19) | -6.97 [-15.09, -0.43] W/L 9/10 (n=19) |
+| I01-P03-s500 | B00 | 5 | -0.66 [-1.90, +0.76] W/L 6/13 (n=19) | -5.97 [-14.60, +2.58] W/L 6/13 (n=19) |
 | P02-s500 | B00 | 5 | -25.97 [-29.91, -22.39] W/L 0/19 (n=19) | -10.14 [-17.38, -3.21] W/L 6/13 (n=19) |
 | P02-s500 | B01 | 5 | -24.53 [-28.02, -21.24] W/L 0/19 (n=19) | -11.33 [-18.79, -4.51] W/L 6/13 (n=19) |
 | P02-s500 | P02s-s500 | 5 | -4.18 [-8.07, -0.66] W/L 5/14 (n=19) | +12.47 [+6.24, +19.26] W/L 16/3 (n=19) |
@@ -80,12 +87,14 @@ Paired candidate − comparator Dice in points, mean over query patients, patien
 |---|---|---|---|
 | CRR x Dice (C04 - B07 - C03 + B00) | 5 | -0.46 [-2.02, +0.71] W/L 10/9 (n=19) | +3.05 [+1.12, +5.01] W/L 13/6 (n=19) |
 | I01 FG CE ([I01-B01 - C01] - [B01 - B00]) | 5 | +0.47 [-1.13, +1.91] W/L 15/4 (n=19) | -2.44 [-5.00, -0.08] W/L 9/10 (n=19) |
-| I01 PCM-FG ([I01-P03-s500 - C01] - [P03-s500 - B00]) | – | not all cells finished | |
+| I01 PCM-FG ([I01-P03-s500 - C01] - [P03-s500 - B00]) | 5 | -0.26 [-1.70, +1.02] W/L 8/11 (n=19) | -12.18 [-21.72, -4.16] W/L 9/10 (n=19) |
 
 ## Failed jobs (kept as recorded failures)
 
 | Arm | Folds | Last error |
 |---|---|---|
+| B04b | 0,1,2,3,4 | cleanroom.models.alp.BankError |
+| B04c | 0,1,2,3,4 | cleanroom.models.alp.BankError: |
 | G10 | 0,1,2,3,4 | KeyError |
 | P02 | 0,1,2,3,4 | cleanroom.models.pcm.SinkhornError: |
 | P02s | 0,1,2,3,4 | cleanroom.models.pcm.SinkhornError: |
@@ -93,7 +102,7 @@ Paired candidate − comparator Dice in points, mean over query patients, patien
 | P03s | 0,1,2,3,4 | cleanroom.models.pcm.SinkhornError |
 | PM03-support_only-s500 | 1,4 | ValueError: Out of range float values are not JSON compliant: nan |
 
-## Not finished (171 training arms without complete EP2 rows)
+## Not finished (165 training arms without complete EP2 rows)
 
-B02b, B03, B04a, B04b, B04c, B05, B08a, B08b, B09, B10, B11, B12a, B12b, C06, C06b, C06c, C07, CR02-g0.1, CR02-g0.5, CR02-nox9, CR03-in, CR03-joint, CR03-m1, CR03-m2, CR03-out, CR04-bypass, CR04-shuffle, CR05-decoupled, CR05-wd0, CR06-frozen, CR06-off, CR07-Ncount, CR07-bilhard, CR07-n1, CR07-pooled, CR07-seeds, CR08-dirac, CR08-dirac-replace, CR08-ds128, CR08-ds512, CR08-k1, CR08-k5, CR08-nq32, CR08-nq8, G01, G02, G03, G04, G04r, G05, G05r, G06a, G06b, G06c, G07a, G07b, G07c, G08a, G08b, G09a, G09b, G10t, I01-P03, I01-P03-s500, P01, P01-s500, P01s, P01s-s500, P04, P04-s500, P04s, P04s-s500, P05a, P05a-s500, P05b, P05b-s500, P05c, P05c-s500, P05d, P05d-s500, P06, P06-s500, P06s, P06s-s500, P08a, P08a-s500, P08b, P08b-s500, P09, P09-s500, P09s, P09s-s500, P10, P10s, P11, P11-s500, PM01-bilinear_half, PM01-bilinear_half-s500, PM01-nearest_center, PM01-nearest_center-s500, PM01-occupancy_half, PM01-occupancy_half-s500, PM02-K16, PM02-K16-s500, PM02-K32, PM02-K32-s500, PM02-K8, PM02-K8-s500, PM03-map, PM03-map-s500, PM03-qr, PM03-qr-s500, PM04-lowrank, PM04-lowrank-s500, PM05-W1, PM05-joint_off, PM05-joint_off-s500, PM05-joint_self_only, PM05-joint_self_only-s500, PM05-within_neither, PM05-within_neither-s500, PM05-within_query, PM05-within_query-s500, PM05-within_support, PM05-within_support-s500, PM06-context_mean, PM06-context_mean-s500, PM06-sigmoid_norm, PM06-sigmoid_norm-s500, PM06-sigmoid_residual, PM06-sigmoid_residual-s500, PM06-sigmoid_sum, PM06-sigmoid_sum-s500, PM06-softmax_residual, PM06-softmax_residual-s500, PM07-identity, PM07-identity-s500, PM07-metric, PM07-metric-s500, PM07-wv_identity_over_k, PM07-wv_identity_over_k-s500, PM08-energy, PM08-energy-s500, PM08-l1, PM08-l1-s500, PM08-log_energy, PM08-log_energy-s500, PM08-softmax, PM08-softmax-s500, PM08-uniform, PM08-uniform-s500, PM09-assignment, PM09-off, PM09-product, PM09-scale_unit, PM09-scale_unit-s500, PM09-uniform_plan, PM10-cpu64, PM10-cpu64-s500, PM10-homotopy, PM11-l1norm, PM11-l1norm-s500, PM13, PM13-full, PM14-rank16, PM14-raw, S01, S01s, S02, S02s, T00
+B05, B08a, B08b, B09, B10, B11, B12a, B12b, C06, C06b, C06c, C07, CR02-g0.1, CR02-g0.5, CR02-nox9, CR03-in, CR03-joint, CR03-m1, CR03-m2, CR03-out, CR04-bypass, CR04-shuffle, CR05-decoupled, CR05-wd0, CR06-frozen, CR06-off, CR07-Ncount, CR07-bilhard, CR07-n1, CR07-pooled, CR07-seeds, CR08-dirac, CR08-dirac-replace, CR08-ds128, CR08-ds512, CR08-k1, CR08-k5, CR08-nq32, CR08-nq8, G01, G02, G03, G04, G04r, G05, G05r, G06a, G06b, G06c, G07a, G07b, G07c, G08a, G08b, G09a, G09b, G10t, I01-P03, P01, P01-s500, P01s, P01s-s500, P04, P04-s500, P04s, P04s-s500, P05a, P05a-s500, P05b, P05b-s500, P05c, P05c-s500, P05d, P05d-s500, P06, P06-s500, P06s, P06s-s500, P08a, P08a-s500, P08b, P08b-s500, P09, P09-s500, P09s, P09s-s500, P10, P10s, P11, P11-s500, PM01-bilinear_half, PM01-bilinear_half-s500, PM01-nearest_center, PM01-nearest_center-s500, PM01-occupancy_half, PM01-occupancy_half-s500, PM02-K16, PM02-K16-s500, PM02-K32, PM02-K32-s500, PM02-K8, PM02-K8-s500, PM03-map, PM03-map-s500, PM03-qr, PM03-qr-s500, PM04-lowrank, PM04-lowrank-s500, PM05-W1, PM05-joint_off, PM05-joint_off-s500, PM05-joint_self_only, PM05-joint_self_only-s500, PM05-within_neither, PM05-within_neither-s500, PM05-within_query, PM05-within_query-s500, PM05-within_support, PM05-within_support-s500, PM06-context_mean, PM06-context_mean-s500, PM06-sigmoid_norm, PM06-sigmoid_norm-s500, PM06-sigmoid_residual, PM06-sigmoid_residual-s500, PM06-sigmoid_sum, PM06-sigmoid_sum-s500, PM06-softmax_residual, PM06-softmax_residual-s500, PM07-identity, PM07-identity-s500, PM07-metric, PM07-metric-s500, PM07-wv_identity_over_k, PM07-wv_identity_over_k-s500, PM08-energy, PM08-energy-s500, PM08-l1, PM08-l1-s500, PM08-log_energy, PM08-log_energy-s500, PM08-softmax, PM08-softmax-s500, PM08-uniform, PM08-uniform-s500, PM09-assignment, PM09-off, PM09-product, PM09-scale_unit, PM09-scale_unit-s500, PM09-uniform_plan, PM10-cpu64, PM10-cpu64-s500, PM10-homotopy, PM11-l1norm, PM11-l1norm-s500, PM13, PM13-full, PM14-rank16, PM14-raw, S01, S01s, S02, S02s, T00
 
