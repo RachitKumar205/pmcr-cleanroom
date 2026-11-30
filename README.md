@@ -6,6 +6,13 @@ A clean-room implementation of the CHAOS MR few-shot segmentation benchmark defi
 scratch: papers and earlier projects are specifications and evidence, not code to copy, import or run.
 No historical model or optimizer state is used.
 
+The main spec is never edited after a run binds its hash. Later records sit beside it in `spec/`:
+- [`stage1-interpretation-decisions.md`](spec/stage1-interpretation-decisions.md): decisions on B08a, B12b,
+  CR07-Ncount and G11.
+- [`g11f-definition.md`](spec/g11f-definition.md): the frozen G11f support-composition diagnostic.
+- [`b13-negative-query.md`](spec/b13-negative-query.md): B13, a post-hoc exploratory arm that trains on
+  target-absent queries from outside the organ span.
+
 **Status:** first block, `B00`/`B01` (plain continuation and match25 foreground CE), with preflight.
 Nothing in this repository authorizes a launch; each block's manifest is approved before training.
 
