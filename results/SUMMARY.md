@@ -9,13 +9,14 @@ the 15k endpoints, one seed and overlapping training folds (spec §1). Full tabl
 
 The queue followed the spec's priority order (§8) for the agreed 5–6 h window: `B00/B01`, the PCM correct/sham
 blocks, the CRR×Dice block, `C01/C02/C05`, `P10`, `I01`, then baseline controls. 29 training arms have all 80 EP2
-rows. 104 lower-priority arms were not run (listed in REPORT.md); no claim is made about them.
+rows. 156 registered training arms have no result (listed in REPORT.md): 104 were queued but not reached, the
+rest were not queued (held `P01` variants and arms outside the run block). No claim is made about them.
 
 **Readback (§8).** Every scored arm-fold executed all 5,000 continuation updates with no repeated or missing
 steps, its bound manifest hash, 15k checkpoint and arm digest all match, and it has 16/16 EP2 rows. Auxiliary terms
 were active on every step. Every PCM sham changed its reference on 94.5–100% of steps, so the sham contrasts are
 active correspondence tests in the spec's sense. The 500-sweep Sinkhorn plans met the 10⁻⁴ residual gate
-throughout (largest residual about 10⁻⁵).
+throughout (largest residual 2.1×10⁻⁵).
 
 ## Declared blocks that have no result
 
