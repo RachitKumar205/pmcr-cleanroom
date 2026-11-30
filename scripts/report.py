@@ -223,6 +223,42 @@ def diagnostics_section(runs):
     return lines
 
 
+ORGAN_NAMES = {1: "liver", 2: "right kidney (unseen)", 3: "left kidney", 4: "spleen"}
+
+
+def b13_section(runs, res):
+    """Addendum (spec/b13-negative-query.md): B13 vs B00 slice split, pooled over folds with both splits."""
+    folds = [f for f in range(5) if all(os.path.exists(os.path.join(runs, f"fold{f}", a, "ep2", "slice_split.json"))
+                                        for a in ("B00", "B13"))]
+    if not folds:
+        return []
+    lines = ["", "## Addendum: B13 negative-query arm (post hoc, exploratory)", "",
+             "Defined in spec/b13-negative-query.md after the Stage-1 outcomes were seen; not ranked with the "
+             "prospective arms. The primary B13 − B00 EP2 contrast is in the table above. Below, the predeclared "
+             f"diagnostic from saved predictions, pooled over folds {folds}: false-positive voxels on query slices "
+             "without the target versus with it, target-absent slices with any false positive, and voxel recall.", "",
+             "| Organ | Arm | FP on absent slices | FP on present slices | Absent slices with FP | Recall | Mean Dice |",
+             "|---|---|---|---|---|---|---|"]
+    out = {}
+    for organ, name in ORGAN_NAMES.items():
+        for arm in ("B00", "B13"):
+            rows = [r for f in folds for r in json.load(open(os.path.join(runs, f"fold{f}", arm, "ep2",
+                                                                          "slice_split.json")))["rows"]
+                    if r["organ"] == organ]
+            tp, fn = sum(r["tp"] for r in rows), sum(r["fn"] for r in rows)
+            v = {"fp_absent": sum(r["fp_absent"] for r in rows), "fp_present": sum(r["fp_present"] for r in rows),
+                 "absent_slices_with_fp": sum(r["absent_slices_with_fp"] for r in rows),
+                 "n_absent_slices": sum(r["n_absent_slices"] for r in rows),
+                 "recall": tp / (tp + fn) if tp + fn else None,
+                 "mean_dice": 100 * sum(r["dice"] for r in rows) / len(rows)}
+            out[f"{organ}/{arm}"] = v
+            lines.append(f"| {name} | {arm} | {v['fp_absent']:,} | {v['fp_present']:,} | "
+                         f"{v['absent_slices_with_fp']}/{v['n_absent_slices']} | {v['recall']:.3f} | "
+                         f"{v['mean_dice']:.1f} |")
+    res["b13_slice_split"] = {"folds": folds, **out}
+    return lines
+
+
 def main():
     global RUNS
     ap = argparse.ArgumentParser()
@@ -279,12 +315,13 @@ def main():
         lines.append(f"| {name} | {len(folds)} | {fmt(s['seen'])} | {fmt(s['unseen'])} |")
     lines += readback_section(os.path.join(RUNS, "readback.json"))
     lines += diagnostics_section(RUNS)
+    lines += b13_section(RUNS, res)
     led = ledger(a.logs)
     res["ledger"] = led
     lines += ["", "## Failed jobs (kept as recorded failures)", "", "| Arm | Folds | Last error |", "|---|---|---|"]
     for arm, fs in sorted(led.items()):
         lines.append(f"| {arm} | {','.join(map(str, sorted(fs)))} | {next(iter(fs.values()))} |")
-    train = [k for k in table if arm_registry.resolve(k)["kind"] == "train"]
+    train = [k for k in table if arm_registry.resolve(k)["kind"] == "train" and k != "B13"]
     not_run = sorted(k for k in train if k not in done and k not in led)
     lines += ["", f"## Not run within the Stage-1 time budget ({len(not_run)} training arms)", "",
               "The queue ran in priority order (deploy/queue_arms.txt) for the agreed 5-6 h window; these arms "
