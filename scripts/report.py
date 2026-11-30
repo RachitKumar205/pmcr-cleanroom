@@ -143,6 +143,86 @@ def readback_section(path):
     return out + [""]
 
 
+DIAG_KEYS = {
+    "PM12-s500": ["true_minus_flat", "true_minus_shift_mean", "scores.true"],
+    "PM03-support_only-s500": ["err_support_only_minus_truncated", "scoring.raw.auc", "scoring.truncated.auc",
+                               "scoring.support_only.auc"],
+}
+
+
+def _flat(d, prefix=""):
+    out = {}
+    for k, v in d.items():
+        if isinstance(v, dict):
+            out.update(_flat(v, f"{prefix}{k}."))
+        elif isinstance(v, (int, float)) and not isinstance(v, bool) and np.isfinite(v):
+            out[f"{prefix}{k}"] = float(v)
+    return out
+
+
+def _desc(v):
+    if not v:
+        return "–"
+    a = np.asarray(v, dtype=float)
+    return f"{a.mean():+.4g} (median {np.median(a):+.4g}, n={len(a)})"
+
+
+def diagnostics_section(runs):
+    """Frozen non-EP2 diagnostics, reported apart from efficacy (spec §8): per-episode values pooled over folds."""
+    def load(arm):
+        out = []
+        for p in sorted(glob.glob(os.path.join(runs, "fold*", "readouts", arm, "diagnostic.json"))):
+            out.append(json.load(open(p)))
+        return out
+    lines = ["", "## Frozen diagnostics (not EP2, not efficacy)", "",
+             "Development episodes of each fold's continuation manifest (training lineage, exposed), frozen parent "
+             "checkpoint. Values are pooled over folds' episodes, which are not independent; descriptive only.", ""]
+    for arm, keys in DIAG_KEYS.items():
+        ds = load(arm)
+        if not ds:
+            continue
+        eps = [e for d in ds for e in d["episodes"]]
+        fails = sum(len(d["failures"]) for d in ds)
+        lines += [f"**{arm}** (parent {ds[0]['parent']}, {len(ds)} folds, {len(eps)} episodes, {fails} failures)", "",
+                  "| Quantity | Mean (median, n) |", "|---|---|"]
+        for k in keys:
+            lines.append(f"| {k} | {_desc([_flat(e['values']).get(k) for e in eps if k in _flat(e['values'])])} |")
+        lines.append("")
+    ds = load("G11f")
+    if ds:
+        eps = [e for d in ds for e in d["episodes"]]
+        fails = sum(len(d["failures"]) for d in ds)
+        lines += [f"**G11f** support composition (spec/g11f-definition.md; parent {ds[0]['parent']}, {len(ds)} folds, "
+                  f"{len(eps)} eval episodes, {fails} failures). Deltas are condition − control at the same query "
+                  "and per-class anchor count; never-win counts distinct anchor identities.", "",
+                  "| Condition | ok / n/a / no donor 2 | Δ AUC margin | Δ FG margin | Δ BG margin | "
+                  "Modes never winning (stressed class) |", "|---|---|---|---|---|---|"]
+        for name in ds[0]["conditions"][1:]:
+            cs = [e["values"]["conditions"][name] for e in eps]
+            ok = [c for c in cs if c["status"] == "ok"]
+            st = [c["status"] for c in cs]
+            cls = name[:2] if name[:2] in ("fg", "bg") else None
+            mn = ([len(c["scores"][f"{cls}_modes_never_win"]) for c in ok] if cls else
+                  [len(c["scores"]["fg_modes_never_win"]) + len(c["scores"]["bg_modes_never_win"]) for c in ok])
+            lines.append(f"| {name} | {st.count('ok')} / {st.count('not_applicable')} / {st.count('no_second_donor')} | "
+                         + " | ".join(_desc([c["delta"][k] for c in ok if k in c["delta"]])
+                                      for k in ("auc_margin", "fg_margin_mean", "bg_margin_mean"))
+                         + f" | {_desc(mn)} |")
+        two = [e["values"]["conditions"]["two_donor"] for e in eps]
+        two = [c for c in two if c["status"] == "ok"]
+        if two:
+            lines += ["", "Two-donor win share of donor-2 anchors: FG "
+                      + _desc([c["scores"]["fg_donor2_win_share"] for c in two]) + "; BG "
+                      + _desc([c["scores"]["bg_donor2_win_share"] for c in two]) + "."]
+        lines.append("")
+    if load("G11"):
+        lines += ["**G11 (provisional, not a G11 result).** `readouts/G11/diagnostic.json` is an earlier "
+                  "closest-declared-version run whose donor selection, mode assignment and replacement were not frozen "
+                  "as the G11 decision requires (spec/stage1-interpretation-decisions.md). It is kept as an artifact "
+                  "and not reported; G11f is the frozen definition.", ""]
+    return lines
+
+
 def main():
     global RUNS
     ap = argparse.ArgumentParser()
@@ -173,6 +253,18 @@ def main():
             folds, s = r
             res["pairs"][f"{k} - {c}"] = {"folds": folds, **s}
             lines.append(f"| {k} | {c} | {len(folds)} | {fmt(s['seen'])} | {fmt(s['unseen'])} |")
+    for rd in sorted({os.path.basename(d) for d in glob.glob(os.path.join(RUNS, "fold*", "readouts", "CR09-*-from-*-into-*"))}):
+        base, rest = rd.split("-from-", 1)
+        donor, recipient = rest.split("-into-", 1)
+        for c in [recipient, donor]:
+            if c not in done:
+                continue
+            r = pairwise(rd, c)
+            if r is None:
+                continue
+            folds, s = r
+            res["pairs"][f"{rd} - {c}"] = {"folds": folds, **s}
+            lines.append(f"| {rd} | {c} | {len(folds)} | {fmt(s['seen'])} | {fmt(s['unseen'])} |")
     lines += ["", "## Interaction contrasts", "", "| Contrast | Folds | Seen organs | Unseen right kidney |",
               "|---|---|---|---|"]
     for name, cells in INTERACTIONS.items():
@@ -186,6 +278,7 @@ def main():
         res["interactions"][name] = {"folds": folds, **s}
         lines.append(f"| {name} | {len(folds)} | {fmt(s['seen'])} | {fmt(s['unseen'])} |")
     lines += readback_section(os.path.join(RUNS, "readback.json"))
+    lines += diagnostics_section(RUNS)
     led = ledger(a.logs)
     res["ledger"] = led
     lines += ["", "## Failed jobs (kept as recorded failures)", "", "| Arm | Folds | Last error |", "|---|---|---|"]
