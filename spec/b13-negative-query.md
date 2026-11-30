@@ -79,6 +79,24 @@ while recall on the unseen right kidney is no lower than `B00`'s.
 No B13 result selects an evaluation policy, a threshold or another arm. Whatever the outcome, the Stage-1 numbers
 stay as they are.
 
+## Implementation clarifications (2026-12-01, before any B13 run or outcome)
+
+These pin down choices the definition above left implicit. They were written after the code and before
+any B13 manifest was built or any arm trained.
+
+1. **Draw order.** One generator per labeled continuation slot, `SeedSequence(2024, spawn_key=(fold, 105,
+   slot))`, supplies every B13 draw for that slot, in this order: `u`; then, only when the fallback applies,
+   the query patient (uniform over the sorted eligible patient IDs); then the query plane (uniform over the
+   patient's pool in ascending plane order).
+2. **Secondary readout from saved predictions.** The model is not rerun for the diagnostic. For each arm
+   (`B00` and `B13` alike), `scripts/slice_split.py` reads the binary predictions EP2 already saved
+   (`ep2/predictions.npz`) and the native query labels. It splits false positives by whether the query
+   slice contains the target, and checks that the two parts sum to the EP2 row's false-positive count; a
+   mismatch is an error. Output: `ep2/slice_split.json`.
+3. **One added count.** The diagnostic also records `absent_slices_with_fp`: the number of target-absent
+   query slices with at least one false-positive voxel. Like the rest of the diagnostic, it is descriptive
+   only.
+
 ## Not in scope
 
 - Adding negatives to CRR or PCM arms (a later, separately named comparison if B13 shows the pattern).
