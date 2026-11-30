@@ -1,0 +1,52 @@
+{
+ "id": "B12b",
+ "kind": "train",
+ "family": "baseline",
+ "switches": {
+  "alp.mask": "occupancy",
+  "alp.global_bg": false,
+  "loss.ce": "plain",
+  "loss.ce_w": null,
+  "loss.reverse_alignment": false,
+  "loss.dice": false,
+  "aux": [],
+  "head": null,
+  "train.freeze": null,
+  "optim.decay": {},
+  "optim.decoupled": [],
+  "stream": "B12b",
+  "eval.scorer": "alp",
+  "eval.window": 2
+ },
+ "comparators": [
+  "B00"
+ ],
+ "note": "B00 geometry plus elastic (sigma 5 px, alpha 10 px)",
+ "parent": null,
+ "reason": null,
+ "clone": null,
+ "digest": "26d8457c604cdebd92303bd49360d3cfff00907e8bd285679796d2982e802b94",
+ "binding": {
+  "fold": 3,
+  "manifest_sha256": "239e1da933cc6f365a398915357746d02cf63902b60a45ab3861eae8b724a0c3",
+  "sources": {
+   "1": "e5906256f131a891024c522f3876d4099b3d32f76124966affec9840cf865514",
+   "2": "25324342db6148558fbdfb579f4f74490d1e008c010ad78ec863beee971a9b2f",
+   "3": "fd8c397fca012e53b52f24c989d752a61313148bf85d157be1f75a1405cd36cc",
+   "5": "8a89dbdc3fcc34a43072144d1990e9083feec760b4648a3e4ee875b98d44cac7",
+   "8": "423a2a20a0542e71432ea090c5f9df107b39bca0ae81733a72416c17ba102b73",
+   "10": "912b0950ef247b1359825cdd48d104ed1b274a1ccb153eccb23a6be4e1e8452e",
+   "13": "9094a1fca88151843365f03763b38e4ad960061e75d22e57090846d3f16328fa",
+   "15": "611bdd96a5831f9d5131b576327351ced36b58dd2680772817d567459ca8d323",
+   "19": "1ca8df0133df3c7286ebb94d4e43128b513035908ec9cf4283fdb3169690c2ab",
+   "20": "95f964e12264252853ab6e312c4f762244eabdb94a965718af21df7430adde92",
+   "21": "4af3f316717c07a03e3027ab7610baddb3024e7639f885b32bf4d08a799e539d",
+   "22": "ea7a846ec27cf33feec1a5ede3dbcc2000b92d8cbefa3fc904c22d98d8e553fe",
+   "37": "93c952ba0c3ca77b77ca6855348a2f183031dd9e1ad199f58a6223f106508834",
+   "38": "93db4fafaa74f6fce50276da4df80906e3523b6cc41321a2c561a845d3e8e4da",
+   "39": "61a0cb77f6b2dd9971bff8a66d7609d1532261b7ac9737eeba7737453a4d9cbe"
+  },
+  "stream": "B12b",
+  "stream_sha256": "9bc4114c4672d83dc83a13a3a3580b50181e77eaaa016bd6b7ddc8b29b51b856"
+ }
+}
