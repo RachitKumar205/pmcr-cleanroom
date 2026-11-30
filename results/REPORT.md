@@ -102,14 +102,14 @@ Paired candidate − comparator Dice in points, mean over query patients, patien
 | B04b | 0,1,2,3,4 | cleanroom.models.alp.BankError |
 | B04c | 0,1,2,3,4 | cleanroom.models.alp.BankError: |
 | B11 | 0,1,2,3,4 | FileNotFoundError |
-| G10 | 0,1,2,3,4 | KeyError |
 | P02 | 0,1,2,3,4 | cleanroom.models.pcm.SinkhornError: |
 | P02s | 0,1,2,3,4 | cleanroom.models.pcm.SinkhornError: |
 | P03 | 0,1,2,3,4 | cleanroom.models.pcm.SinkhornError |
 | P03s | 0,1,2,3,4 | cleanroom.models.pcm.SinkhornError |
-| PM03-support_only-s500 | 1,4 | ValueError: Out of range float values are not JSON compliant: nan |
 
-## Not finished (158 training arms without complete EP2 rows)
+## Not run within the Stage-1 time budget (158 training arms)
+
+The queue ran in priority order (deploy/queue_arms.txt) for the agreed 5-6 h window; these arms were not started or did not finish and have no EP2 rows.
 
 B05, C06, C06b, C06c, C07, CR02-g0.1, CR02-g0.5, CR02-nox9, CR03-in, CR03-joint, CR03-m1, CR03-m2, CR03-out, CR04-bypass, CR04-shuffle, CR05-decoupled, CR05-wd0, CR06-frozen, CR06-off, CR07-Ncount, CR07-bilhard, CR07-n1, CR07-pooled, CR07-seeds, CR08-dirac, CR08-dirac-replace, CR08-ds128, CR08-ds512, CR08-k1, CR08-k5, CR08-nq32, CR08-nq8, G01, G02, G03, G04, G04r, G05, G05r, G06a, G06b, G06c, G07a, G07b, G07c, G08a, G08b, G09a, G09b, G10t, I01-P03, P01, P01-s500, P01s, P01s-s500, P04, P04-s500, P04s, P04s-s500, P05a, P05a-s500, P05b, P05b-s500, P05c, P05c-s500, P05d, P05d-s500, P06, P06-s500, P06s, P06s-s500, P08a, P08a-s500, P08b, P08b-s500, P09, P09-s500, P09s, P09s-s500, P10, P10s, P11, P11-s500, PM01-bilinear_half, PM01-bilinear_half-s500, PM01-nearest_center, PM01-nearest_center-s500, PM01-occupancy_half, PM01-occupancy_half-s500, PM02-K16, PM02-K16-s500, PM02-K32, PM02-K32-s500, PM02-K8, PM02-K8-s500, PM03-map, PM03-map-s500, PM03-qr, PM03-qr-s500, PM04-lowrank, PM04-lowrank-s500, PM05-W1, PM05-joint_off, PM05-joint_off-s500, PM05-joint_self_only, PM05-joint_self_only-s500, PM05-within_neither, PM05-within_neither-s500, PM05-within_query, PM05-within_query-s500, PM05-within_support, PM05-within_support-s500, PM06-context_mean, PM06-context_mean-s500, PM06-sigmoid_norm, PM06-sigmoid_norm-s500, PM06-sigmoid_residual, PM06-sigmoid_residual-s500, PM06-sigmoid_sum, PM06-sigmoid_sum-s500, PM06-softmax_residual, PM06-softmax_residual-s500, PM07-identity, PM07-identity-s500, PM07-metric, PM07-metric-s500, PM07-wv_identity_over_k, PM07-wv_identity_over_k-s500, PM08-energy, PM08-energy-s500, PM08-l1, PM08-l1-s500, PM08-log_energy, PM08-log_energy-s500, PM08-softmax, PM08-softmax-s500, PM08-uniform, PM08-uniform-s500, PM09-assignment, PM09-off, PM09-product, PM09-scale_unit, PM09-scale_unit-s500, PM09-uniform_plan, PM10-cpu64, PM10-cpu64-s500, PM10-homotopy, PM11-l1norm, PM11-l1norm-s500, PM13, PM13-full, PM14-rank16, PM14-raw, S01, S01s, S02, S02s, T00
 

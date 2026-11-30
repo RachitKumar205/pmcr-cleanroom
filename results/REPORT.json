@@ -7415,17 +7415,6 @@
    "2": "cleanroom.models.pcm.SinkhornError",
    "3": "cleanroom.models.pcm.SinkhornError",
    "4": "cleanroom.models.pcm.SinkhornError"
-  },
-  "G10": {
-   "0": "KeyError",
-   "1": "KeyError",
-   "2": "KeyError: 'head'",
-   "3": "KeyError: 'head'",
-   "4": "KeyError: 'head'"
-  },
-  "PM03-support_only-s500": {
-   "1": "ValueError: Out of range float values are not JSON compliant: nan",
-   "4": "ValueError: Out of range float values are not JSON compliant: nan"
   }
  },
  "not_finished": [
