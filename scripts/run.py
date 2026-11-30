@@ -24,7 +24,7 @@ from cleanroom.data.preprocess import prepare_eval_scan  # noqa: E402
 from cleanroom.data.raw import list_patients, read_patient  # noqa: E402
 from cleanroom.eval.ep2 import evaluate  # noqa: E402
 from cleanroom.models.encoder import Encoder  # noqa: E402
-from cleanroom.train.loop import BASE_UPDATES, CONT_UPDATES, Trainer  # noqa: E402
+from cleanroom.train.loop import BASE_UPDATES, CKPT_EVERY, CONT_UPDATES, Trainer  # noqa: E402
 from cleanroom.data import manifest as mf  # noqa: E402
 from cleanroom.models.arm_model import ArmModel  # noqa: E402
 from prepare import load_patient  # noqa: E402
@@ -119,6 +119,17 @@ def main():
                   open(os.path.join(odir, "rows.json"), "w"), indent=1)
         for r in rows:
             print(f"fold {a.fold} q{r['query']} organ {r['organ']}: dice {r['dice']:.4f}")
+        prune_intermediate(os.path.dirname(ck), a.arm)
+
+
+def prune_intermediate(arm_dir, arm_id):
+    """After scoring, drop the 11k-14k checkpoints (scoring and frozen readouts use 15k only); keep any
+    step another arm clones from (CR06). Keeps /s3 from filling up across the Stage-1 queue."""
+    keep = {(c["clone"]["parent"], c["clone"]["at"]) for c in arm_registry.all_arms().values() if c.get("clone")}
+    for step in range(BASE_UPDATES + CKPT_EVERY, BASE_UPDATES + CONT_UPDATES, CKPT_EVERY):
+        p = os.path.join(arm_dir, f"step{step:05d}.pth")
+        if (arm_id, step) not in keep and os.path.exists(p):
+            os.remove(p)
 
 
 if __name__ == "__main__":
