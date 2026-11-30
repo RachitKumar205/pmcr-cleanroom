@@ -93,6 +93,12 @@ Paired candidate − comparator Dice in points, mean over query patients, patien
 | P10-s500 | B00 | 5 | +0.62 [-1.30, +2.59] W/L 10/9 (n=19) | +5.56 [-1.05, +12.71] W/L 9/10 (n=19) |
 | P10s-s500 | P10-s500 | 5 | -1.02 [-2.23, +0.19] W/L 7/12 (n=19) | -2.10 [-5.50, +0.82] W/L 8/11 (n=19) |
 | P10s-s500 | C04 | 5 | -0.99 [-2.88, +1.22] W/L 8/11 (n=19) | -0.17 [-6.35, +6.23] W/L 7/12 (n=19) |
+| CR09-encoder-from-B00-into-C01 | C01 | 5 | +1.36 [+0.48, +2.30] W/L 14/5 (n=19) | -0.93 [-2.59, +0.81] W/L 9/10 (n=19) |
+| CR09-encoder-from-B00-into-C01 | B00 | 5 | +1.88 [+0.74, +2.98] W/L 16/3 (n=19) | +4.28 [+1.82, +7.21] W/L 15/4 (n=19) |
+| CR09-memory-from-C03-into-C01 | C01 | 5 | -0.00 [-0.00, -0.00] W/L 7/12 (n=19) | +0.01 [-0.00, +0.03] W/L 13/6 (n=19) |
+| CR09-memory-from-C03-into-C01 | C03 | 5 | -0.08 [-1.14, +0.88] W/L 11/8 (n=19) | +4.71 [+0.23, +9.91] W/L 13/6 (n=19) |
+| CR09-proj-from-B00-into-C01 | C01 | 5 | +0.06 [+0.02, +0.09] W/L 14/5 (n=19) | -0.05 [-0.11, +0.01] W/L 4/15 (n=19) |
+| CR09-proj-from-B00-into-C01 | B00 | 5 | +0.57 [-0.26, +1.46] W/L 11/8 (n=19) | +5.15 [+1.70, +8.86] W/L 14/5 (n=19) |
 
 ## Interaction contrasts
 
@@ -162,6 +168,44 @@ Continuation streams (episodes 10,000–14,999): distinct source planes and supp
 | default/fold2 | 281 | 2476 | `8b79c2a5fa7a4ed1` |
 | default/fold3 | 267 | 2437 | `239e1da933cc6f36` |
 | default/fold4 | 266 | 2511 | `443a4a919c73d4b8` |
+
+
+## Frozen diagnostics (not EP2, not efficacy)
+
+Development episodes of each fold's continuation manifest (training lineage, exposed), frozen parent checkpoint. Values are pooled over folds' episodes, which are not independent; descriptive only.
+
+**PM12-s500** (parent P02-s500, 5 folds, 320 episodes, 0 failures)
+
+| Quantity | Mean (median, n) |
+|---|---|
+| true_minus_flat | -0.1908 (median +0.2616, n=320) |
+| true_minus_shift_mean | -1.272 (median -0.4213, n=320) |
+| scores.true | +1.171 (median +1.039, n=320) |
+
+**PM03-support_only-s500** (parent P02-s500, 5 folds, 320 episodes, 0 failures)
+
+| Quantity | Mean (median, n) |
+|---|---|
+| err_support_only_minus_truncated | +0.008627 (median +0.0007595, n=320) |
+| scoring.raw.auc | +0.7623 (median +0.9035, n=310) |
+| scoring.truncated.auc | +0.7598 (median +0.8975, n=310) |
+| scoring.support_only.auc | +0.7672 (median +0.9203, n=310) |
+
+**G11f** support composition (spec/g11f-definition.md; parent B00, 5 folds, 635 eval episodes, 0 failures). Deltas are condition − control at the same query and per-class anchor count; never-win counts distinct anchor identities.
+
+| Condition | ok / n/a / no donor 2 | Δ AUC margin | Δ FG margin | Δ BG margin | Modes never winning (stressed class) |
+|---|---|---|---|---|---|
+| two_donor | 635 / 0 / 0 | +0.0003829 (median +0, n=621) | -0.04433 (median -0.00103, n=621) | -0.1461 (median -0.02354, n=635) | +0.06299 (median +0, n=635) |
+| fg_flatten | 220 / 415 / 0 | +4.491e-06 (median +0, n=218) | +0.0005808 (median +0, n=218) | -0.009958 (median +0, n=220) | +0.07727 (median +0, n=220) |
+| bg_flatten | 635 / 0 / 0 | +3.781e-06 (median +0, n=621) | +0.006782 (median -0.01218, n=621) | +0.004614 (median +0.004786, n=635) | +0.0126 (median +0, n=635) |
+| fg_drop_dominant | 220 / 415 / 0 | -0.0003036 (median +0, n=218) | -0.1473 (median -0.07256, n=218) | -0.09532 (median -0.06065, n=220) | +0.02273 (median +0, n=220) |
+| bg_drop_dominant | 635 / 0 / 0 | -0.000588 (median +0, n=621) | +0.2056 (median -0.1276, n=621) | +0.5317 (median +0.2237, n=635) | +0.0126 (median +0, n=635) |
+| fg_drop_minor | 220 / 415 / 0 | -9.159e-06 (median +0, n=218) | -0.06776 (median -0.02646, n=218) | -0.0616 (median -0.02062, n=220) | +0.004545 (median +0, n=220) |
+| bg_drop_minor | 635 / 0 / 0 | -0.0002749 (median +0, n=621) | +0.08809 (median -0.00562, n=621) | +0.3239 (median +0.1319, n=635) | +0 (median +0, n=635) |
+
+Two-donor win share of donor-2 anchors: FG +0.2727 (median +0.1172, n=635); BG +0.5307 (median +0.5615, n=635).
+
+**G11 (provisional, not a G11 result).** `readouts/G11/diagnostic.json` is an earlier closest-declared-version run whose donor selection, mode assignment and replacement were not frozen as the G11 decision requires (spec/stage1-interpretation-decisions.md). It is kept as an artifact and not reported; G11f is the frozen definition.
 
 
 ## Failed jobs (kept as recorded failures)
