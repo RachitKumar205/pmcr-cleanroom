@@ -154,8 +154,9 @@ def main():
         lines.append(f"| {arm} | {','.join(map(str, sorted(fs)))} | {next(iter(fs.values()))} |")
     train = [k for k in table if arm_registry.resolve(k)["kind"] == "train"]
     not_run = sorted(k for k in train if k not in done and k not in led)
-    lines += ["", f"## Not finished ({len(not_run)} training arms without complete EP2 rows)", "",
-              ", ".join(not_run), ""]
+    lines += ["", f"## Not run within the Stage-1 time budget ({len(not_run)} training arms)", "",
+              "The queue ran in priority order (deploy/queue_arms.txt) for the agreed 5-6 h window; these arms "
+              "were not started or did not finish and have no EP2 rows.", "", ", ".join(not_run), ""]
     res["not_finished"] = not_run
     with open(a.out, "w") as f:
         f.write("\n".join(lines) + "\n")
