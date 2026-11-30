@@ -397,6 +397,26 @@ def _fail(ep, e):
 
 
 @torch.no_grad()
+
+def _nan_to_none(x):
+    """JSON-safe copy of a nested result: non-finite floats become None; returns (copy, count)."""
+    if isinstance(x, float):
+        return (x, 0) if np.isfinite(x) else (None, 1)
+    if isinstance(x, dict):
+        n, out = 0, {}
+        for k, v in x.items():
+            out[k], c = _nan_to_none(v)
+            n += c
+        return out, n
+    if isinstance(x, (list, tuple)):
+        n, out = 0, []
+        for v in x:
+            v, c = _nan_to_none(v)
+            out.append(v)
+            n += c
+        return out, n
+    return x, 0
+
 def run(t, arm_id, runs, n_episodes):
     rec = arm_registry.resolve(arm_id)
     kind = kind_of(arm_id)
@@ -494,6 +514,8 @@ def run(t, arm_id, runs, n_episodes):
         out["strata_rule"] = STRATA_RULE
     if kind == "pm02":
         out["Ks"] = list(PM02_KS)
+    out, n_nan = _nan_to_none(out)
+    out["non_finite_values"] = n_nan          # NaN/inf stored as null and counted, never dropped silently
     odir = os.path.join(runs, f"fold{t.fold}", "readouts", arm_id)
     os.makedirs(odir, exist_ok=True)
     opath = os.path.join(odir, "diagnostic.json")

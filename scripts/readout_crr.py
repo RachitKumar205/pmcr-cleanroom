@@ -86,7 +86,7 @@ def main():
         enc_state, head_state = swap(state, donor, a.arm.split("-", 1)[1])
         rec = {**rec, "switches": arm_registry.resolve(recipient)["switches"]}
     else:
-        enc_state, head_state = state["model"], state["head"]
+        enc_state, head_state = state["model"], state.get("head")   # B00/B01 checkpoints carry no head
     model = build(rec, enc_state, head_state).to(torch.device(a.device))
     before = {k: v.clone() for k, v in model.state_dict().items()}
     fd = ep2_fold(list_patients(a.raw), a.fold)
