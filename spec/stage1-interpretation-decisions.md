@@ -59,7 +59,11 @@ when N = 0. The selector and centroid updates are shared with `C01`.
 anchor allocation and replacement are not frozen. Specify those on development support before running, keeping
 the query and the per-class anchor budget fixed. Report it separately from the primary one-shot EP2.
 
-**Implementation.** G11 is registered as a frozen readout with a refusal reason (no multi-donor support driver,
-no development-only mode strata). It was not queued.
+**Implementation.** G11 is registered as a frozen readout with a refusal reason. The readout queue nevertheless
+ran a "closest declared version" before this decision (`readouts/G11/diagnostic.json`). Its donor selection, mode
+assignment and replacement were not frozen as this decision requires, so it is kept as a provisional artifact and
+is not a G11 result.
 
-**Status.** Deferred, with no result. Running it needs a new prospectively frozen definition under a new ID.
+**Status.** Run as the new ID `G11f`: the definition was frozen in `spec/g11f-definition.md` (commit `5b05926`)
+before implementation and before any outcome. It ran on all 5 folds (635 eval episodes, 0 failures) and is reported
+in REPORT.md under "Frozen diagnostics", apart from EP2.

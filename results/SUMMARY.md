@@ -22,7 +22,7 @@ throughout (largest residual 2.1×10⁻⁵).
 ([decisions](../spec/stage1-interpretation-decisions.md)). `B08a` (BN modules alone in eval mode, fork statistics,
 affine trainable) and `B12b` (U[−1,1] fields, σ = 5 smoothing, ×10 multiplier, no renormalization; zero-border
 smoothing and elastic-after-affine composition fixed in code before the run) comply as run, so their results
-stand. `CR07-Ncount` complies but was not reached. `G11` is deferred.
+stand. `CR07-Ncount` complies but was not reached. `G11` ran as the frozen `G11f` (below).
 
 ## Declared blocks that have no result
 
@@ -68,6 +68,25 @@ pure CRR effect.
   costs about 11 points against CRR alone (`I01-P03-s500 − C01` −11.17).
 - Package (`P10`, labelled separately): `P10-s500 − C04` unseen +1.93 [−4.75, +9.01];
   `P10-s500 − P10s-s500` +2.10 [−0.82, +5.50].
+
+## Frozen readouts and diagnostics (not EP2 efficacy)
+
+**CR09 component swaps into `C01`** (EP2 rows, unseen kidney). Swapping in B00's encoder: −0.93 [−2.59, +0.81]
+against C01, still +4.28 [+1.82, +7.21] above B00. Swapping in B00's projection: −0.05 against C01, +5.15 above
+B00. Swapping in C03's memory: +0.01 against C01. So at C01's endpoint the unseen-kidney gain over B00 sits in the
+CRR head, not in encoder drift. These are frozen readouts, not training contrasts.
+
+**G11f support composition** ([definition](../spec/g11f-definition.md), frozen before running; B00 parent,
+635 development episodes, 0 failures). With the query and per-class anchor count fixed, the AUC of the FG−BG margin
+barely changes under any condition (mean |Δ| < 0.001, median 0). Support composition moves the margin offset, not
+the ranking. Removing the dominant BG mode raises the BG-site margin by +0.53 (median +0.22), meaning background
+moves toward FG: the most populous BG mode is what holds background below threshold. In a two-donor bank, donor 2
+takes 53% of BG wins with about half the BG anchors, and lowers the BG margin by 0.15. FG stresses apply to only
+220 of 635 episodes: kidney and spleen supports give one or two FG anchors (mostly the global prototype), so only
+liver has more than one FG mode. Descriptive, development data (training lineage, exposed).
+
+**PM12-s500 and PM03-support_only-s500** are tabulated in REPORT.md under "Frozen diagnostics". The earlier
+provisional `G11` output is kept as an artifact and not reported.
 
 ## Reading
 
