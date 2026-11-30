@@ -102,6 +102,68 @@ Paired candidate − comparator Dice in points, mean over query patients, patien
 | I01 FG CE ([I01-B01 - C01] - [B01 - B00]) | 5 | +0.47 [-1.13, +1.91] W/L 15/4 (n=19) | -2.44 [-5.00, -0.08] W/L 9/10 (n=19) |
 | I01 PCM-FG ([I01-P03-s500 - C01] - [P03-s500 - B00]) | 5 | -0.26 [-1.70, +1.02] W/L 8/11 (n=19) | -12.18 [-21.72, -4.16] W/L 9/10 (n=19) |
 
+## Readback (spec §8)
+
+Per arm over its scored folds: continuation updates executed (min across folds, of 5,000), journal lines repeated by a resume, whether every fold's bound manifest hash, 15k checkpoint and arm digest match, EP2 rows (of 80), auxiliary active fraction and median lambda, for sham arms the fraction of steps where the shifted reference differed from the true one, and the largest Sinkhorn marginal residual.
+
+| Arm | Folds | Updates | Repeats | Hash/ckpt/digest | EP2 rows | Aux active | λ median | Sham changed | Max plan residual |
+|---|---|---|---|---|---|---|---|---|---|
+| B00 | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| B01 | 5 | 5000 | 0 | yes | 80/80 | 1.000 | 0.0137 | – | – |
+| B02a | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| B02b | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| B03 | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| B04a | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| B06 | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| B07 | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| B08a | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| B08b | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| B09 | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| B10 | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| B12a | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| B12b | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| C01 | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| C02 | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| C03 | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| C04 | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| C05 | 5 | 5000 | 0 | yes | 80/80 | – | – | – | – |
+| I01-B01 | 5 | 5000 | 0 | yes | 80/80 | 1.000 | 0.0125 | – | – |
+| I01-P03-s500 | 5 | 5000 | 0 | yes | 80/80 | 1.000 | 0.05 | – | 3.8e-06 |
+| P02-s500 | 5 | 5000 | 0 | yes | 80/80 | 1.000 | 0.05 | – | 2.7e-06 |
+| P02s-s500 | 5 | 5000 | 0 | yes | 80/80 | 1.000 | 0.05 | 0.945–0.996 | 8.0e-07 |
+| P03-s500 | 5 | 5000 | 0 | yes | 80/80 | 1.000 | 0.05 | – | 9.3e-06 |
+| P03s-s500 | 5 | 5000 | 0 | yes | 80/80 | 1.000 | 0.05 | 0.988–1.000 | 7.4e-06 |
+| P04-s500 | 5 | 5000 | 0 | yes | 80/80 | 1.000 | 0.05 | – | 2.1e-05 |
+| P04s-s500 | 5 | 5000 | 0 | yes | 80/80 | 1.000 | 0.05 | 0.999–1.000 | 2.0e-06 |
+| P10-s500 | 5 | 5000 | 0 | yes | 80/80 | 1.000 | 0.05 | – | 8.6e-07 |
+| P10s-s500 | 5 | 5000 | 0 | yes | 80/80 | 1.000 | 0.05 | 0.988–1.000 | 7.4e-07 |
+
+Continuation streams (episodes 10,000–14,999): distinct source planes and support/query pairs.
+
+| Stream / fold | Distinct planes | Distinct pairs | Manifest sha256 |
+|---|---|---|---|
+| B09/fold0 | 284 | 2263 | `e288bc2df4c6c6dc` |
+| B09/fold1 | 287 | 2220 | `d36e69e96112f20e` |
+| B09/fold2 | 282 | 2266 | `924c2fd335bd18aa` |
+| B09/fold3 | 268 | 2241 | `d39e0d53bdaaea3b` |
+| B09/fold4 | 267 | 2314 | `83d00b1464d6296f` |
+| B12a/fold0 | 283 | 2479 | `3d8b15a5352c4092` |
+| B12a/fold1 | 287 | 2427 | `2bcd574eb125419a` |
+| B12a/fold2 | 281 | 2476 | `1992d4806692459b` |
+| B12a/fold3 | 267 | 2437 | `81f0997c5a3f3e7a` |
+| B12a/fold4 | 266 | 2511 | `9c4f236856375898` |
+| B12b/fold0 | 283 | 2479 | `bc53652f85c26349` |
+| B12b/fold1 | 287 | 2427 | `2a20d0d36a2b2c84` |
+| B12b/fold2 | 281 | 2476 | `1d048d7436c39737` |
+| B12b/fold3 | 267 | 2437 | `9bc4114c4672d83d` |
+| B12b/fold4 | 266 | 2511 | `a64c4bc0b6c8dc97` |
+| default/fold0 | 283 | 2479 | `b87c11b4175531cd` |
+| default/fold1 | 287 | 2427 | `fbf43db4acee0d1d` |
+| default/fold2 | 281 | 2476 | `8b79c2a5fa7a4ed1` |
+| default/fold3 | 267 | 2437 | `239e1da933cc6f36` |
+| default/fold4 | 266 | 2511 | `443a4a919c73d4b8` |
+
+
 ## Failed jobs (kept as recorded failures)
 
 | Arm | Folds | Last error |
