@@ -1,0 +1,93 @@
+{
+ "id": "P10-s500",
+ "kind": "train",
+ "family": "pcm",
+ "switches": {
+  "alp.mask": "occupancy",
+  "alp.global_bg": false,
+  "loss.ce": "plain",
+  "loss.ce_w": null,
+  "loss.reverse_alignment": false,
+  "loss.dice": true,
+  "aux": [
+   {
+    "name": "pcm",
+    "params": {
+     "K": 16,
+     "selector": "occupancy_pos",
+     "svd": "exact",
+     "bases": "detached",
+     "init": "svd",
+     "head_init": "fanin_uniform",
+     "attn": "sigmoid_norm_residual",
+     "within": "both",
+     "joint": "full",
+     "sim": "cos",
+     "marginal": "s_plus_1",
+     "transport": "sinkhorn",
+     "eps": 0.1,
+     "sweeps": 500,
+     "homotopy": null,
+     "solver": "native",
+     "unrolled": false,
+     "scale": "k",
+     "target": "fg",
+     "sham": false,
+     "ref": "live",
+     "m_q": "soft",
+     "reduction": "sum",
+     "path_norms": true
+    },
+    "weight": {
+     "policy": "fixed",
+     "value": 0.05
+    },
+    "clip": null
+   }
+  ],
+  "head": {
+   "name": "crr",
+   "params": {
+    "path": "support_query"
+   }
+  },
+  "train.freeze": null,
+  "optim.decay": {},
+  "optim.decoupled": [],
+  "stream": "default",
+  "eval.scorer": "alp",
+  "eval.window": 2
+ },
+ "comparators": [
+  "C04",
+  "P10s-s500",
+  "P03-s500",
+  "B00"
+ ],
+ "note": "P03 on C04's CRR (support+query) + Dice background; PCM reads pre-CRR features; amendment pcm-sinkhorn-500: 500 fixed sweeps",
+ "parent": null,
+ "reason": null,
+ "clone": null,
+ "digest": "ed9fb22006cec183d3719da6d6a07aa2fc890ee4c45b875a26b22777f3bccec2",
+ "binding": {
+  "fold": 3,
+  "manifest_sha256": "239e1da933cc6f365a398915357746d02cf63902b60a45ab3861eae8b724a0c3",
+  "sources": {
+   "1": "e5906256f131a891024c522f3876d4099b3d32f76124966affec9840cf865514",
+   "2": "25324342db6148558fbdfb579f4f74490d1e008c010ad78ec863beee971a9b2f",
+   "3": "fd8c397fca012e53b52f24c989d752a61313148bf85d157be1f75a1405cd36cc",
+   "5": "8a89dbdc3fcc34a43072144d1990e9083feec760b4648a3e4ee875b98d44cac7",
+   "8": "423a2a20a0542e71432ea090c5f9df107b39bca0ae81733a72416c17ba102b73",
+   "10": "912b0950ef247b1359825cdd48d104ed1b274a1ccb153eccb23a6be4e1e8452e",
+   "13": "9094a1fca88151843365f03763b38e4ad960061e75d22e57090846d3f16328fa",
+   "15": "611bdd96a5831f9d5131b576327351ced36b58dd2680772817d567459ca8d323",
+   "19": "1ca8df0133df3c7286ebb94d4e43128b513035908ec9cf4283fdb3169690c2ab",
+   "20": "95f964e12264252853ab6e312c4f762244eabdb94a965718af21df7430adde92",
+   "21": "4af3f316717c07a03e3027ab7610baddb3024e7639f885b32bf4d08a799e539d",
+   "22": "ea7a846ec27cf33feec1a5ede3dbcc2000b92d8cbefa3fc904c22d98d8e553fe",
+   "37": "93c952ba0c3ca77b77ca6855348a2f183031dd9e1ad199f58a6223f106508834",
+   "38": "93db4fafaa74f6fce50276da4df80906e3523b6cc41321a2c561a845d3e8e4da",
+   "39": "61a0cb77f6b2dd9971bff8a66d7609d1532261b7ac9737eeba7737453a4d9cbe"
+  }
+ }
+}
