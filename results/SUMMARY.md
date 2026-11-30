@@ -88,6 +88,25 @@ liver has more than one FG mode. Descriptive, development data (training lineage
 **PM12-s500 and PM03-support_only-s500** are tabulated in REPORT.md under "Frozen diagnostics". The earlier
 provisional `G11` output is kept as an artifact and not reported.
 
+## Addendum: training on target-absent queries (`B13`, post hoc)
+
+**Why.** On the unseen kidney, most of `B00`'s errors are false positives: 350,456 of its 522,402
+false-positive voxels lie on query slices with no right kidney. No training episode had an empty query.
+`B13` ([definition](../spec/b13-negative-query.md), frozen before running) swaps 10% of labeled continuation
+queries for target-absent slices outside the organ's span (228–266 per fold), trained with plain CE. It was
+chosen after seeing EP2 outcomes, so it is exploratory and is not ranked with the prospective arms.
+
+**Result.** It helps the trained organs and not the unseen one.
+- Seen organs: `B13 − B00` +3.76 [+2.10, +5.47] (16/19 patients better). Liver +4.70 and spleen +7.68; left
+  kidney −1.09. False positives on organ-absent slices fall by 68% for liver and 53% for spleen, with recall
+  unchanged.
+- Unseen right kidney: −1.42 [−3.15, +0.40] (6/19 better). Absent-slice false positives rise by 10%
+  (350,456 → 385,535), and recall rises from 0.638 to 0.688.
+
+So the model learns when a *trained* organ is absent, and that does not transfer to the held-out organ. The
+overprediction on kidney-absent slices is not fixed by showing empty queries of other organs. Full table:
+REPORT.md, "Addendum".
+
 ## Reading
 
 Under this budget, a residual refinement of query features is the one intervention with a consistent unseen-organ
