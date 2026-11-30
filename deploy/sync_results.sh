@@ -14,13 +14,13 @@ W=/s3/pmcr/work
 export CLEAN_WORK=$W CLEAN_CPUS=2 CLEAN_MEM=6g
 export CLEAN_PODMAN="--root $W/containers/storage --runroot /run/user/$(id -u)/pmcr --events-backend file --tmpdir $W/tmp/libpod"
 n=report-$(date +%s)
-$W/clean/deploy/clean.sh $n python scripts/report.py --runs /work/data/clean/runs --logs /work/data/logs \
-  --out /work/data/clean/REPORT.md >/dev/null
+$W/clean/deploy/clean.sh $n bash -c "python scripts/readback.py --cache /work/data/clean/cache-v2 --runs /work/data/clean/runs --out /work/data/clean/runs/readback.json && python scripts/report.py --runs /work/data/clean/runs --logs /work/data/logs \
+  --out /work/data/clean/REPORT.md" >/dev/null
 for i in $(seq 30); do podman $CLEAN_PODMAN ps -q --filter name=clean-$n | grep -q . || break; sleep 10; done' || echo "report round $r failed"
   mkdir -p results
   rsync -a -m -e "ssh -o ControlPath=$HOME/.ssh/cm-gaming -o BatchMode=yes" \
     --include='*/' --include='rows.json' --include='diagnostic.json' --include='*_record.json' \
-    --include='*_match25.json' --exclude='*' "$HOST:/s3/pmcr/work/data/clean/runs/" results/runs/
+    --include='*_match25.json' --include='readback.json' --exclude='*' "$HOST:/s3/pmcr/work/data/clean/runs/" results/runs/
   rsync -a -e "ssh -o ControlPath=$HOME/.ssh/cm-gaming -o BatchMode=yes" \
     "$HOST:/s3/pmcr/work/data/clean/REPORT.md" "$HOST:/s3/pmcr/work/data/clean/REPORT.json" results/ 2>/dev/null
   rsync -a -m -e "ssh -o ControlPath=$HOME/.ssh/cm-gaming -o BatchMode=yes" --include='*/' --include='*.json' \

@@ -17,6 +17,8 @@ import os
 import re
 import sys
 
+import numpy as np
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(__file__))
 from cleanroom import arms as arm_registry  # noqa: E402
@@ -105,6 +107,42 @@ def ledger(logs):
     return out
 
 
+def readback_section(path):
+    """Spec §8 readback table from scripts/readback.py's summary, if present."""
+    if not os.path.exists(path):
+        return ["", "## Readback", "", "readback.json not found; run scripts/readback.py.", ""]
+    d = json.load(open(path))
+    out = ["", "## Readback (spec §8)", "",
+           "Per arm over its scored folds: continuation updates executed (min across folds, of 5,000), "
+           "journal lines repeated by a resume, whether every fold's bound manifest hash, 15k checkpoint and arm "
+           "digest match, EP2 rows (of 80), auxiliary active fraction and median lambda, for sham arms the "
+           "fraction of steps where the shifted reference differed from the true one, and the largest Sinkhorn "
+           "marginal residual.", "",
+           "| Arm | Folds | Updates | Repeats | Hash/ckpt/digest | EP2 rows | Aux active | λ median | "
+           "Sham changed | Max plan residual |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for arm, fs in sorted(d["arms"].items()):
+        js = [f["journal"] for f in fs.values() if f["journal"]]
+        ok = all(f["manifest_hash_ok"] and f["checkpoint_ok"] and f["arm_digest_ok"] for f in fs.values())
+        rows = sum(f["ep2_rows"] for f in fs.values())
+        upd = min(j["executed"] for j in js) if js else "–"
+        rep = sum(j["repeated_lines"] for j in js) if js else "–"
+        aux = [t for j in js for t in j["aux"]]
+        act = f"{min(t['active_frac'] for t in aux):.3f}" if aux else "–"
+        lam = [t["lam"]["median"] for t in aux if t["lam"]]
+        lam = f"{float(np.median(lam)):.3g}" if lam else "–"
+        pcm = [j["pcm"] for j in js if j.get("pcm")]
+        sham = [p["ref_changed_frac"] for p in pcm if p.get("ref_changed_frac") is not None]
+        sham = f"{min(sham):.3f}–{max(sham):.3f}" if sham else "–"
+        res = f"{max(p['plan_residual_max'] for p in pcm):.1e}" if pcm else "–"
+        out.append(f"| {arm} | {len(fs)} | {upd} | {rep} | {'yes' if ok else 'NO'} | {rows}/{16 * len(fs)} | "
+                   f"{act} | {lam} | {sham} | {res} |")
+    out += ["", "Continuation streams (episodes 10,000–14,999): distinct source planes and support/query pairs.", "",
+            "| Stream / fold | Distinct planes | Distinct pairs | Manifest sha256 |", "|---|---|---|---|"]
+    for k, v in sorted(d["streams"].items()):
+        out.append(f"| {k} | {v['distinct_planes']} | {v['distinct_pairs']} | `{v['manifest_sha256'][:16]}` |")
+    return out + [""]
+
+
 def main():
     global RUNS
     ap = argparse.ArgumentParser()
@@ -147,6 +185,7 @@ def main():
         folds, s = r
         res["interactions"][name] = {"folds": folds, **s}
         lines.append(f"| {name} | {len(folds)} | {fmt(s['seen'])} | {fmt(s['unseen'])} |")
+    lines += readback_section(os.path.join(RUNS, "readback.json"))
     led = ledger(a.logs)
     res["ledger"] = led
     lines += ["", "## Failed jobs (kept as recorded failures)", "", "| Arm | Folds | Last error |", "|---|---|---|"]
