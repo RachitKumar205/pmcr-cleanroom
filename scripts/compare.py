@@ -13,8 +13,12 @@ from cleanroom.eval.stats import report  # noqa: E402
 
 
 def rows(runs, arm):
+    """EP2 rows of a trained arm (foldN/ARM/ep2/rows.json) or of a frozen readout (foldN/readouts/ARM/)."""
     out = []
-    for p in sorted(glob.glob(os.path.join(runs, "fold*", arm, "ep2", "rows.json"))):
+    paths = sorted(glob.glob(os.path.join(runs, "fold*", arm, "ep2", "rows.json")))
+    if not paths:
+        paths = sorted(glob.glob(os.path.join(runs, "fold*", "readouts", arm, "rows.json")))
+    for p in paths:
         out += json.load(open(p))["rows"]
     return out
 

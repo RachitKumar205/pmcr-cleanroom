@@ -1,4 +1,6 @@
-"""Frozen CRR readouts (spec §4 CR01, CR02 x9 readout, CR06 masked memory, CR09 component swaps).
+"""Frozen EP2 readouts: CRR (spec §4 CR01, CR02 x9 readout, CR06 masked memory, CR09 component swaps) and any
+other frozen arm scored under EP2 with its own inference switches (G10 clustered scorer, PM14 inference
+scorers). Non-EP2 diagnostics (PM02-scoring, PM03-support_only, PM12, G11) are in scripts/diagnostics.py.
 
     python scripts/readout_crr.py --raw .../MR --runs ... --fold 0 --arm CR01-C01-bypass
     python scripts/readout_crr.py --raw .../MR --runs ... --fold 0 --arm CR09-memory --donor C05 [--recipient C01]

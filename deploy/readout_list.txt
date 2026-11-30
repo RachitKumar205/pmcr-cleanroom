@@ -1,0 +1,36 @@
+G10
+G11
+CR01-C03-bypass-both
+CR01-C03-bypass-q
+CR01-C03-native
+CR01-C03-static-q
+PM03-support_only-s500
+PM12-s500
+CR01-C04-bypass-both
+CR01-C04-bypass-q
+CR01-C04-native
+CR01-C04-static-q
+CR09-encoder --donor B00
+CR09-proj --donor B00
+CR09-memory --donor C03
+CR01-C01-bypass
+CR01-C01-native
+CR01-C01-static
+CR06-masked
+CR01-C02-bypass
+CR01-C02-native
+CR01-C05-bypass
+CR01-C05-native
+CR01-C05-static
+PM02-scoring-s500
+PM14-raw-infer
+PM14-rank16-infer
+CR01-C06-bypass
+CR01-C06-native
+CR01-C06-static
+CR01-C06c-bypass
+CR01-C06c-native
+CR01-C06c-static
+CR01-C07-bypass
+CR01-C07-native
+CR02-nox9-x9read
