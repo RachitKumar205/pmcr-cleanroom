@@ -18,6 +18,12 @@ were active on every step. Every PCM sham changed its reference on 94.5–100% o
 active correspondence tests in the spec's sense. The 500-sweep Sinkhorn plans met the 10⁻⁴ residual gate
 throughout (largest residual 2.1×10⁻⁵).
 
+**Interpretation decisions.** Four spec items with an open implementation choice were decided after the run
+([decisions](../spec/stage1-interpretation-decisions.md)). `B08a` (BN modules alone in eval mode, fork statistics,
+affine trainable) and `B12b` (U[−1,1] fields, σ = 5 smoothing, ×10 multiplier, no renormalization; zero-border
+smoothing and elastic-after-affine composition fixed in code before the run) comply as run, so their results
+stand. `CR07-Ncount` complies but was not reached. `G11` is deferred.
+
 ## Declared blocks that have no result
 
 - **`P01/P01s` (paper-form raw-dot PCM):** failed numerical preflight (residual 15.9 after 500 sweeps, 64/64
