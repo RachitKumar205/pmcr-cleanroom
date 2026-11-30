@@ -56,6 +56,19 @@ def counts(pred, gt):
     return {"tp": tp, "fp": fp, "fn": fn, "dice": dice}
 
 
+def slice_split(pred, gt):
+    """Predeclared B13 diagnostic (spec/b13-negative-query.md): false positives on target-absent versus
+    target-present query slices, and recall. Query labels are used for scoring only."""
+    present = gt.reshape(gt.shape[0], -1).any(1)
+    fp_slice = np.logical_and(pred, ~gt).reshape(pred.shape[0], -1).sum(1)
+    tp = int(np.logical_and(pred, gt).sum())
+    fn = int(np.logical_and(~pred, gt).sum())
+    return {"n_slices": int(len(present)), "n_absent_slices": int((~present).sum()),
+            "fp_absent": int(fp_slice[~present].sum()), "fp_present": int(fp_slice[present].sum()),
+            "absent_slices_with_fp": int((fp_slice[~present] > 0).sum()),
+            "recall": None if tp + fn == 0 else tp / (tp + fn)}
+
+
 def evaluate(model, fold, support, queries, unseen=2):
     """support/queries: prepared eval scans (preprocess.prepare_eval_scan). Returns (rows, predictions)."""
     model.eval()

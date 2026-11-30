@@ -1,4 +1,5 @@
-"""Baseline and shared control arms (spec §2): B00-B12, one resolved ID per listed sweep value.
+"""Baseline and shared control arms (spec §2): B00-B12, one resolved ID per listed sweep value; addendum B13
+(spec/b13-negative-query.md, post hoc and exploratory).
 
 Switch semantics (cleanroom.models.arm_model):
   B02a/b  loss.ce=fg_weighted: sum_i (1 + (w-1) y_i) e_i / N, N = all 256^2 query pixels (no renormalization)
@@ -8,7 +9,7 @@ Switch semantics (cleanroom.models.arm_model):
           unweighted CE on the support, coefficient 1, no empty-mask bypass
   B08a/b  train.freeze=bn_stats (BN layers in eval mode: normalize with the frozen 10k running statistics,
           no updates; affine trained) / proj (final 1x1 projection weight frozen)
-  B09, B11, B12a/b select a continuation-stream manifest variant (cleanroom.data.streams), built by
+  B09, B11, B12a/b, B13 select a continuation-stream manifest variant (cleanroom.data.streams), built by
           scripts/prepare.py --streams; slots 0..9999 equal the default manifest.
 """
 import torch.nn.functional as F
@@ -52,6 +53,9 @@ ARMS = {
              "note": "horizontal flip p=0.5 on the affine view instead of the affine, gamma kept"},
     "B12b": {"switches": {"stream": "B12b"}, "comparators": ["B00"],
              "note": "B00 geometry plus elastic (sigma 5 px, alpha 10 px)"},
+    "B13": {"switches": {"stream": "B13"}, "comparators": ["B00"],
+            "note": "addendum (post hoc, exploratory): labeled continuation slots p=0.10 target-absent query "
+                    "outside the organ span, plain all-background CE"},
 }
 
 

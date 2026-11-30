@@ -1,4 +1,4 @@
-"""Baseline/control arms (spec §2): registry entries, continuation-stream variants (B09, B11, B12a/b), the
+"""Baseline/control arms (spec §2): registry entries, continuation-stream variants (B09, B11, B12a/b, B13), the
 flip/elastic augmentation extensions, 2D Felzenszwalb, and arm updates for B04c and B08a.
 
 Stream tests use small synthetic prepared scans (block anatomy, block region maps) and a small fork index;
@@ -18,7 +18,7 @@ from cleanroom.data.supervoxel2d import felzenszwalb2d, plane_pools, region_map2
 from cleanroom.data.supervoxel3d import contiguous_runs, ssl_pairs
 
 NEW = ["B02a", "B02b", "B03", "B04a", "B04b", "B04c", "B05", "B06", "B07", "B08a", "B08b", "B09", "B10", "B11",
-       "B12a", "B12b"]
+       "B12a", "B12b", "B13"]
 N, FORK, Z = 48, 24, 8
 
 
@@ -146,6 +146,68 @@ def test_b11_stream(fold, monkeypatch):
         lone[pid] = _patient(pid, None)[0]
     with pytest.raises(st.DesignError):
         st.build_stream("B11", 0, base, lone, regions, pools, FORK)
+
+
+# ---------------------------------------------------------------------------------------------- B13
+def _trim_ends(prep):
+    """Clear the seen organs on the first and last plane: those planes fall outside every target span."""
+    p = copy.deepcopy(prep)
+    for z in (0, Z - 1):
+        p["label"][z][p["label"][z] != 2] = 0
+    return p
+
+
+def test_b13_stream(fold, monkeypatch):
+    preps, regions, pools, _ = fold
+    trimmed = {pid: (_trim_ends(p) if pid in (1, 2, 3) else p) for pid, p in preps.items()}
+    base, _ = mf.build(0, trimmed, pools, regions, N)          # default manifest on the trimmed anatomy
+    assert mf.validate(base, trimmed, regions) == []
+    out = st.outside_pools(trimmed)
+    for t in mf.SEEN:                              # patient 5 keeps full-height organs: no out-of-span pool
+        assert out[t] == {1: [0, Z - 1], 2: [0, Z - 1], 3: [0, Z - 1]}
+    assert st.outside_pools(preps) == {t: {} for t in mf.SEEN}
+    monkeypatch.setattr(st, "P_NEG", 0.5)
+    eps, rej, bad, summ = st.build_stream("B13", 0, base, trimmed, regions, pools, FORK)
+    assert bad == [] and rej == [] and _dump(eps[:FORK]) == _dump(base[:FORK])
+    assert [e["type"] for e in eps] == [e["type"] for e in base]
+    assert summ["n_negative"] > 0 and sum(summ["negative_by_target"].values()) == summ["n_negative"]
+    n_fb = 0
+    for b, e in zip(base[FORK:], eps[FORK:]):
+        if not e.get("negative"):
+            assert e == b
+            continue
+        assert b["type"] == "labeled" and e["support"] == b["support"] and e["target"] == b["target"]
+        assert e["aug"] == b["aug"] and e["query"]["pid"] != e["support"]["pid"]
+        if e.get("b13_fallback"):
+            n_fb += 1
+            assert b["query"]["pid"] not in out[e["target"]]
+        else:
+            assert e["query"]["pid"] == b["query"]["pid"]
+        assert e["query"]["plane"] in out[e["target"]][e["query"]["pid"]]
+        o = mf.materialize(e, trimmed, regions)
+        assert not (o["query"][1] > 0).any() and (o["support"][1] > 0).any()
+    assert n_fb == summ["n_fallback"]
+    again = st.build_stream("B13", 0, base, trimmed, regions, pools, FORK)[0]
+    assert mf.digest(again) == mf.digest(eps)
+    lone = {pid: (p if pid == 1 else preps[pid]) for pid, p in trimmed.items()}   # only patient 1 has a pool
+    assert [e for e in base[FORK:] if e["type"] == "labeled" and e["support"]["pid"] == 1]
+    monkeypatch.setattr(st, "P_NEG", 1.0)
+    with pytest.raises(st.DesignError):                        # support patient 1, no other pool: refuse
+        st.build_stream("B13", 0, base, lone, regions, pools, FORK)
+
+
+def test_slice_split():
+    from cleanroom.eval.ep2 import counts, slice_split
+    gt = np.zeros((4, 8, 8), bool)
+    gt[1, 2:4, 2:4] = True
+    pred = np.zeros_like(gt)
+    pred[0, :2, :2] = True                         # 4 FP on an absent slice
+    pred[1, 2:4, 2:3] = True                       # 2 TP
+    pred[1, 6, 6] = True                           # 1 FP on the present slice
+    s, c = slice_split(pred, gt), counts(pred, gt)
+    assert s["n_absent_slices"] == 3 and s["fp_absent"] == 4 and s["fp_present"] == 1
+    assert s["fp_absent"] + s["fp_present"] == c["fp"] and s["absent_slices_with_fp"] == 1
+    assert s["recall"] == 0.5
 
 
 # ---------------------------------------------------------------------------------------------- B12

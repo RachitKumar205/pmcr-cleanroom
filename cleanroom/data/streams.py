@@ -1,4 +1,4 @@
-"""Continuation-stream manifest variants (spec §2: B09, B11, B12a, B12b).
+"""Continuation-stream manifest variants (spec §2: B09, B11, B12a, B12b; addendum B13).
 
 Every variant is derived from the frozen default manifest of the fold: slots 0..fork-1 (the shared 10k base
 lineage) are copied byte-identically, the Bernoulli episode types are kept for every slot, and only what the
@@ -18,6 +18,10 @@ SeedSequence(2024, spawn_key=(fold, STREAM_PURPOSE[name], slot, proposal)).
         patients other than the support patient, then a uniform plane. The stratum population (every seen
         target x every possible support patient) must be feasible, otherwise design validation fails.
         Episodes carry "negative": True; their query mask must be empty (validated as such).
+  B13   (spec/b13-negative-query.md) labeled slots only: u from purpose 105; if u < 0.10 the query becomes a
+        target-absent eligible plane outside that patient's native first-to-last target span. Query patient
+        = the default slot's; if its out-of-span pool is empty, a uniform patient with a non-empty pool other
+        than the support patient (counted as "b13_fallback"). Target, support and transforms unchanged.
   B12a  every slot: the default's affine is replaced by a horizontal flip with p = 0.5 on the same (chosen
         affine) view; gamma unchanged.
   B12b  every slot: the default's augmentation plus an elastic field on the affine view (sigma 5 px,
@@ -34,7 +38,7 @@ from ..arms import hooks
 from . import augment, manifest as mf, supervoxel2d
 
 FORK = 10_000
-STREAM_PURPOSE = {"B09": 101, "B11": 102, "B12a": 103, "B12b": 104}
+STREAM_PURPOSE = {"B09": 101, "B11": 102, "B12a": 103, "B12b": 104, "B13": 105}
 P_NEG = 0.10
 ELASTIC_SIGMA, ELASTIC_ALPHA = 5.0, 10.0
 ALIAS = "fz2d:"
@@ -196,6 +200,53 @@ def stream_b11(fold, base, preps, regions, pools, fork=FORK):
     return eps, []
 
 
+# ---------------------------------------------------------------------------------------------- B13
+def outside_pools(preps, targets=mf.SEEN):
+    """{target: {pid: [plane, ...]}}: eligible target-absent planes outside the native first-to-last
+    target-positive span (span from all native planes; a patient without the target has no pool)."""
+    out = {}
+    for t in targets:
+        pools = {}
+        for pid, p in preps.items():
+            if isinstance(pid, str):
+                continue
+            lab = p["label"].reshape(p["label"].shape[0], -1)
+            pos = (lab == t).any(1)
+            idx = np.nonzero(pos)[0]
+            if not len(idx):
+                continue
+            outside = np.ones_like(pos)
+            outside[idx[0]:idx[-1] + 1] = False
+            neg = np.nonzero(outside & ~pos & np.asarray(p["eligible"], bool))[0]
+            if len(neg):
+                pools[pid] = neg.tolist()
+        out[t] = pools
+    return out
+
+
+@hooks.stream("B13")
+def stream_b13(fold, base, preps, regions, pools, fork=FORK):
+    neg = outside_pools(preps)
+    eps = [_copy(e) for e in base[:fork]]
+    for ep in base[fork:]:
+        new = _copy(ep)
+        if ep["type"] == "labeled":
+            rng = rng_ext(fold, "B13", ep["id"])
+            if rng.random() < P_NEG:
+                t, sp, qp = ep["target"], ep["support"]["pid"], ep["query"]["pid"]
+                if qp not in neg[t]:
+                    cands = sorted(q for q in neg[t] if q != sp)
+                    if not cands:
+                        raise DesignError(f"B13 fold {fold} slot {ep['id']}: no out-of-span negative pool for "
+                                          f"target {t} apart from support patient {sp}")
+                    qp = int(cands[rng.integers(len(cands))])
+                    new["b13_fallback"] = True
+                new["query"] = {"pid": qp, "plane": int(neg[t][qp][rng.integers(len(neg[t][qp]))])}
+                new["negative"] = True
+        eps.append(new)
+    return eps, []
+
+
 # ---------------------------------------------------------------------------------------------- B12
 def _b12(name, make_aug):
     def build(fold, base, preps, regions, pools, fork=FORK):
@@ -238,7 +289,7 @@ hooks.stream("B12b")(_b12("B12b", _elastic_aug))
 
 # ---------------------------------------------------------------------------------------------- checks
 def validate(eps, preps, regions, window=mf.TRAIN_WINDOW, modes=("occupancy",)):
-    """manifest.validate for positive episodes; a B11 negative episode needs a valid positive support and an
+    """manifest.validate for positive episodes; a B11/B13 negative episode needs a valid positive support and an
     empty query mask before and after geometry."""
     bad = mf.validate([e for e in eps if not e.get("negative")], preps, regions, window, modes)
     for ep in eps:
@@ -278,6 +329,11 @@ def check_matched(name, base, eps, fork=FORK):
             ok = same or (b["type"] == "labeled" and e.get("negative") and e["target"] == b["target"]
                           and e["support"] == b["support"] and e["aug"] == b["aug"]
                           and e["query"]["pid"] != e["support"]["pid"])
+        elif name == "B13":
+            ok = same or (b["type"] == "labeled" and e.get("negative") and e["target"] == b["target"]
+                          and e["support"] == b["support"] and e["aug"] == b["aug"]
+                          and e["query"]["pid"] != e["support"]["pid"]
+                          and (e.get("b13_fallback") or e["query"]["pid"] == b["query"]["pid"]))
         else:
             keep = {k: v for k, v in b.items() if k != "aug"}
             ok = ({k: v for k, v in e.items() if k not in ("aug", "proposal_" + name)} == keep
@@ -306,4 +362,9 @@ def build_stream(name, fold, base, preps, regions, pools, fork=FORK, regions2d=N
                "prefix_sha256": mf.digest(eps[:fork])}
     if name == "B09":
         summary["ssl2d_rule"] = supervoxel2d.RULE
+    if name == "B13":
+        negs = [e for e in eps[fork:] if e.get("negative")]
+        summary["negative_by_target"] = {str(t): sum(e["target"] == t for e in negs) for t in mf.SEEN}
+        summary["n_fallback"] = sum(bool(e.get("b13_fallback")) for e in negs)
+        summary["distinct_negative_planes"] = len({(e["query"]["pid"], e["query"]["plane"]) for e in negs})
     return eps, rejected, bad, summary
