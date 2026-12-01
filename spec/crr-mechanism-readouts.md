@@ -102,3 +102,12 @@ A tap mask applied to a kernel trained in full is not the same as training that 
    `cleanroom/eval/fp01.py`.
 2. **Matching ties.** When two edges give the same distance to the target recall, the higher threshold
    is used.
+
+## Deviation: CPU inference (2026-12-02, after one pilot readout and before any arm comparison)
+
+The GPU on the server was fully occupied by another service, so every FP01 and CR11 readout runs on
+CPU (`--device cpu`). Each readout's histograms are checked exactly against the EP2 rows computed in the
+same CPU run. They do not equal the stored GPU EP2 rows exactly: in the pilot (`B00`, fold 0, 16 volume-organ
+cells) the CPU counts differed by at most 40 voxels per cell (under 0.1%), from floating-point
+differences near the threshold. All arms are scored on CPU, so comparisons between arms use one backend.
+The only outcome seen before this note was the pilot's own per-cell Dice.
