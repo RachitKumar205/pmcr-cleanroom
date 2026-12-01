@@ -23,6 +23,7 @@ from cleanroom import arms as arm_registry  # noqa: E402
 from cleanroom.data.folds import ep2_fold  # noqa: E402
 from cleanroom.data.preprocess import prepare_eval_scan  # noqa: E402
 from cleanroom.data.raw import list_patients, read_patient  # noqa: E402
+from cleanroom.eval import fp01  # noqa: E402
 from cleanroom.eval.ep2 import evaluate  # noqa: E402
 from cleanroom.models.arm_model import ArmModel  # noqa: E402
 from cleanroom.models.encoder import Encoder  # noqa: E402
@@ -73,11 +74,17 @@ def main():
     ap.add_argument("--recipient")
     ap.add_argument("--donor")
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--hist", action="store_true",
+                    help="also write FP01 margin histograms (spec/crr-mechanism-readouts.md); with --hist a "
+                         "trained arm (e.g. B00, C01, C02) may be named and is scored at its own checkpoint")
     a = ap.parse_args()
     rec = arm_registry.resolve(a.arm)
-    if rec["kind"] != "frozen":
+    trained = rec["kind"] == "train"
+    if trained and not a.hist:
+        raise SystemExit(f"{a.arm} is a trained arm; only FP01 (--hist) re-scores trained arms")
+    if rec["kind"] not in ("frozen", "train"):
         raise SystemExit(f"{a.arm} is {rec['kind']}, not a frozen readout")
-    recipient = a.recipient or rec["parent"]
+    recipient = a.recipient or (a.arm if trained else rec["parent"])
     state = torch.load(ckpt_path(a.runs, a.fold, recipient), map_location="cpu", weights_only=False)
     if a.arm.startswith("CR09-"):
         if not a.donor:
@@ -92,14 +99,27 @@ def main():
     fd = ep2_fold(list_patients(a.raw), a.fold)
     sup = prepare_eval_scan(read_patient(a.raw, fd["support"]))
     qs = [prepare_eval_scan(read_patient(a.raw, q)) for q in fd["queries"]]
-    rows, preds = evaluate(model, a.fold, sup, qs)
+    out = evaluate(model, a.fold, sup, qs, keep_margins=a.hist)
+    rows, preds = out[0], out[1]
     after = model.state_dict()
     if any(not torch.equal(before[k], after[k]) for k in before):
         raise RuntimeError("frozen readout mutated model state")
     tag = a.arm if not a.donor else f"{a.arm}-from-{a.donor}-into-{recipient}"
+    if trained:
+        tag = f"FP01-{a.arm}"
     odir = os.path.join(a.runs, f"fold{a.fold}", "readouts", tag)
     os.makedirs(odir, exist_ok=True)
     np.savez_compressed(os.path.join(odir, "predictions.npz"), **preds)
+    if a.hist:
+        margins, hist = out[2], {}
+        labels = {q["pid"]: q["label_native"] for q in qs}
+        for r in rows:
+            key = f"q{r['query']}_o{r['organ']}"
+            hs = fp01.volume_hist(margins[key], labels[r["query"]] == r["organ"])
+            fp01.check_against_row(hs, r)
+            for s, h in hs.items():
+                hist[f"{key}_{s}"] = h
+        np.savez_compressed(os.path.join(odir, "fp01_hist.npz"), edges=fp01.EDGES, **hist)
     json.dump({"arm": rec, "arm_digest": arm_registry.digest(rec), "recipient": recipient, "donor": a.donor,
                "checkpoint": ckpt_path(a.runs, a.fold, recipient), "step": state["step"],
                "binding": state["binding"], "rows": rows}, open(os.path.join(odir, "rows.json"), "w"), indent=1)

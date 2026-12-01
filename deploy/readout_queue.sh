@@ -18,6 +18,7 @@ for iter in $(seq 2880); do   # at most 48 h
     parent=$(grep -E "^$arm " "$list.parents" | awk '{print $2}')
     case " $rest " in *" --recipient "*) parent=$(echo "$rest" | sed -E 's/.*--recipient ([^ ]+).*/\1/');; esac
     tag=$arm; case " $rest " in *" --donor "*) tag="$arm-$(echo "$rest" | sed -E 's/.*--donor ([^ ]+).*/\1/')";; esac
+    case " $rest " in *" --hist "*) tag="$tag-hist";; esac   # FP01 re-scores get their own logs
     for f in 0 1 2 3 4; do
       [ -f "$W/data/logs/clean-r-$tag-f$f.log" ] && continue
       pending=$((pending + 1))

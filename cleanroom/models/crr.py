@@ -49,8 +49,11 @@ Parameter keys (params dict; {} is C01):
   nq, d_s, ksize  16, 256, 3                  (CR08 geometry sweeps)
   n_support, n_classes, n_mem   10, 16, 5
   seen_classes    classes allowed to write (Stage 1: liver 1, left kidney 3, spleen 4)
-  readout         None | native | bypass | static | bypass_query | static_query   (frozen readouts only;
-                  any value other than None/native refuses training)
+  readout         None | native | bypass | static | bypass_query | static_query | taps_center |
+                  taps_neighbors | taps_none   (frozen readouts only; any value other than None/native refuses
+                  training). taps_*: the gate A (static or dynamic, as trained) is multiplied by a fixed tap
+                  mask: centre tap only, the eight off-centre taps only, or no taps (bias only)
+                  (spec/crr-mechanism-readouts.md, CR11).
 """
 import math
 
@@ -79,8 +82,12 @@ CHOICES = {
     "graph": ("on", "bypass", "shuffle"), "memory": ("online", "off", "frozen"),
     "centroids": ("soft", "pooled"), "count": ("area", "feature", "fixed1"),
     "selector": ("occupancy", "bilinear_hard"), "init": ("kaiming", "dirac"),
-    "readout": (None, "native", "bypass", "static", "bypass_query", "static_query"),
+    "readout": (None, "native", "bypass", "static", "bypass_query", "static_query",
+                "taps_center", "taps_neighbors", "taps_none"),
 }
+
+
+TAP_READOUTS = ("taps_center", "taps_neighbors", "taps_none")
 
 
 class CRRError(RuntimeError):
@@ -315,6 +322,8 @@ class CRR(nn.Module):
             out = (fs, fq if ro == "bypass_query" else self.transformer(fq, Bp, valid))
         else:
             A = self.gate(Bp) if dynamic else self.static_gate(fs)
+            if ro in TAP_READOUTS:
+                A = A * self.tap_mask(ro, A)
             A_q = self.static_gate(fs) if ro == "static_query" else A
             g = float(p["gain"])
             fs2 = fs + g * self.conv(fs, A) if p["path"] == "support_query" else fs
@@ -335,6 +344,19 @@ class CRR(nn.Module):
                 t["crr_gate_max"] = float(A.detach().amax(-1).mean())
             t["crr_dq_rel"] = float((out[1] - fq).detach().norm() / fq.detach().norm().clamp_min(1e-12))
         return out
+
+    def tap_mask(self, ro, ref):
+        """CR11 tap mask over the row-major k x k taps: centre only, off-centre only, or none."""
+        m = ref.new_zeros(self.taps)
+        centre = self.taps // 2
+        if ro == "taps_center":
+            m[centre] = 1.0
+        elif ro == "taps_neighbors":
+            m[:] = 1.0
+            m[centre] = 0.0
+        elif ro != "taps_none":
+            raise CRRError(ro)
+        return m
 
     def static_gate(self, ref):
         """Constant spatial attention with the dynamic gate's scale convention: scale / taps per tap

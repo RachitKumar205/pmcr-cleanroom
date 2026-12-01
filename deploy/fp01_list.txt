@@ -1,0 +1,11 @@
+B00 --hist
+C01 --hist
+C02 --hist
+CR01-C02-bypass --hist
+CR01-C01-bypass --hist
+CR11-C02-center --hist
+CR11-C02-neighbors --hist
+CR11-C02-biasonly --hist
+CR11-C01-center --hist
+CR11-C01-neighbors --hist
+CR11-C01-biasonly --hist

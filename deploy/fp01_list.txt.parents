@@ -1,0 +1,11 @@
+B00 B00
+C01 C01
+C02 C02
+CR01-C02-bypass C02
+CR01-C01-bypass C01
+CR11-C02-center C02
+CR11-C02-neighbors C02
+CR11-C02-biasonly C02
+CR11-C01-center C01
+CR11-C01-neighbors C01
+CR11-C01-biasonly C01

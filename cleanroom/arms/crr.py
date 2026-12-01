@@ -139,6 +139,16 @@ _CR01.update(_frozen("C07", "native", "native Transformer readout", readout="nat
 _CR01.update(_frozen("C07", "bypass", "no transform: original encoder features", readout="bypass"))
 ARMS.update(_CR01)
 
+# CR11 (spec/crr-mechanism-readouts.md): kernel-tap readouts at the frozen C02 (primary) and C01 checkpoints.
+_CR11 = {}
+for _p in ("C02", "C01"):
+    for _lab, _ro, _note in (("center", "taps_center", "centre tap only (a 1x1 residual with the trained centre weights)"),
+                             ("neighbors", "taps_neighbors", "the eight off-centre taps only"),
+                             ("biasonly", "taps_none", "no taps: the trained bias as a constant residual")):
+        _e = _frozen(_p, _lab, _note, readout=_ro)
+        _CR11[f"CR11-{_p}-{_lab}"] = next(iter(_e.values()))
+ARMS.update(_CR11)
+
 # CR09: frozen same-episode component swap; recipient = parent, donor named at readout time.
 for _comp in ("encoder", "proj", "memory"):
     ARMS[f"CR09-{_comp}"] = {

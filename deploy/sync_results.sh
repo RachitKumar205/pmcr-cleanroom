@@ -19,7 +19,7 @@ $W/clean/deploy/clean.sh $n bash -c "python scripts/readback.py --cache /work/da
 for i in $(seq 30); do podman $CLEAN_PODMAN ps -q --filter name=clean-$n | grep -q . || break; sleep 10; done' || echo "report round $r failed"
   mkdir -p results
   rsync -a -m -e "ssh -o ControlPath=$HOME/.ssh/cm-gaming -o BatchMode=yes" \
-    --include='*/' --include='rows.json' --include='slice_split.json' --include='diagnostic.json' --include='*_record.json' \
+    --include='*/' --include='rows.json' --include='slice_split.json' --include='fp01_hist.npz' --include='diagnostic.json' --include='*_record.json' \
     --include='*_match25.json' --include='readback.json' --exclude='*' "$HOST:/s3/pmcr/work/data/clean/runs/" results/runs/
   rsync -a -e "ssh -o ControlPath=$HOME/.ssh/cm-gaming -o BatchMode=yes" \
     "$HOST:/s3/pmcr/work/data/clean/REPORT.md" "$HOST:/s3/pmcr/work/data/clean/REPORT.json" results/ 2>/dev/null

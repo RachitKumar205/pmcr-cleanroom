@@ -28,7 +28,7 @@ def three(x):
 
 
 @torch.no_grad()
-def predict_volume(model, sup, z_sup, organ, qry, batch=16, fold=None):
+def predict_volume(model, sup, z_sup, organ, qry, batch=16, fold=None, return_margin=False):
     """model: ArmModel (frozen). Returns a native-grid boolean prediction volume and the saved margins'
     summary for one query scan. The head (if any) runs in eval mode with no state writes."""
     dev = next(model.parameters()).device
@@ -37,7 +37,7 @@ def predict_volume(model, sup, z_sup, organ, qry, batch=16, fold=None):
     s_feat = model.encoder(three(s_img)[None].to(dev))[0]
     ctx = EpisodeContext({"type": "labeled", "target": organ}, None, fold, None, model.sw, training=False)
     ctx.s_mask = s_mask
-    preds = []
+    preds, margins = [], []
     for s in range(0, qry["image"].shape[0], batch):
         q = torch.from_numpy(qry["image"][s:s + batch])
         qf = model.encoder(torch.stack([three(x) for x in q]).to(dev))
@@ -45,6 +45,10 @@ def predict_volume(model, sup, z_sup, organ, qry, batch=16, fold=None):
             lg = model.eval_logits(f, s_feat, s_mask, ctx)
             margin = reproject_margin((lg[1] - lg[0]).cpu(), qry["native_shape"])
             preds.append((margin > 0).numpy())
+            if return_margin:
+                margins.append(margin.numpy().astype(np.float32))
+    if return_margin:
+        return np.stack(preds), np.stack(margins)
     return np.stack(preds)
 
 
@@ -69,17 +73,23 @@ def slice_split(pred, gt):
             "recall": None if tp + fn == 0 else tp / (tp + fn)}
 
 
-def evaluate(model, fold, support, queries, unseen=2):
-    """support/queries: prepared eval scans (preprocess.prepare_eval_scan). Returns (rows, predictions)."""
+def evaluate(model, fold, support, queries, unseen=2, keep_margins=False):
+    """support/queries: prepared eval scans (preprocess.prepare_eval_scan). Returns (rows, predictions), or
+    (rows, predictions, margins) when keep_margins (FP01, spec/crr-mechanism-readouts.md)."""
     model.eval()
-    rows, preds = [], {}
+    rows, preds, margins = [], {}, {}
     for organ in ORGANS:
         z = support_slice(support["label_native"], organ)
         for q in queries:
-            pred = predict_volume(model, support, z, organ, q, fold=fold)
+            out = predict_volume(model, support, z, organ, q, fold=fold, return_margin=keep_margins)
+            pred = out[0] if keep_margins else out
+            if keep_margins:
+                margins[f"q{q['pid']}_o{organ}"] = out[1]
             c = counts(pred, q["label_native"] == organ)
             rows.append({"fold": fold, "query": q["pid"], "organ": organ, "seen": organ != unseen,
                          "support": support["pid"], "support_slice": z,
                          "support_stem": support["stems"][z], "n_slices": int(pred.shape[0]), **c})
             preds[f"q{q['pid']}_o{organ}"] = pred
+    if keep_margins:
+        return rows, preds, margins
     return rows, preds
