@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{Per-fold \texttt{B13} continuation stream (slots 10{,}000--14{,}999): labeled slots whose query was swapped to a target-absent plane outside the patient's target span, split by target organ; fallback draws, where the slot's query patient had no such plane and another patient (not the support patient) was drawn; and distinct negative query planes (patient, plane). From the fold manifest stream records; no slot was rejected or invalid.}
+\label{tab:b13_stream}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{By target} & & \\
+\cmidrule(lr){3-5}
+Fold & Swapped & Liver & L kid. & Spleen & Fallback & Planes \\
+\midrule
+0 & 247 & 78 & 84 & 85 & 3 & 137 \\
+1 & 232 & 72 & 80 & 80 & 0 & 135 \\
+2 & 266 & 79 & 89 & 98 & 6 & 137 \\
+3 & 228 & 83 & 67 & 78 & 9 & 128 \\
+4 & 262 & 83 & 91 & 88 & 9 & 130 \\
+\midrule
+Total & 1235 & 395 & 411 & 429 & 27 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

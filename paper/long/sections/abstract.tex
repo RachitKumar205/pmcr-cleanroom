@@ -1,0 +1,28 @@
+\begin{abstract}
+Few-shot medical image segmentation aims to segment an organ from a single labelled slice, including
+organs that were never labelled during training. PMCR reports large gains on abdominal MRI from two
+components: prototype correlation matching (PCM), an optimal-transport loss that aligns support and
+query prototypes, and class-relation reasoning (CRR), a graph-conditioned convolution that refines
+features. We implemented PMCR twice from its paper and studied it on CHAOS T2-SPIR, with the right
+kidney removed from all training images and evaluated as an unseen organ. We could not reproduce its
+reported gains. The paper leaves the transport marginals and several architectural sizes unspecified,
+and in a first implementation that filled these gaps with documented choices, full PMCR scored below
+its own baseline in 19 of 20 Setting-1 fold--organ cells. We show that PCM's reference target contains
+no label: in exact arithmetic it is a diagonal matrix built from the singular values of the
+support--query affinity, for every pair of images, whether or not they contain the same organ, and
+this holds for both the dot-product and the cosine form. In a controlled second implementation with
+mismatched-target (sham) controls, the spectral PCM target lowered unseen-organ Dice by 10.1 points
+[3.2, 17.4]; once the reference was detached from the gradient it was no better than its sham on the
+unseen organ and worse on the seen organs. CRR as printed, a replacement convolution, did not improve
+the unseen organ; a query-only residual form of it, which we introduced, raised unseen-kidney Dice by
+5.2 points [1.7, 8.9], and a static kernel gave a smaller gain that was positive in every fold. Error
+analysis shows that 67\% of the baseline's unseen-organ false-positive voxels lie on slices that do not
+contain the organ, which the chunked evaluation protocol used by SSL-ALPNet and PMCR never scores.
+Training on target-absent queries reduced such errors for the liver and spleen but not for the left
+kidney or the unseen right kidney.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Few-shot segmentation, medical image segmentation, prototype learning, optimal transport,
+reproducibility, MRI.
+\end{IEEEkeywords}

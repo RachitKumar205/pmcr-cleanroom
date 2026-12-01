@@ -1,0 +1,106 @@
+% =====================================================================
+% hyperparams.tex -- every hyperparameter of the implementation with its value (appendix).
+% Split into two table* floats because one does not fit a page. Sources in the trailing comments.
+% =====================================================================
+
+\begin{table*}[!t]
+\centering
+\caption{Hyperparameters of the implementation (part 1: data, self-supervision, episodes, model and
+optimization). Values are those in the code; arm-specific values are marked with the arm ID.}
+\label{tab:hp1}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}llp{9.2cm}@{}}
+\toprule
+Group & Hyperparameter & Value \\
+\midrule
+Data & Sequence; label map & CHAOS MR T2-SPIR; $\{0,63,126,189,252\}\to\{0,\dots,4\}$ \\ % src: cleanroom/data/raw.py
+ & Held-out organ; setting & right kidney (2); Setting 2 (native-label plane exclusion) \\ % src: scripts/prepare.py:HELDOUT
+ & In-plane size & $256\times256$, bilinear (images, border replication), nearest (labels, ties up) \\ % src: cleanroom/data/preprocess.py
+ & Normalization & per-scan z-score (training: eligible planes; evaluation: all planes) \\ % src: preprocess.zscore
+\midrule
+3D SSL & Graph input & $255(I-\min)/(\max-\min)$ over eligible planes, float \\ % src: supervoxel3d.graph_image
+ & Neighbourhood; merge constant & 26 neighbours, spacing-weighted; $\tau=1/255$ \\ % src: supervoxel3d.build_edges, felzenszwalb3d
+ & Smoothing; min.\ component & none; 5{,}000 voxels \\
+ & Body mask & $I_\mathrm{graph}>10$, largest 8-conn.\ component, holes filled (4-conn.) \\ % src: supervoxel3d.body_mask
+ & Region size per plane & $\ge200$ pixels on both adjacent planes \\ % src: supervoxel3d.ssl_pairs
+ & Max.\ proposals per SSL slot & 64 \\ % src: manifest.MAX_PROPOSALS
+\midrule
+2D SSL (\texttt{B09}) & Felzenszwalb & per-plane min--max, $\sigma=0.8$, 8 neighbours, $k=100/255$, min.\ size 400, $\ge200$ px \\ % src: supervoxel2d
+\midrule
+Episodes & Episodes per fold & 15{,}000 (base $0$--$9{,}999$, continuation $10{,}000$--$14{,}999$) \\ % src: prepare.py, loop.py
+ & $p(\mathrm{SSL})$ & 0.5, independent per slot \\ % src: manifest.build
+ & Seen targets & liver, left kidney, spleen (uniform) \\ % src: manifest.SEEN
+ & Design seed & 2024 (\texttt{SeedSequence}, keyed by fold and purpose) \\ % src: manifest.DESIGN_SEED, PURPOSE
+ & Negative-query probability & 0.10 (\texttt{B13}; \texttt{B11} declared) \\ % src: streams.P_NEG
+\midrule
+Augmentation & Gamma & $\gamma\sim U[0.5,1.5]$, one view (fair coin) \\ % src: augment.draw_params
+ & Affine & zoom $U[0.9,1.2]$, rotation $U[-5^\circ,5^\circ]$, translation $U[-5,5]$ px, one view \\
+ & Flip (\texttt{B12a}) & horizontal, $p=0.5$, on the affine view instead of the affine \\ % src: streams._flip_aug
+ & Elastic (\texttt{B12b}) & $U[-1,1]$ field, Gaussian $\sigma=5$ px, $\times10$ px, zero border \\ % src: streams.ELASTIC_*, augment_ext
+\midrule
+Encoder & Backbone & DeepLabV3 ResNet-101, output stride 8, COCO ASPP \\ % src: encoder.Encoder
+ & Projection & bias-free $1\times1$, $256\to256$, Kaiming normal (fan-in, ReLU), then ReLU \\
+ & Feature map & $256\times32\times32$ \\
+\midrule
+ALP & Mask projection & occupancy ($8\times8$ block mean); bilinear (\texttt{B05}) \\ % src: alp.project
+ & Window; threshold & $4\times4$ (training), $2\times2$ (evaluation); class weight $>0.95$ \\ % src: alp.THRESH, arm_model.TRAIN_WINDOW, arms.DEFAULTS
+ & Scale; norm floor & 20; $10^{-4}$ \\ % src: alp.SCALE, alp.EPS
+\midrule
+Losses & Weighted CE (\texttt{B04a}) & $(\omega_\mathrm{BG},\omega_\mathrm{FG})=(0.05,1)$ \\ % src: arm_model.SSL_W
+ & FG weight (\texttt{B02a/b}) & 1.25 / 2.0 \\ % src: arms/baseline.py
+ & Focal exponent (\texttt{B03}) & 2 \\
+ & Dice $\epsilon$; weight & $10^{-5}$; 1 \\ % src: arm_model.DICE_EPS
+ & \texttt{match25} & factor 0.25; floor $0.01\times$ median over 32 calibration episodes \\ % src: loop.update, calibrate_match25
+\midrule
+Optimizer & SGD & LR $10^{-3}$, momentum 0.9, weight decay $5\times10^{-4}$ (coupled), no dampening/Nesterov \\ % src: loop.py
+ & LR schedule & $\times0.95$ every 1{,}000 completed updates \\
+ & Gradient clipping & global norm 10 \\
+ & Updates & 10{,}000 base + 5{,}000 continuation \\
+ & Checkpoints & every 1{,}000 updates \\ % src: loop.CKPT_EVERY
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{Hyperparameters of the implementation (part 2: PCM, CRR, evaluation, statistics and diagnostics).}
+\label{tab:hp2}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}llp{9.2cm}@{}}
+\toprule
+Group & Hyperparameter & Value \\
+\midrule
+PCM & Rank $K$; selector & 16; support cells with occupancy $>0$ \\ % src: models/pcm.py:PCM_DEFAULTS
+ & SVD; bases & exact reduced FP32; detached, max-entry sign orientation \\
+ & Attention & 3 stages, 1 head, width 256, bias-free, init $U(\pm1/16)$; normalized sigmoid ($+10^{-6}$) + residual \\ % src: pcm.attend, Stage
+ & Similarity & cosine (\texttt{P01}: dot), norm floor $10^{-4}$ \\
+ & Marginals & $(s+1)/\sum(s+1)$, detached \\
+ & Sinkhorn & $\varepsilon=0.1$, log domain, zero init, 50 sweeps (\texttt{-s500}: 500), residual gate $10^{-4}$ \\ % src: pcm.sinkhorn, arms/pcm.py:AMEND_SWEEPS
+ & Plan scaling & $W=kT$ (\texttt{P01}: $W=T$), plan detached \\
+ & Reduction & squared sum $\lVert\hat W-R\rVert_F^2$ \\
+ & Coefficient $\lambda$ & 0.05 fixed (\texttt{P01}: 0.5) \\ % src: arms/pcm.py
+ & Reference & spectral live (\texttt{P02}), detached (\texttt{P04}); FG loading with soft bilinear $m_q$ (\texttt{P03}) \\
+ & Sham & roll by $+1$ (reference columns or $g$) \\
+\midrule
+CRR & Support slots; centroid rule & 10; $n=\min(10,N,\max(1,\lfloor A_{256}/80\rfloor))$ \\ % src: models/crr.py:DEFAULT_PARAMS, centroid_count
+ & Centroid updates; $\epsilon$ & 5 soft updates, temperature 1; $10^{-6}$ \\
+ & Query descriptors & 16, learned bias-free $1024\to16$ map \\
+ & Memory & 16 class rows $\times$ 5 slots; writes by seen classes (1, 3, 4) only \\
+ & Graph & $D_s=256$, bias-free $W_1,W_2,W_g$; softmax over valid nodes per channel \\
+ & Kernel & $3\times3$, 9 taps, gate $9\cdot\mathrm{softmax}_t$, stride 1, padding 1, trainable bias \\
+ & Kernel init & normal, std $1/\sqrt{256\cdot9}$, $\times0.1$; bias 0; linear maps $U(\pm1/\sqrt{\text{fan-in}})$ \\
+ & Gain & 1 \\
+\midrule
+EP2 & Support slice & position $\lfloor n/2\rfloor$ of organ-positive native slices \\ % src: eval/ep2.py
+ & Threshold & reprojected margin $>0$ (ties background), native grid \\
+ & Rows & 4 organs $\times$ 4 queries $\times$ 5 folds $=80$ per arm \\
+\midrule
+Statistics & Bootstrap & patient-cluster percentile, 10{,}000 resamples, seed 2024, 95\% \\ % src: eval/stats.py
+\midrule
+Diagnostics & PM12 / PM03 episodes & first 64 continuation episodes per fold \\ % src: scripts/diagnostics.py (--episodes 64)
+ & Hard cell & occupancy $>0.5$ \\ % src: models/geometry.py:HARD
+ & G11f blocks & evaluation $10{,}000$--$10{,}255$, mode fit $10{,}256$--$10{,}511$; $K=4$ modes, 5 rounds \\ % src: diagnostics.G11F_*
+ & G11f seeds & $\mathrm{SeedSequence}(2024,(f,1012,\text{episode},\text{condition}))$ \\
+\bottomrule
+\end{tabular}}
+\end{table*}

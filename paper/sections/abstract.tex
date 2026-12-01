@@ -1,0 +1,23 @@
+\begin{abstract}
+Few-shot segmentation models are meant to segment organs that were never labelled during training.
+PMCR reports large gains for this on abdominal MRI from two additions to a prototype network:
+prototype correlation matching (PCM), an optimal-transport loss between support and query prototypes,
+and class-relation reasoning (CRR), a graph-gated convolution that refines the features. We set out to
+build on PMCR. Each of us implemented it independently, and we then built a third, controlled
+implementation with the right kidney of CHAOS T2-SPIR held out as the unseen organ.
+We could not reproduce its reported gains. The paper leaves the transport marginals and several
+architectural sizes unspecified. With our choices for these and a training schedule shorter than
+SSL-ALPNet's, full PMCR scored below its own baseline in 19 of 20 fold--organ cells. Looking for the
+cause, we found that the reference PCM regresses towards is a diagonal matrix of singular values for
+every pair of images, whether or not they show the same organ, so it carries no label information. In a
+second, controlled implementation with mismatched-target (sham) controls, the spectral PCM target
+lowered unseen-organ Dice by 10.1 points, and once the reference was detached from the gradient it did
+no better than its sham. Refining only the query features with a residual convolution, a variant of CRR
+that we added, raised unseen-kidney Dice by 5.2 points, and a static kernel without the graph reproduced
+about four fifths of that gain and was positive in every fold. Most of the baseline's false positives on the unseen kidney lie on slices
+that do not contain it, and the chunked protocol used by SSL-ALPNet and PMCR does not score those slices.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Few-shot segmentation, prototype learning, optimal transport, reproducibility, abdominal MRI.
+\end{IEEEkeywords}

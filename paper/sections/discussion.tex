@@ -1,0 +1,71 @@
+\section{Discussion}
+\label{sec:discussion}
+
+PMCR credits its gains to both components. In our experiments PCM lowered Dice, and CRR helped only
+after we changed it. The PCM loss pulls the refined prototypes towards a pairing that every support--query pair already has by
+construction. When the encoder can also move the reference, it can lower the loss without matching the
+right regions at all. We think this explains why the deliberately wrong control was the only variant in
+the one-stage screen to reach the baseline, and why the correct pairing gave nothing once detached. It
+does not explain the label-informed result, whose target does use the mask. For CRR, the part that survives is a learned residual convolution on the query features, applied before
+the prototype classifier. We do not know why that helps an unseen organ. Its gain survives when it is
+placed on the baseline's encoder, it needs the identity path, and it mostly disappears when the support is
+refined too. Our best guess is that it nudges the query features
+towards the support's feature statistics. Refining the query while freezing the support features at
+their unrefined values would test that.
+
+PCM is an appealing idea, and we found it convincing ourselves. Before we understood its target, we
+designed a transport auxiliary of our own on the same intuition. Standard training never asks the
+encoder to match unlabelled tissue across patients, and in our probes the nearest same-organ cell in
+another patient was less similar (cosine 0.788) than the nearest one in the same patient (0.853). Our
+loss paired feature cells across patients and, unlike PCM, let dissimilar cells decline a match through
+an abstain option. It was easy to make active and hard to make useful. In the first implementation it
+gained $+0.23\ci{+0.01}{+0.46}$ points over plain continued training, while 2{,}000 extra iterations of
+plain training gained 1.10, and in the second author's implementation a fixed-fee version lost 1.94. A
+closer look at the misses also cut against the premise. Of 122 missed foreground cells, 114 were at least
+as similar to the support background as to the foreground, which points to confusion with background
+more than to an appearance gap between patients. PCM has the same pull. Its leading SVD mode is visibly
+heavy on foreground, partly by construction since the support side holds only foreground, so plots of
+the prototypes look right even though the same mode also lights up the false positives.
+
+Several things could have made PCM appear to help in the original study. We list them as possibilities
+we cannot check without the authors' code. Variants that use labels act partly as extra foreground
+supervision, which on its own moved Dice by about a point in some of our runs. The harm we measured
+tracks gradient size, so an unstated detached reference or a much smaller weight than the printed 0.5
+would make PCM close to harmless. The baseline row in the paper's ablation (78.84) is the SSL-ALPNet
+result from its original paper, where it was trained without base-class labels, so the module gains may
+include the effect of adding labelled episodes. And the chunked protocol never scores slices without the
+organ, which is where most of our errors were.
+
+With or without refinement, most erroneous voxels on the unseen organ are false positives on slices
+that do not contain it. Empty queries helped the liver and spleen but not the kidneys, and we cannot yet
+say whether the kidney errors are a calibration problem or confusion with the left kidney. An organ known
+only from one support slice may need an explicit estimate of whether it is present at all.
+
+There are several ways the paper's results and ours could both hold. We may have filled its gaps
+differently from the authors. It trains for 100{,}000 iterations and we trained for 15{,}000. It averages
+over four held-out organs, while our controlled study holds out one. It trains from scratch, while our
+arms continue from a shared model. And the chunked protocol scores only slices that contain the organ.
+In our first implementation, single runs moved by tens of points both across gap-filling choices and
+between reruns. The authors' code would settle the first point, and the others we could test with
+more compute.
+
+\emph{Limitations.} Each fold is one training run, so a training effect rests on five runs, and several of
+our effects depend largely on one fold (Table~\ref{tab:folds}). The bootstrap describes variation between
+patients and not between runs, and it is not corrected for the number of contrasts. Only the right kidney
+was held out in the controlled study, and the left kidney, which looks similar, is supervised. The arms continue a
+shared model for 5{,}000 updates instead of training from scratch, although the first implementation,
+which did train from scratch, gave the same direction for PCM. We trained three PCM variants, at a tenth of
+the paper's weight. Patients 19, 21, 32 and 37 had been used during earlier development. Without them, the
+main contrasts keep their direction: query refinement $+3.49\ci{+0.03}{+7.41}$, static kernel $+3.16$,
+spectral PCM $-8.95$, detached true minus sham $-3.20$, and target-absent training $-1.78$ unseen and
+$+3.12$ seen. The first-implementation numbers come from recorded run logs and have one decimal.
+
+\section{Conclusion}
+\label{sec:conclusion}
+We re-implemented PMCR twice for unseen-organ few-shot MRI segmentation and could not reproduce its
+reported gains. PCM's correspondence target is a diagonal matrix fixed by the features it trains and
+contains no label. In matched experiments with sham controls it gave no benefit over a mismatched target
+once its gradient path was removed, and PCM did not improve the unseen organ in either implementation.
+A query-only residual refinement helped, and a static kernel reproduced about four fifths of
+its gain and did so more consistently. The largest error left is false positives on slices without the organ, and seeing it
+needs whole-volume evaluation.

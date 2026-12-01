@@ -1,0 +1,37 @@
+\section{Related Work}
+\label{sec:related}
+
+\emph{Prototype few-shot segmentation.} PANet \cite{wang2019panet} labels query pixels by cosine
+similarity to masked-average prototypes. SSL-ALPNet \cite{ouyang2020ssl,ouyang2022ssl} adds local
+prototypes from windows that lie almost entirely in one class (ALP) and trains on superpixel
+pseudo-labels. ADNet \cite{hansen2022adnet,hansen2023adnetpp} uses 3D supervoxels and a single foreground
+prototype with a learned threshold. Later methods add query-informed prototypes \cite{shen2023qnet},
+support--query cross-attention \cite{lin2023catnet,zhu2023rpt} or multiple descriptors
+\cite{cheng2024gmrd}. Optimal transport has been used to match local features in few-shot classification
+\cite{zhang2020deepemd}; PMCR \cite{zhang2024pmcr} brought it to segmentation as an auxiliary loss.
+
+\emph{Re-evaluation studies.} When training and evaluation are matched, reported gains have often
+shrunk, in metric learning \cite{musgrave2020reality}, language modelling \cite{melis2018state},
+reinforcement learning \cite{henderson2018rl} and 3D medical segmentation \cite{isensee2024revisited}.
+Seed variance can be as large as the differences being reported
+\cite{bouthillier2021variance,henderson2018rl}. Evaluation choices can change conclusions
+\cite{recht2019imagenet,maierhein2018rankings,varoquaux2022pitfalls}, and gains are often credited to
+the wrong component \cite{lipton2018troubling}. Of these failure modes, we check three directly: run-to-run
+variance, the evaluation protocol, and which component a gain should be credited to.
+
+\section{Problem Setup and Protocols}
+\label{sec:problem}
+
+An \emph{episode} pairs one support slice, with its binary mask for a target organ, and one query
+slice, and the model predicts the query mask. Training episodes are either labelled, for a \emph{seen} organ, or
+self-supervised, with a supervoxel as pseudo-class. The \emph{unseen} organ is never a labelled target.
+In \emph{Setting~1} it may still appear in training images; in \emph{Setting~2}, which our controlled
+study uses, every training slice containing it is removed \cite{hansen2022adnet}.
+
+CHAOS results are reported under two different evaluation protocols. The \emph{chunked} protocol of
+SSL-ALPNet, which PMCR adopts, takes the query slices that contain the organ, splits them into three chunks, and pairs each
+chunk with the middle slice of the matching support chunk. Those slices are located with the query's own
+label, so slices without the organ are never predicted. EP2 \cite{hansen2022adnet}, as we implement it,
+uses the middle organ-positive support slice for \emph{every} query slice and scores the whole 3D volume,
+so it counts false positives on slices without the organ. Absolute Dice under the two protocols is not
+comparable. We average Dice within each patient first and then over patients.

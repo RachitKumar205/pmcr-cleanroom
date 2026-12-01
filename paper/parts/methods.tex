@@ -1,0 +1,566 @@
+% =====================================================================
+% methods.tex -- Methods, describing exactly what the implementation does.
+% Every technical claim carries a "% src:" comment naming the implementing file/function.
+% "% CODE vs SPEC:" marks places where the code and the protocol document differ; the text follows the code.
+% Protocol documents: spec/clean-room-benchmark-spec.md (sections 1-4), spec/stage1-interpretation-decisions.md,
+% spec/g11f-definition.md, spec/b13-negative-query.md.
+% =====================================================================
+
+\subsection{Data and preprocessing}
+\label{sec:m-data}
+
+We used the CHAOS MR T2-SPIR training cohort (20 patients).
+% src: cleanroom/data/raw.py:list_patients
+For each patient, our implementation read every DICOM plane in \texttt{T2SPIR/DICOM\_anon} and the label PNG with
+the same file stem in \texttt{T2SPIR/Ground}; a patient whose DICOM and label stems differed was rejected.
+% src: cleanroom/data/raw.py:read_patient
+The DICOM rescale slope and intercept were applied to the pixel data. Planes were ordered by their position along
+the slice normal, computed as the projection of \texttt{ImagePositionPatient} onto the cross product of the two
+\texttt{ImageOrientationPatient} direction cosines, and never by file name. Orientation, matrix size and pixel
+spacing had to agree across all planes of a patient, positions had to increase strictly (tolerance
+$10^{-3}$\,mm), and every label image had to match its plane's shape; any violation raised an error.
+% src: cleanroom/data/raw.py:read_patient, _normal
+Raw label values $\{0,63,126,189,252\}$ were mapped to background, liver, right kidney, left kidney and spleen
+($0,\dots,4$); any other value was an error.
+% src: cleanroom/data/raw.py:LABEL_MAP, map_labels
+
+Each plane was resampled in-plane, over its entire field of view and without cropping, to $256\times256$. Images
+used half-pixel bilinear interpolation with border replication (\texttt{align\_corners=False}); label maps used
+nearest-neighbour sampling on the same pixel centres, $\mathrm{src}=(i+\tfrac12)\,n_\mathrm{in}/n_\mathrm{out}-\tfrac12$,
+rounded with exact ties to the higher source index. There was no through-plane interpolation.
+% src: cleanroom/data/preprocess.py:resize_image, nearest_index, resize_mask
+The effective in-plane spacing after resampling was $(s_y H/256,\; s_x W/256)$ for a native $H\times W$ plane of spacing
+$(s_y,s_x)$.
+% src: cleanroom/data/preprocess.py:prepare_training_scan
+
+\emph{Setting-2 exclusion.} The right kidney (label 2) was the held-out organ. A training plane was eligible only if
+its \emph{native} label map contained no right-kidney pixel; only eligible planes supplied model inputs, intensity
+statistics, supervoxel graphs, SSL pairs or labeled episodes. A training patient without an eligible plane was an
+error. Test queries were never filtered.
+% src: cleanroom/data/preprocess.py:setting2_eligible, prepare_training_scan; scripts/prepare.py:HELDOUT
+
+\emph{Intensity normalization.} Each training scan was z-scored with the population mean and standard deviation of
+all its eligible resized planes; each evaluation scan (support or query) was z-scored from all of its own planes.
+A zero or non-finite standard deviation was an error, and no clipping or dataset-level statistics were used.
+% src: cleanroom/data/preprocess.py:zscore, prepare_training_scan, prepare_eval_scan
+The scalar image was replicated to three channels at the encoder input.
+% src: cleanroom/models/arm_model.py:three
+
+\subsection{Folds}
+\label{sec:m-folds}
+
+Folds followed the ADNet CHAOS-T2 rule: with patient IDs sorted numerically, fold $f\in\{0,\dots,4\}$ held out the
+five patients at positions $4f,\dots,4f+4$ (wrapping at 20); the numerically largest held-out ID was the support
+patient, the other four were query patients, and the remaining 15 patients formed that fold's training set.
+% src: cleanroom/data/folds.py:ep2_fold
+Table~\ref{tab:folds} lists the resulting roles. There were 20 fold--query rows and 19 distinct query patients
+(patient~1 is a query in folds 0 and 4; patient~39 is only a support). One independently trained lineage was used
+per fold.
+
+\begin{table*}[!t]
+\centering
+\caption{Fold roles (ADNet rule), training-set size after Setting-2 exclusion, and the realized number of SSL
+episodes in each fold's 15{,}000-episode manifest.}
+\label{tab:folds}
+\footnotesize
+% src: cleanroom/data/folds.py:ep2_fold; values from results/manifests/fold{0..4}/receipt.json
+% ("fold", "eligible_planes" summed over training patients, "n_ssl", "rejections")
+\begin{tabular}{@{}cclp{6.2cm}cc@{}}
+\toprule
+Fold & Support & Queries & Training patients & Eligible planes & SSL episodes \\
+\midrule
+0 & 8  & 1, 2, 3, 5     & 10, 13, 15, 19, 20, 21, 22, 31, 32, 33, 34, 36, 37, 38, 39 & 284 & 7{,}567 \\
+1 & 19 & 8, 10, 13, 15  & 1, 2, 3, 5, 20, 21, 22, 31, 32, 33, 34, 36, 37, 38, 39     & 287 & 7{,}436 \\
+2 & 31 & 19, 20, 21, 22 & 1, 2, 3, 5, 8, 10, 13, 15, 32, 33, 34, 36, 37, 38, 39      & 282 & 7{,}535 \\
+3 & 36 & 31, 32, 33, 34 & 1, 2, 3, 5, 8, 10, 13, 15, 19, 20, 21, 22, 37, 38, 39      & 268 & 7{,}536 \\
+4 & 39 & 1, 36, 37, 38  & 2, 3, 5, 8, 10, 13, 15, 19, 20, 21, 22, 31, 32, 33, 34     & 267 & 7{,}454 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{3D supervoxel self-supervision}
+\label{sec:m-ssl}
+
+\emph{Graph image.} For each training patient, one patient-wide minimum and maximum were taken over the resized,
+pre-z-score intensities of its eligible planes (a non-finite or zero range was an error), and
+$I_\mathrm{graph}=255\,(I-\min)/(\max-\min)$ was formed in floating point without quantization. This image was used
+only for the graph and the body mask; the model saw the z-scored image.
+% src: cleanroom/data/supervoxel3d.py:graph_image
+
+\emph{Felzenszwalb partition.} The graph was built separately on each maximal contiguous run of eligible native
+planes, so no edge crossed an excluded plane.
+% src: cleanroom/data/supervoxel3d.py:contiguous_runs, region_map
+Each voxel was connected to its 26 neighbours (13 forward offsets). An edge with lattice offset
+$(\delta_z,\delta_y,\delta_x)$ had weight
+\begin{equation}
+w_{ab}=\bigl|I_\mathrm{graph}(a)-I_\mathrm{graph}(b)\bigr|\,
+\frac{\sqrt{(\delta_z s_z)^2+(\delta_y s_y)^2+(\delta_x s_x)^2}}{\sqrt{\delta_z^2+\delta_y^2+\delta_x^2}\;s_x},
+\end{equation}
+with $(s_y,s_x)$ the effective in-plane spacings and $s_z$ the actual distance between the two planes of that
+pair. Edges were sorted by $(w,a,b)$ with $a<b$ flat lattice indices.
+% src: cleanroom/data/supervoxel3d.py:OFFSETS, build_edges
+No smoothing was applied. In a first pass over the sorted edges, two components $A,B$ were merged when
+$w<\mathrm{Int}(A)+\tau/|A|$ and $w<\mathrm{Int}(B)+\tau/|B|$, with $\tau=1/255$ and $\mathrm{Int}$ the largest edge
+weight inside a component; in a second pass, in the same order, neighbouring components were merged if either had
+fewer than 5{,}000 voxels.
+% src: cleanroom/data/supervoxel3d.py:felzenszwalb3d (scale=1/255, min_size=5000)
+
+\emph{Body mask.} On each eligible plane, an image-only body mask was formed from $I_\mathrm{graph}>10$: the largest
+8-connected component was kept (ties to the component containing the smallest row-major pixel index) and enclosed
+holes were filled through 4-connected background. An empty threshold mask stayed empty. Region IDs outside the mask
+were set to 0; inside it, IDs were the graph label plus a per-run offset, so they were positive and distinct across
+runs. Ineligible planes carried $-1$. The partition was computed first and the mask applied second.
+% src: cleanroom/data/supervoxel3d.py:body_mask, region_map
+
+\emph{Pair pools.} An SSL candidate was a pair of adjacent native planes $(z,z{+}1)$ inside one run on which the same
+positive post-mask region had at least 200 pixels on both $256\times256$ planes.
+% src: cleanroom/data/supervoxel3d.py:ssl_pairs (min_pixels=200)
+
+\emph{Admissibility conditioning.} For a slot already drawn as SSL, a proposal drew, from a seeded generator, a
+patient uniformly among patients with a non-empty pool, then a region uniformly, then a pair uniformly; the support
+side was chosen by a fair coin, and the augmentation parameters (Section~\ref{sec:m-aug}) were drawn from the same
+generator. The region was pseudo-foreground on both planes.
+% src: cleanroom/data/manifest.py:_ssl_proposal, episode_views
+A proposal was accepted only if the support mask, under the occupancy ALP projection with $4\times4$ training
+windows, had positive foreground and background mass and a non-empty local background bank both before and after
+its actual warp, and the warped query mask was foreground-positive.
+% src: cleanroom/data/manifest.py:ssl_admissible; cleanroom/models/alp.py:check_banks
+Otherwise the next seeded proposal of the same slot was tried; 64 rejections stopped the build with an error.
+Rejections were logged. The episode type of the slot was never changed. In all five folds, no proposal was
+rejected.
+% src: cleanroom/data/manifest.py:build, MAX_PROPOSALS=64; results/manifests/fold*/receipt.json ("rejections": n_rejected 0)
+% CODE vs SPEC: the protocol (spec sec. 1, admissibility rule 3) requires that, for an explicit ALP projection
+% comparison, admissibility be checked for both projections on the same candidates and one shared manifest be used.
+% The default manifest was conditioned on the occupancy projection only (manifest.build modes=("occupancy",)); the
+% bilinear projection was checked afterwards on the frozen manifests (scripts/prepare.py:check_projections), found
+% invalid draws (fold 0: 151), and the bilinear arm B05 was refused (see arms.tex).
+
+\subsection{Episode manifest}
+\label{sec:m-manifest}
+
+Each update used one support slice and one query slice (one way, one shot). For each fold, a manifest of 15{,}000
+episodes was drawn once and frozen before training: for every slot, the episode type was SSL with independent
+probability $p(\mathrm{SSL})=0.5$ (no exact half count was imposed), and the realized types, samples and augmentation
+parameters were stored. Every arm of a fold replayed the same manifest.
+% src: cleanroom/data/manifest.py:build (p_ssl=0.5); scripts/prepare.py:main (--updates 15000)
+\emph{Labeled episodes} drew a target uniformly from the seen classes $\{\text{liver},\text{left kidney},\text{spleen}\}$,
+then two distinct training patients uniformly without replacement from those having a Setting-2-eligible plane
+containing the target (the first is the support patient), then in each patient a plane uniformly among its eligible
+target-positive planes. Fewer than two such patients for a target was an error. The episode mask was the binary
+target mask; all other organs were background.
+% src: cleanroom/data/manifest.py:labeled_pools, build, episode_views
+% Note: target positivity of a plane is tested on the 256x256 nearest-resampled label (prep["label"]), not on the
+% native label map (eligibility itself uses the native map).
+
+\emph{Random streams.} All draws came from \texttt{numpy} generators seeded by
+$\mathrm{SeedSequence}(2024,\ \mathrm{spawn\_key}=(f,\ \mathrm{purpose},\ \dots))$ with fold $f$ and distinct purposes
+for the episode-type stream (1), model initialization (2), arm-specific parameters (3), labeled slots (5, keyed by
+slot) and SSL proposals (6, keyed by slot and proposal index). Stream variants used purposes 101--105.
+% src: cleanroom/data/manifest.py:DESIGN_SEED, PURPOSE, rng_for; cleanroom/data/streams.py:STREAM_PURPOSE
+Every frozen draw was validated again after geometry (non-empty support and query masks, support banks); an
+invalid draw was a data error, and nothing was resampled at training time. All five default manifests validated
+with no invalid draw.
+% src: cleanroom/data/manifest.py:validate; scripts/prepare.py:main; results/manifests/fold*/receipt.json ("invalid": [])
+Slots $0$--$9{,}999$ formed the shared base lineage and slots $10{,}000$--$14{,}999$ the continuation.
+
+\emph{Stream variants.} Arms that change the data stream (\texttt{B09}, \texttt{B12a}, \texttt{B12b}, \texttt{B13})
+used a variant manifest derived from the fold's default manifest: slots $0$--$9{,}999$ were copied byte-identically,
+the episode type of every slot was kept, and only the declared change was made from slot $10{,}000$ on. A check
+refused any variant that differed from the default outside the declared change.
+% src: cleanroom/data/streams.py:build_stream, check_matched
+\texttt{B09} replaced each continuation SSL episode by a 2D episode: the patient was the default slot's SSL patient,
+then a plane and a region (at least 200 post-mask pixels) were drawn uniformly, and support and query were two
+independently augmented views of that one plane, under the same admissibility conditioning. The 2D regions were
+Felzenszwalb partitions of each eligible plane separately, on the per-plane min--max normalized image, with Gaussian
+smoothing $\sigma=0.8$, 8-neighbour graph, merge constant $k=100/255$ on the $[0,1]$ image, and minimum size 400;
+IDs outside the 3D body mask were set to 0.
+% src: cleanroom/data/streams.py:stream_b09; cleanroom/data/supervoxel2d.py:felzenszwalb2d, region_map2d, plane_pools
+% CODE vs SPEC: the protocol (B09 row) says "draw an eligible patient, plane and region uniformly at each level" and
+% also "match patient/episode-type"; the code matches the patient to the default slot and draws plane and region
+% uniformly. The released parameter scale=100 is applied as k = 100/255 on the [0,1] min-max image (the code's stated
+% convention, equivalent to k = 100 on a 0-255 image); the 3D body post-mask is retained, which the B09 row does not mention.
+\texttt{B12a} replaced the affine on the view chosen for it by a joint horizontal image/mask flip with probability
+0.5, keeping gamma. \texttt{B12b} added an elastic displacement to the default affine on the same view
+(Section~\ref{sec:m-aug}).
+% src: cleanroom/data/streams.py:_flip_aug, _elastic_aug, _b12
+\texttt{B13} (post hoc) drew $u$ from $\mathrm{SeedSequence}(2024,(f,105,\mathrm{slot}))$ for each labeled continuation
+slot; if $u<0.10$, the query was replaced by an eligible plane with no target pixel lying outside the patient's
+first-to-last target-positive span (span over all planes). The query patient was the default slot's; if its pool
+was empty, a patient with a non-empty pool other than the support patient was drawn uniformly. Target, support and
+augmentation parameters were unchanged, and the query mask was empty. Per fold, 228--266 slots were replaced, with
+0--9 fallback patient draws and 128--137 distinct negative planes.
+% src: cleanroom/data/streams.py:outside_pools, stream_b13, validate; counts from results/manifests/fold*/receipt.json
+% ("streams"."B13": n_negative 247/232/266/228/262, n_fallback 3/0/6/9/9, distinct_negative_planes 137/135/137/128/130)
+% Note: target span and absence are tested on the 256x256 nearest-resampled labels (prep["label"]) of all planes;
+% spec/b13-negative-query.md says the span is computed "from all native planes".
+
+\subsection{Augmentation}
+\label{sec:m-aug}
+
+Per episode, a gamma transform and an affine transform were each assigned to the support or the query by an
+independent fair coin; when both fell on the same view, gamma was applied first. Gamma, applied to the image only,
+was $x\mapsto a+(b-a)\bigl((x-a)/(b-a)\bigr)^{\gamma}$ with $a,b$ the image minimum and maximum and
+$\gamma\sim U[0.5,1.5]$; a constant image was left unchanged. The affine was a centred isotropic zoom
+$U[0.9,1.2]$ and rotation $U[-5^\circ,5^\circ]$ followed by translations $t_x,t_y\sim U[-5,5]$ pixels, applied by
+inverse sampling: bilinear for the image with zero padding (in standardized units), nearest for the mask with
+background padding, \texttt{align\_corners=False}. No shear, flip, elastic or test-time augmentation was used by
+default.
+% src: cleanroom/data/augment.py:draw_params, gamma, _theta, affine, apply
+For \texttt{B12b}, a field $u\sim U[-1,1]^{2\times H\times W}$ from a seeded generator was smoothed per channel by a
+Gaussian with $\sigma=5$ pixels (zero constant border) and multiplied by 10 pixels without renormalization; output
+pixel $p$ sampled the input at $A^{-1}(p+d(p))$, one composed inverse map with a single resampling.
+% src: cleanroom/data/augment_ext.py:elastic_field, warp, apply
+
+\subsection{Encoder}
+\label{sec:m-encoder}
+
+The encoder was the torchvision DeepLabV3 ResNet-101 (output stride 8, dilated) backbone with the COCO ASPP module;
+the segmentation and auxiliary classifier heads were discarded. It was initialized from
+\texttt{deeplabv3\_resnet101\_coco-586e9e4e.pth} only after its full SHA-256 matched; a missing or unexpected key
+outside the discarded heads was an error. The ASPP output was followed by a fresh bias-free $256\to256$ $1\times1$
+convolution (Kaiming normal, fan-in, ReLU gain) and a ReLU, mapping $3\times256\times256$ to $256\times32\times32$.
+% src: cleanroom/models/encoder.py:Encoder, COCO_SHA256, DISCARDED
+During training, support and query were encoded jointly as a batch of two with BatchNorm in training mode; all
+encoder parameters, including the projection and BatchNorm affine parameters, were updated.
+% src: cleanroom/models/arm_model.py:ArmModel.train_forward; cleanroom/train/loop.py:forward
+Evaluation used the running statistics (eval mode).
+% src: cleanroom/eval/ep2.py:evaluate (model.eval())
+The software was PyTorch 2.11 and torchvision 0.26 in a pinned CUDA 12.8 container, FP32 throughout; the run script
+refused to fall back to the CPU.
+% src: requirements.txt; deploy/Containerfile; scripts/run.py:device
+
+\subsection{ALP classifier}
+\label{sec:m-alp}
+
+Let $F_s,F_q\in\mathbb{R}^{256\times32\times32}$ be support and query features and $Y_s$ the $256\times256$ binary
+support mask. The default (\emph{occupancy}) projection averaged $Y_s$ over each aligned $8\times8$ block,
+$m_{uv}=\frac{1}{64}\sum_{(y,x)\in\mathrm{block}(u,v)}Y_s(y,x)$; the alternative \emph{bilinear} projection was a
+half-pixel bilinear downsample. Background weights were $1-m$. Positive total foreground and background mass was
+required (otherwise \texttt{BankError}).
+% src: cleanroom/models/alp.py:project, banks, BankError
+Non-overlapping $w\times w$ windows of the $32\times32$ grid ($w=4$ in training, $w=2$ at evaluation) gave unweighted
+window-mean features $\bar f_r$ and occupancies $\bar m_r$. The banks were
+\begin{align}
+\mathcal{A}_\mathrm{FG}&=\{\bar f_r:\bar m_r>0.95\}\cup\Bigl\{\textstyle\sum_{u}m_u F_s(u)\big/\sum_u m_u\Bigr\},\\
+\mathcal{A}_\mathrm{BG}&=\{\bar f_r:1-\bar m_r>0.95\},
+\end{align}
+so the global foreground prototype was always present and a zero count of local foreground windows was valid; an
+empty background bank was an error. \texttt{B10} appended the global background prototype
+$\sum_u(1-m_u)F_s(u)/\sum_u(1-m_u)$ to the local background windows.
+% src: cleanroom/models/alp.py:_windows, banks (THRESH=0.95, global_bg)
+For a query feature $z$ and bank vector $a$, with $\hat x=x/\max(\lVert x\rVert_2,10^{-4})$,
+\begin{align}
+d_a&=20\,\hat z^\top\hat a,\\
+\ell_c(z)&=\sum_{a\in\mathcal{A}_c}\mathrm{softmax}_a(d)\,d_a,\quad c\in\{\mathrm{BG},\mathrm{FG}\}.
+\end{align}
+The two $32\times32$ logit maps were upsampled to $256\times256$ by half-pixel bilinear interpolation, in class order
+$[\mathrm{BG},\mathrm{FG}]$.
+% src: cleanroom/models/alp.py:_unit, class_logit, alp_logits (SCALE=20, EPS=1e-4)
+
+\subsection{Losses}
+\label{sec:m-loss}
+
+Let $e_i=-\log\mathrm{softmax}(\ell_i)[y_i]$ over all $N=256^2$ query pixels, $y_i\in\{0,1\}$, and
+$p_{i,c}=\mathrm{softmax}(\ell_i)_c$. The base cross-entropy variants were
+% src: cleanroom/models/arm_model.py:ce_loss
+\begin{align}
+L_\mathrm{plain}&=\tfrac{1}{N}\textstyle\sum_i e_i, \\
+L_{/2}&=\tfrac{1}{2N}\textstyle\sum_i e_i \quad(\texttt{B06}), \\
+L_{w}&=\tfrac{1}{N}\textstyle\sum_i \bigl(1+(w-1)y_i\bigr)e_i \quad(\texttt{B02a/b}),\\
+L_\mathrm{focal}&=\tfrac{1}{N}\textstyle\sum_i (1-p_{i,y_i})^2 e_i \quad(\texttt{B03}),\\
+L_\omega&=\textstyle\sum_i \omega(y_i)e_i\big/\sum_i\omega(y_i) \quad(\texttt{B04a}),
+\end{align}
+with $w\in\{1.25,2\}$ and $(\omega_0,\omega_1)=(0.05,1)$.
+The focal factor used the live $p$ (no detachment) and no class weight; the FG-weighted loss was not renormalized.
+% src: cleanroom/models/arm_model.py:ce_loss ("focal": p_y = exp(-e)); SSL_W=(0.05,1.0)
+The Dice term (\texttt{B07}, \texttt{C04}, \texttt{P10}) added, with weight 1 and one-hot targets over both classes,
+\begin{equation}
+L_\mathrm{Dice}=1-\frac{2\sum_{i,c}p_{i,c}y_{i,c}}{\sum_{i,c}p_{i,c}+\sum_{i,c}y_{i,c}+10^{-5}}.
+\end{equation}
+% src: cleanroom/models/arm_model.py:dice_loss (DICE_EPS=1e-5), ArmModel.base_loss
+Reverse alignment (\texttt{B04b/c}) took the detached hard query prediction ($\ell_\mathrm{FG}>\ell_\mathrm{BG}$, ties
+background) as a support mask for the query features, scored the original support with the same ALP head and added
+its unweighted mean cross-entropy against the support mask with coefficient 1, without an empty-mask bypass.
+% src: cleanroom/models/arm_model.py:ArmModel.base_loss
+$L_\mathrm{base}$ was the selected cross-entropy plus, where switched on, reverse alignment and Dice.
+
+\emph{Foreground cross-entropy with gradient matching} (\texttt{B01}, \texttt{I01-B01}). The auxiliary term was the
+mean cross-entropy over the query foreground pixels of both labeled and SSL episodes,
+$L_\mathrm{FG}=\sum_{i:y_i=1}e_i/N_\mathrm{FG}$; an episode without query foreground returned no term
+($\lambda=0$ for that step).
+% src: cleanroom/arms/baseline.py:fg_ce
+Its coefficient followed the \texttt{match25} rule. With $\theta_\mathrm{enc}$ the trainable encoder parameters
+(including the $1\times1$ projection, excluding any head), $g_0=\nabla_{\theta_\mathrm{enc}}L_\mathrm{base}$ and
+$g_a=\nabla_{\theta_\mathrm{enc}}L_\mathrm{aux}$ were computed by autograd at the same forward state, before weight
+decay and clipping, and
+\begin{equation}
+\lambda=\begin{cases}0,& \lVert g_a\rVert_2=0\ \text{or}\ \lVert g_a\rVert_2<\phi,\\[2pt]
+0.25\,\lVert g_0\rVert_2/\lVert g_a\rVert_2,&\text{otherwise,}\end{cases}
+\end{equation}
+treated as a constant. A non-finite norm was an error.
+% src: cleanroom/train/loop.py:Trainer.update (pol == "match25")
+The floor $\phi=0.01\cdot\mathrm{median}$ of the positive finite $\lVert g_a\rVert_2$ was calibrated once per arm, fold
+and term on the first 32 continuation episodes (from slot $10{,}000$) for which the term was defined, at the fork
+state, without updates; the full model state (including BatchNorm buffers) and the RNG state were restored
+afterwards. No positive calibration norm made the arm inactive (an error).
+% src: cleanroom/train/loop.py:Trainer.calibrate_match25 (CALIB_EPISODES=32), Trainer.run_arm
+The total gradient was $\nabla L_\mathrm{base}+\lambda\nabla L_\mathrm{aux}$ over all trainable parameters.
+% src: cleanroom/train/loop.py:Trainer.update (total = g0 + lam*ga)
+Fixed-coefficient terms (the PCM arms) used a constant $\lambda$ with no matching.
+
+\subsection{PCM as implemented}
+\label{sec:m-pcm}
+
+PCM was an auxiliary training loss computed on the \emph{unrefined} encoder outputs (before any CRR head); it did
+not change inference.
+% src: cleanroom/arms/pcm.py:pcm_aux (ctx.fs_raw, ctx.fq_raw); cleanroom/models/arm_model.py:ArmModel.train_forward
+The defaults below are those of \texttt{P02}; the other arms override single switches (Table~\ref{tab:arms}).
+% src: cleanroom/models/pcm.py:PCM_DEFAULTS
+
+\emph{Selection and paired SVD.} The support rows $X_s\in\mathbb{R}^{N_s\times256}$ were the support feature cells
+with positive $8\times8$ occupancy (not multiplied by occupancy; $N_s=0$ was an error) and $X_q\in\mathbb{R}^{1024\times256}$
+were all query cells. With $k=\min(K,N_s,1024)$ and $K=16$,
+\begin{equation}
+A=X_qX_s^\top=U\Sigma V^\top,\qquad P_s=V_k^\top X_s,\qquad P_q=U_k^\top X_q,
+\end{equation}
+using the reduced exact FP32 SVD of the detached $A$, so the bases were constants while $P_s,P_q$ were differentiable
+in the features.
+% src: cleanroom/models/pcm.py:select_support, paired_svd, PCMModule.prototypes
+Each mode pair was oriented by making the largest-magnitude entry of the $U$ column positive (first index on
+ties) and flipping the matching $V$ column with it. Numerical rank, effective rank, retained energy and
+near-tied singular values (relative gap $\le10^{-6}$) were logged.
+% src: cleanroom/models/pcm.py:orient, paired_svd (TIE_RTOL=1e-6)
+
+\emph{Attention stages.} Three stages, each with bias-free $W_Q,W_K,W_V\in\mathbb{R}^{256\times256}$ initialized
+independently from $U(-1/16,1/16)$ (seeded per arm), refined the prototypes. For query tokens $H$ and keys/values
+$Z$, with $B=(HW_Q)(ZW_K)^\top/\sqrt{256}$ and $\sigma$ the logistic function, the default normalized sigmoid with
+residual was
+\begin{equation}
+\mathrm{Att}(H;Z)=\frac{\sigma(B)}{\sigma(B)\mathbf{1}+10^{-6}}\,(ZW_V)+H,
+\end{equation}
+where the division is row-wise and the residual adds the query input $H$, not the values. The printed form
+(\texttt{sigmoid\_sum}, used by \texttt{P01}) was $\sigma(B)(ZW_V)$.
+% src: cleanroom/models/pcm.py:attend, Stage (ATTN_EPS=1e-6, init bound 1/sqrt(256))
+The stages were
+\begin{align}
+S_1&=\mathrm{Att}_s(P_s;X_s),\qquad Q_1=\mathrm{Att}_q(P_q;X_q),\\
+[S;Q]&=\mathrm{Att}_j\bigl([S_1;Q_1];[S_1;Q_1]\bigr),
+\end{align}
+with the joint output split back into its support and query parts.
+% src: cleanroom/models/pcm.py:PCMModule._refine (within="both", joint="full")
+
+\emph{Similarity and marginals.} $M_{ij}=\cos(S_i,Q_j)$ (rows support, columns query; operands divided by
+$\max(\lVert\cdot\rVert_2,10^{-4})$; \texttt{P01} used the dot product).
+% src: cleanroom/models/pcm.py:sim, PCMModule.forward
+With $s^{(s)}_i$ the mean cosine of initial prototype $P_{s,i}$ to the rows of $X_s$ and $s^{(q)}_j$ that of $P_{q,j}$ to
+the rows of $X_q$, computed without gradient, the marginals were $u_i=(s^{(s)}_i+1)/\sum(s^{(s)}+1)$ and
+$v_j=(s^{(q)}_j+1)/\sum(s^{(q)}+1)$; a non-positive or non-finite entry, a zero denominator, or a sum differing from 1 by
+more than $10^{-5}$ was an error.
+% src: cleanroom/models/pcm.py:PCMModule.forward (torch.no_grad block), marginal, _check_marginal
+
+\emph{Sinkhorn.} With cost $C=1-M$ (detached), the plan solved
+$\min_{T\ge0}\langle C,T\rangle+\varepsilon\sum T\log T$ subject to $T\mathbf{1}=u$, $T^\top\mathbf{1}=v$, with $\varepsilon=0.1$,
+by log-domain iterations started from zero potentials. One sweep was
+\begin{align}
+f_i&\leftarrow\varepsilon\Bigl(\log u_i-\log\textstyle\sum_j\exp\bigl((g_j-C_{ij})/\varepsilon\bigr)\Bigr),\\
+g_j&\leftarrow\varepsilon\Bigl(\log v_j-\log\textstyle\sum_i\exp\bigl((f_i-C_{ij})/\varepsilon\bigr)\Bigr),
+\end{align}
+and $T_{ij}=\exp\bigl((f_i+g_j-C_{ij})/\varepsilon\bigr)$ after a fixed number of sweeps (50 in the declared arms,
+500 in the \texttt{-s500} variants), with no adaptive stopping. The plan had to be finite with
+$\max\bigl(\lVert T\mathbf{1}-u\rVert_\infty,\lVert T^\top\mathbf{1}-v\rVert_\infty\bigr)\le10^{-4}$; otherwise a
+\texttt{SinkhornError} terminated the run.
+% src: cleanroom/models/pcm.py:sinkhorn (SINKHORN_TOL=1e-4), plan
+% CODE vs SPEC: the protocol's P02/P03 rows use 50 sweeps and make the residual failure terminal; 500 sweeps is a
+% separately named variant (PM10). The code adds a declared amendment "pcm-sinkhorn-500" (cleanroom/arms/pcm.py:
+% AMEND_SWEEPS, _amended) that creates an -s500 sibling of every 50-sweep Sinkhorn arm with comparators remapped; all
+% scored PCM arms are these siblings. The amendment lives in the code, not in the protocol document.
+The marginals and plan were detached, and the multiplicative weights were $W=kT$.
+% src: cleanroom/models/pcm.py:plan (scale="k": k*T; T.detach() unless unrolled)
+
+\emph{References and loss.} With $\hat W=M\odot W$, the spectral reference (\texttt{P02}, \texttt{P04}) was
+$R=\cos(P_s,P_q)$, computed from the \emph{initial} prototypes; it was live (gradient flowing into the encoder) in
+\texttt{P02} and detached in \texttt{P04}. The foreground-loading reference (\texttt{P03}, \texttt{P10}) was
+\begin{equation}
+g_j=\textstyle\sum_{p}U_{pj}^2\,m_q[p],\qquad R_{ij}=W_{ij}\,g_j,
+\end{equation}
+with $m_q$ the soft bilinear $32\times32$ projection of the query mask and $g$ and $W$ detached.
+% src: cleanroom/models/pcm.py:PCMModule.forward, query_loading_mask
+The loss was $L_\mathrm{PCM}=\lVert\hat W-R\rVert_F^2$ (squared sum), with fixed $\lambda=0.05$.
+% src: cleanroom/models/pcm.py:reduce_loss (reduction="sum"); cleanroom/arms/pcm.py:ARMS["P02"], ["P03"] FIX(0.05)
+Gradients reached the encoder through $M$ (via $P_s,P_q,X_s,X_q$ and the attention stages) and, for a live spectral
+reference, through $R$.
+
+\emph{Shams.} The spectral sham rolled the reference columns by one, $R'_{ij}=R_{i,(j-1)\bmod k}$, leaving the plan
+unchanged. The foreground sham rolled the loading, $g'_j=g_{(j-1)\bmod k}$, before weighting by the same plan.
+Shams shared every trainable path, coefficient and plan rule with their true arm. Each step logged
+$\lVert R-R_\mathrm{true}\rVert_F$, so the fraction of steps on which a sham actually changed the reference could be
+read back.
+% src: cleanroom/models/pcm.py:PCMModule.forward (torch.roll(R_true, 1, dims=1); torch.roll(g_true, 1); pcm_ref_diff, pcm_informative)
+
+\subsection{CRR as implemented}
+\label{sec:m-crr}
+
+CRR was a feature refiner between the encoder and ALP; ALP segmentation read its outputs.
+% src: cleanroom/models/arm_model.py:ArmModel.train_forward, eval_logits; cleanroom/models/crr.py:CRR
+
+\emph{Support centroids.} The selected support cells were those with positive occupancy ($m>0$) of the
+post-augmentation support mask; $A_{256}$ was the foreground pixel count of that $256\times256$ mask and $N$ the number
+of selected cells. The count was
+\begin{equation}
+n=\min\bigl(10,\;N,\;\max(1,\lfloor A_{256}/80\rfloor)\bigr),
+\end{equation}
+with $A_{256}=0$ or $N=0$ an error.
+% src: cleanroom/models/crr.py:centroid_count (AREA_DIV=80, cap 10), support_centroids
+The first seed was the selected cell nearest (squared grid distance) to the mean cell coordinate; each further seed
+maximized the squared grid distance to its closest chosen seed, with all ties to the first cell in row-major order.
+Five soft updates followed, without detachment,
+\begin{equation}
+r_{ij}=\mathrm{softmax}_j\bigl(-\lVert x_i-c_j\rVert^2\bigr),\qquad
+c_j=\frac{\sum_i r_{ij}x_i}{\sum_i r_{ij}+10^{-6}}.
+\end{equation}
+% src: cleanroom/models/crr.py:seed_order, support_centroids (centroid_updates=5, EPS_C=1e-6)
+
+\emph{Bag and memory.} The bag $\mathcal{B}\in\mathbb{R}^{106\times256}$ stacked 10 support slots (the $n$ centroids,
+zero-padded), 16 query descriptors $Q=(F_q W_\mathrm{map}^\top)^\top$ with a learned bias-free $1024\to16$ spatial map
+shared by all channels, and $16\times5$ class-memory slots. A validity mask marked padding, unwritten memory slots
+and, for a labeled episode, the whole row of the episode's target class as invalid; invalid rows were zeroed.
+SSL episodes (target $-1$) excluded no row. At evaluation the row of the evaluated organ was excluded.
+% src: cleanroom/models/crr.py:CRR.bag, read_mask; cleanroom/eval/ep2.py:predict_volume (ctx target=organ)
+Memory was written after the optimizer step of a labeled episode whose target was a seen class (liver, left
+kidney, spleen), from that episode's detached centroids: the first write of a class drew 5 centroids with
+replacement into slots $0,\dots,4$; later writes placed $\min(5,n)$ distinct centroids into distinct sampled slots,
+retaining other entries. Draws used $\mathrm{SeedSequence}(\text{head seed},(101,\mathrm{step}))$. SSL episodes never
+wrote; evaluation never wrote.
+% src: cleanroom/models/crr.py:CRR.after_update (WRITE_TAG=101, n_mem=5, seen_classes=(1,3,4))
+
+\emph{Graph.} With bias-free $W_1,W_2\in\mathbb{R}^{256\times D_s}$, $D_s=256$, and $W_g\in\mathbb{R}^{256\times256}$,
+\begin{align}
+E&=(\mathcal{B}W_1)(\mathcal{B}W_2)^\top/\sqrt{D_s},\\
+G&=\mathrm{softmax}_{\mathrm{nodes}}\bigl(E\,\mathcal{B}W_g\bigr),\qquad
+\mathcal{B}'=\mathcal{B}+G\odot\mathcal{B},
+\end{align}
+where the softmax ran over valid nodes separately for each channel, and invalid rows of $\mathcal{B}'$ were zeroed.
+% src: cleanroom/models/crr.py:CRR.graph
+
+\emph{Kernel gating.} With a learned channel mixing $X=(\mathcal{B}'W_c^\top)^\top\in\mathbb{R}^{256\times106}$ and two
+independent bias-free node-to-tap maps $T_1,T_2:\mathbb{R}^{106}\to\mathbb{R}^9$, $M_1=XT_1^\top$ (indexed by output
+channel $o$) and $M_2=XT_2^\top$ (indexed by input channel $i$),
+\begin{equation}
+\mathcal{G}[o,i,t]=9\,\mathrm{softmax}_t\bigl(M_1[o,t]+M_2[i,t]\bigr),
+\end{equation}
+so the gate averaged to 1 over the nine taps of a $3\times3$ kernel. The convolution weight was
+$\mathcal{G}\odot K$ with trainable $K\in\mathbb{R}^{256\times256\times9}$ and a trainable bias, stride 1, padding 1.
+% src: cleanroom/models/crr.py:CRR.gate (norm="tap", rescale=True), CRR.conv
+$K$ was initialized Kaiming-normal for a linear activation (standard deviation $1/\sqrt{256\cdot9}$) times 0.1, the
+bias to zero, and the linear maps uniform in $\pm1/\sqrt{\text{fan-in}}$, from a seed derived per fold and arm at the
+fork.
+% src: cleanroom/models/crr.py:CRR.__init__, _fan_in_uniform; cleanroom/train/loop.py:Trainer.build_arm_model
+The static variant (\texttt{C02}) replaced the gate by the constant $9\cdot\frac19=1$, i.e.\ the ungated trainable
+kernel $K$, with the same residual, bias and initialization, and no graph conditioning.
+% src: cleanroom/models/crr.py:CRR.static_gate, forward (kernel_mode="static")
+
+\emph{Feature path.} The default (\texttt{C01}) was a query residual
+$F_q'=F_q+\mathrm{conv}(F_q;\mathcal{G}\odot K)$ with unchanged support. The support+query variant (\texttt{C03},
+\texttt{C04}, \texttt{P10}) applied the same episode kernel and residual to the support as well. Query replacement
+(\texttt{C05}) used $F_q'=\mathrm{conv}(F_q;\mathcal{G}\odot K)$, with no identity path and the same kernel
+initialization. The gain multiplying the convolution output was 1.
+% src: cleanroom/models/crr.py:CRR.forward (path in {"query","support_query","replace"}, gain=1.0)
+
+\subsection{Optimization schedule}
+\label{sec:m-optim}
+
+All training used SGD with learning rate $10^{-3}$, momentum 0.9, coupled weight decay $5\times10^{-4}$, no
+dampening and no Nesterov momentum. The learning rate for the update with zero-based index $t$ was
+$10^{-3}\cdot0.95^{\lfloor t/1000\rfloor}$, so the first post-fork update used $10^{-3}\cdot0.95^{10}$. Gradients
+were clipped to global norm 10 after all terms were assembled; unclipped and clipped norms were journaled.
+% src: cleanroom/train/loop.py:LR0, LR_DECAY, LR_STEP, MOM, WD, CLIP, lr_at, make_optimizer, update_base, update
+\emph{Base lineage.} For each fold, the COCO-initialized encoder was trained for $10{,}000$ updates (slots
+$0$--$9{,}999$) with plain cross-entropy and occupancy ALP with $4\times4$ windows; the torch seed was drawn from the
+fold's model stream.
+% src: cleanroom/train/loop.py:Trainer.run_base (BASE_UPDATES=10000)
+\emph{Fork and continuation.} Each arm restored the 10k encoder weights and BatchNorm buffers, the optimizer state
+(including momentum), the scheduler position and the RNG state, then trained $5{,}000$ continuation updates (slots
+$10{,}000$--$14{,}999$) to a $15{,}000$-update endpoint; \texttt{B00} is this continuation with every switch off.
+New head or PCM parameters were seeded per fold and arm, received their own optimizer groups at the current
+learning rate with zero momentum (no fabricated state), and the same weight decay.
+% src: cleanroom/train/loop.py:Trainer.run_arm, build_arm_model, add_head_groups (CONT_UPDATES=5000)
+\texttt{B08a} kept every encoder BatchNorm module in eval mode during the continuation (running statistics of the
+fork, affine parameters trainable); \texttt{B08b} froze the $1\times1$ projection weight.
+% src: cleanroom/models/arm_model.py:ArmModel.train, ArmModel.__init__ (train.freeze)
+\emph{Checkpoints and resumption.} Atomic checkpoints (encoder, head including memory buffers, PCM modules,
+optimizer, step, RNG states, run binding, arm digest, calibration) were written every 1{,}000 updates. Loading a
+checkpoint verified the fold, manifest hash and source hashes, and for a stream variant the stream hash. Each update
+journaled step, episode ID, type, learning rate, losses, $\lambda$, gradient norms and head telemetry.
+% src: cleanroom/train/loop.py:Trainer.checkpoint, checkpoint_arm, load, _loop (CKPT_EVERY=1000)
+% CODE vs SPEC: the protocol names checkpoints at 1k, 5k, 10k, 11k, 12k and 15k plus 1k recovery points and asks to
+% keep partial artifacts; the code writes every 1k and, after EP2 scoring, deletes the 11k-14k continuation
+% checkpoints except those another arm clones from (scripts/run.py:prune_intermediate).
+
+\subsection{EP2 evaluation}
+\label{sec:m-ep2}
+
+For each fold and organ (liver, right kidney, left kidney, spleen), the organ-positive native axial slices of the
+support patient were listed in physical order and the one at zero-based position $\lfloor n/2\rfloor$ (the later middle
+for even $n$) was taken; an organ absent from the support was an error.
+% src: cleanroom/eval/ep2.py:support_slice
+That single labeled slice (its resized image and $256\times256$ binary mask) conditioned the frozen model for every
+axial slice of each of the fold's four query volumes. The model was in eval mode under \texttt{no\_grad}; a CRR head
+refined features without memory writes; no query label, organ location or test-time adaptation was used.
+% src: cleanroom/eval/ep2.py:predict_volume, evaluate; cleanroom/models/arm_model.py:ArmModel.eval_logits
+The continuous margin $\ell_\mathrm{FG}-\ell_\mathrm{BG}$ on the $256\times256$ grid was reprojected to the native
+query grid by half-pixel bilinear interpolation and thresholded at $>0$ (ties background), with no 3D
+post-processing.
+% src: cleanroom/eval/ep2.py:predict_volume; cleanroom/data/preprocess.py:reproject_margin
+Over all native slices of a volume, $\mathrm{Dice}=2\mathrm{TP}/(2\mathrm{TP}+\mathrm{FP}+\mathrm{FN})$, and 1 when the
+prediction and the ground truth were both empty. Each arm thus yielded 16 rows per fold and 80 in total, with
+predictions, counts, support slice and checkpoint receipts saved.
+% src: cleanroom/eval/ep2.py:counts, evaluate; scripts/run.py:main (eval)
+
+\subsection{Statistics}
+\label{sec:m-stats}
+
+Rows were \emph{seen} for liver, left kidney and spleen and \emph{unseen} for the right kidney.
+% src: cleanroom/eval/ep2.py:evaluate (seen = organ != 2)
+For a candidate and its comparator, rows were paired on (fold, query, organ), requiring the same support slice,
+and only folds where both arms had all 16 rows were used. Each pair gave $\Delta=100\,(\mathrm{Dice}_\mathrm{cand}
+-\mathrm{Dice}_\mathrm{ctrl})$. Within the seen or unseen group, the $\Delta$s of each query patient were averaged
+(patient~1 contributes rows from two folds), and the reported effect was the mean over the 19 patient means.
+% src: cleanroom/eval/stats.py:pair_rows, _patient_means, summarize; scripts/report.py:pairwise, complete_folds
+The 95\% interval was a patient-cluster percentile bootstrap: 10{,}000 resamples of the patient means with
+replacement, generator seeded with 2024, 2.5th and 97.5th percentiles. W/L counted patients whose mean was
+positive or negative. Leave-one-patient-out ranges and pooled-count Dice were also computed.
+% src: cleanroom/eval/stats.py:summarize (N_BOOT=10000, SEED=2024)
+Interaction contrasts were formed per row as signed sums of $100\cdot\mathrm{Dice}$ over the cells,
+\begin{align*}
+\Delta_\times&=\mathrm{C04}-\mathrm{B07}-\mathrm{C03}+\mathrm{B00},\\
+\Delta_{\mathrm{I01}}&=[X_{\mathrm{CRR}}-\mathrm{C01}]-[X-\mathrm{B00}],
+\end{align*}
+with $X\in\{\texttt{B01},\texttt{P03-s500}\}$, and then aggregated and bootstrapped as above. All statistics are
+descriptive and conditional on the fixed supports and endpoints.
+% src: scripts/report.py:INTERACTIONS, interaction
+
+\subsection{Integrity checks}
+\label{sec:m-integrity}
+
+Before any arm was scored, a readback pass checked each scored arm and fold.
+% src: scripts/readback.py:main, journal_receipt, sources
+\emph{Updates and repeats:} the number of distinct journaled steps in $(10{,}000,15{,}000]$ (of 5{,}000 planned), the
+episode ID of each step against the cursor and the episode type against the manifest, and the number of journal
+lines repeated by a resume.
+% src: scripts/readback.py:journal_receipt
+\emph{Manifest hash, checkpoint and digest:} the manifest (or stream) hash bound in the EP2 receipt had to equal the
+hash recomputed from the manifest file, the scored checkpoint had to be the step-15{,}000 file, and the stored arm
+digest had to equal the digest of the resolved arm record.
+% src: scripts/readback.py:main (manifest_hash_ok, checkpoint_ok, arm_digest_ok)
+\emph{EP2 rows:} 16 per fold.
+% src: scripts/readback.py:EP2_ROWS_PER_FOLD
+\emph{Auxiliary active fraction:} the fraction of steps on which the auxiliary term returned a loss (steps with
+$\lambda=0$ from the \texttt{match25} floor still count as active), with the median $\lambda$.
+% src: scripts/readback.py:journal_receipt (active = l_aux is not None); scripts/report.py:readback_section
+\emph{Sham-changed fraction:} for sham arms, the fraction of steps with $\lVert R-R_\mathrm{true}\rVert_F>0$.
+% src: scripts/readback.py:journal_receipt (ref_changed_frac)
+\emph{Sinkhorn residual:} the largest marginal residual over all steps.
+% src: scripts/readback.py:journal_receipt (plan_residual_max)
+Distinct source planes and support--query pairs of each continuation stream were also counted. Frozen readouts
+additionally verified that the model state was unchanged tensor by tensor after scoring.
+% src: scripts/readback.py:sources; scripts/readout_crr.py:main; scripts/diagnostics.py:run

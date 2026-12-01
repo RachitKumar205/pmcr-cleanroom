@@ -1,0 +1,106 @@
+\section{Error Analysis}
+\label{sec:errors}
+
+\subsection{False positives on target-absent slices}
+EP2 scores whole volumes, and most query slices do not contain any given organ. Splitting the baseline's
+false-positive voxels by whether the query slice contains the target (Table~\ref{tab:b13}) shows that
+350{,}456 of the 522{,}402 unseen-kidney false positives (67\%) lie on slices with no right kidney, and
+that 341 of those 380 slices have at least one false positive. Counting all erroneous voxels (false
+positives and the 68{,}308 false negatives), absent-slice false positives are 59\% of the error. They are
+the largest share but not the only one: false positives on slices that do contain the right kidney
+(171{,}946) still exceed its true positives (120{,}247). The same holds, less strongly, for the
+seen organs: 46\% of liver, 64\% of spleen and 50\% of left-kidney false positives lie on slices without
+that organ. No training episode contains a query without the target, so the model is never trained to
+return an empty mask.
+
+This error is invisible to the chunked protocol of SSL-ALPNet, which PMCR adopts
+(Section~\ref{sec:protocols}), because that protocol predicts only on slices that the query label marks
+as containing the organ; we confirmed this in our first implementation of it. Under that protocol the
+largest single source of error we measured on the unseen organ would not be counted. This is one reason
+absolute Dice under the two protocols cannot be compared, and it means that results reported under the
+chunked protocol say nothing about whether a model can tell that an organ is absent. We did not measure
+how much of the absent-slice false-positive volume lies on the left kidney, a supervised organ of
+similar appearance; if much of it does, part of this error is confusion with a similar organ rather
+than a failure to detect absence.
+
+\subsection{Support composition on seen-organ episodes}
+\label{sec:g11f}
+On 635 labelled episodes of the seen organs from the training stream, using the baseline, we held the query and the per-class number of prototypes
+fixed and changed which support prototypes were present (Appendix~\ref{app:diag}): a second donor
+support, flattening the prevalence of the prototype modes, or removing the dominant or a minor mode. The
+ranking of query cells by foreground-minus-background margin was essentially unchanged by every
+condition (mean $|\Delta\mathrm{AUC}|<0.001$, median 0). Only the margin offset moved. Removing the
+dominant background mode raised the background margin by 0.53 on average (median 0.22), moving
+background cells \emph{towards} foreground: the most populous background mode is what holds background
+below the threshold. In a two-donor bank, donor~2 won 53\% of background cells with about half of the
+background prototypes and lowered the background margin by 0.15. Foreground conditions applied to only
+220 of 635 episodes, because kidney and spleen supports usually give one or two foreground prototypes.
+On these seen-organ episodes, then, support composition moved the margin without changing the ranking.
+The diagnostic involves neither the unseen organ nor target-absent slices, so whether the unseen organ's
+absent-slice false positives are a calibration error was not tested.
+
+\subsection{Training on target-absent queries}
+\label{sec:b13}
+The analysis above motivated one further arm, which was designed after the results above had been seen;
+we therefore treat it as exploratory. \texttt{B13} replaces the query of a nominal 10\% of the labelled
+continuation episodes (9.4--10.7\% realized per fold) with a slice from outside the patient's first-to-last target-positive span, which
+contains no target, and trains it with plain cross-entropy against an all-background mask. Everything
+else is identical to \texttt{B00}. Over the five folds 1{,}235 slots were swapped (228--266 per fold),
+using 128--137 distinct negative slices per fold (Table~\ref{tab:b13_stream}).
+
+\input{parts/b13_stream.tex}
+
+\begin{table}[t]
+\centering
+\caption{Target-absent query training (\texttt{B13}) against \texttt{B00}, pooled over five folds. FP:
+false-positive voxels on query slices without / with the organ; slices w/ FP: target-absent slices with
+any false positive. Recall is pooled; Dice is patient-averaged.}
+\label{tab:b13}
+\setlength{\tabcolsep}{2.4pt}
+\footnotesize
+\begin{tabular}{llrrrcc}
+\toprule
+Organ & Arm & FP absent & FP present & Slices w/ FP & Recall & Dice \\
+\midrule
+Liver & \texttt{B00} & 223{,}131 & 262{,}888 & 197/223 & 0.806 & 75.7 \\
+      & \texttt{B13} &  70{,}937 & 188{,}926 & 139/223 & 0.799 & 80.4 \\
+Spleen & \texttt{B00} & 122{,}488 & 69{,}862 & 289/390 & 0.836 & 63.8 \\
+       & \texttt{B13} &  57{,}673 & 70{,}610 & 210/390 & 0.841 & 71.5 \\
+L.\ kidney & \texttt{B00} & 82{,}915 & 83{,}559 & 256/364 & 0.806 & 62.6 \\
+           & \texttt{B13} & 83{,}070 & 88{,}936 & 232/364 & 0.816 & 61.5 \\
+\midrule
+R.\ kidney & \texttt{B00} & 350{,}456 & 171{,}946 & 341/380 & 0.638 & 37.8 \\
+(unseen)   & \texttt{B13} & 385{,}535 & 208{,}078 & 344/380 & 0.688 & 36.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.55cm,y=0.0105cm,font=\footnotesize]
+\draw[gray!60] (0.3,0) -- (4.7,0);
+\foreach \y in {100,200,300,400}{\draw[gray!25] (0.3,\y) -- (4.7,\y); \node[left] at (0.3,\y) {\y k};}
+\node[left] at (0.3,0) {0};
+\foreach \i/\org/\a/\b in {1/Liver/223.1/70.9, 2/Spleen/122.5/57.7, 3/L.\ kidney/82.9/83.1, 4/R.\ kidney$^{*}$/350.5/385.5}{
+  \fill[gray!55] (\i-0.3,0) rectangle (\i-0.02,\a);
+  \fill[blue!65!black] (\i+0.02,0) rectangle (\i+0.3,\b);
+  \node[below] at (\i,0) {\org};
+}
+\fill[gray!55] (0.5,440) rectangle (0.65,465); \node[right] at (0.65,452) {\texttt{B00}};
+\fill[blue!65!black] (1.45,440) rectangle (1.6,465); \node[right] at (1.6,452) {\texttt{B13}};
+\end{tikzpicture}
+\caption{False-positive voxels on query slices that do not contain the organ, pooled over folds.
+$^{*}$Unseen organ.}
+\label{fig:b13}
+\end{figure}
+
+\texttt{B13} improved the seen organs by $+3.76\ci{+2.10}{+5.47}$ (16 of 19 patients), with liver
+$+4.70$ and spleen $+7.68$. False positives on
+target-absent slices fell by 68\% for the liver and 53\% for the spleen, with recall unchanged
+(Fig.~\ref{fig:b13}). The left kidney, the trained organ most similar to the unseen one, did not improve
+($-1.09$), and its absent-slice false positives were unchanged (82{,}915 to 83{,}070). On the unseen right kidney Dice changed by $-1.42\ci{-3.15}{+0.40}$ (6 of 19 patients better),
+negative in four of five folds, and absent-slice false positives \emph{rose} by 10\% while recall rose
+from 0.638 to 0.688. Training on out-of-span target-absent queries therefore reduced absent-slice false
+positives for the liver and spleen, but not for the left kidney, and not for the organ the model never
+saw. The negatives came from outside each organ's span, so they never show a similar organ on the wrong
+side; the arm used one rate (10\%) and one seed, and the in-span variant (\texttt{B11}) could not be run.

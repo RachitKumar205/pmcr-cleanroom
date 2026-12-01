@@ -1,0 +1,14 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+build.log
+# working copies and internal notes (not part of the paper)
+pre-human/
+main-short.tex
+HUMANISATION.md
+STYLE_AUDIT.md
+parts/first_impl_numbers.json
+parts/first_impl_notes.md

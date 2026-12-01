@@ -1,0 +1,93 @@
+\section{PMCR and What It Leaves Unspecified}
+\label{sec:pmcr}
+
+Let $\mathbf{X}_s\in\mathbb{R}^{N_s\times D}$ hold the support foreground features and
+$\mathbf{X}_q\in\mathbb{R}^{N_q\times D}$ the query features. PCM takes the SVD
+$\mathbf{A}=\mathbf{X}_q\mathbf{X}_s^{\top}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^{\top}$ and forms $k$
+paired prototypes $\mathbf{P}_s=\mathbf{V}_k^{\top}\mathbf{X}_s$ and $\mathbf{P}_q=\mathbf{U}_k^{\top}
+\mathbf{X}_q$ (PMCR Eqs.~1--2). It refines them with sigmoid attention within and across the two sets
+(Eqs.~3--5), computes their similarity $\mathbf{M}_b$, solves an entropic transport problem for a plan
+$\mathbf{T}^*$ (Eqs.~6--7), and penalizes
+$\mathcal{L}_{be}=\|\mathbf{M}_b\odot\mathbf{T}^*-\mathbf{R}\|_F^2$ against the reference
+$\mathbf{R}=\mathbf{P}_s\mathbf{P}_q^{\top}$, which is built from the initial prototypes (Eqs.~8--9).
+CRR clusters the support features into centroids and keeps a memory of centroids for each seen class. A
+graph over these and a set of learned query descriptors then gates the taps of a $3\times3$ convolution,
+whose output replaces the features (Eqs.~10--14). Fig.~\ref{fig:method} shows both
+parts. The total loss adds $0.5\,\mathcal{L}_{be}$ and a Dice loss \cite{milletari2016vnet} to the
+cross-entropy.
+
+\emph{The idea behind it.} PMCR's case for PCM starts from a real difficulty. With one support image,
+matching individual support and query pixels is unreliable, because the same organ varies in
+appearance, shape and intensity between patients and spurious pixel matches follow. The paper proposes
+to match a few prototypes instead. The SVD of the support--query affinity is meant to pick out the
+directions the two images share, attention is meant to enrich these prototypes with context and close
+the gap between the two images, and optimal transport replaces a plain dot product so that prototype
+pairs are weighted by a globally optimised plan. The loss against the reference is meant to keep the
+refined prototypes representative, so that the foreground the two images share varies little between
+them. CRR rests on a different argument. Base and novel organs are related in a semantic space that does
+not depend on how many novel examples there are, so a graph over support centroids and a memory of
+base-class centroids should give the novel organ useful context. The paper's evidence for PCM is an
+ablation in which it adds between 1.15 and 4.28 points on top of CRR across datasets and settings, a
+comparison in which SVD prototypes beat masked-average ones (87.37 against 84.76), and qualitative
+t-SNE plots and attention maps. The ablation does not separate the loss from the attention or the
+transport step, and no variance is reported.
+
+To implement this we had to make several choices, listed in Table~\ref{tab:gaps}. The transport marginals
+and the sizes inside CRR are simply not given. Two other points are specified but unusual. The transport
+objective adds the entropy term, whereas entropic transport \cite{cuturi2013sinkhorn,peyre2019cot}
+subtracts it. As printed the objective is concave and Sinkhorn does not solve it, so we assumed the sign
+is a typo. The cross-entropy is also divided by the number of classes, which halves it for binary
+segmentation. No code was released with the paper, so we could not check our reading against the
+authors' own.
+
+\begin{table}[t]
+\centering
+\caption{What the printed PMCR method leaves open, our choice, and the test that varies it.}
+\label{tab:gaps}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.30\columnwidth}p{0.30\columnwidth}p{0.30\columnwidth}}
+\toprule
+Printed method & Our choice & How we tested it \\
+\midrule
+Marginals $\mathcal{N}(\cdot)$ unspecified (Eq.~7) & $(s{+}1)/\sum(s{+}1)$ of mean cosines & Ladder: uniform marginals \\
+CRR sizes, attention normalization, small masks unspecified & 16 descriptors, width 256, $3\times3$; normalized sigmoid + residual & Ladder: printed sigmoid sum, no residual \\
+Entropy added in Eq.~6 (concave) & Standard entropic transport & Not varied; printed form is not solvable by Sinkhorn \\
+CE divided by class count (Eq.~15) & Plain mean CE & Controlled arm: CE / classes \\
+Raw dot products, unit-mass plan, $\lambda_1{=}0.5$ & Cosine, plan $\times k$; $\lambda{=}0.05$ in the controlled study & Ladder: each printed choice, and all together \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, box/.style={draw, rounded corners=2pt, align=center, minimum height=0.75cm, inner sep=3pt},
+  arr/.style={-{Stealth[length=1.6mm]}, thick}, ours/.style={draw=blue!70!black, very thick}]
+\node[box] (sup) at (0,1.2) {Support slice\\+ mask};
+\node[box] (qry) at (0,-1.2) {Query slice};
+\node[box] (enc) at (2.5,0) {Shared encoder\\(DeepLabV3)};
+\node[box] (xs) at (5,1.2) {$\mathbf{X}_s$ (support FG)};
+\node[box] (xq) at (5,-1.2) {$\mathbf{X}_q$};
+\node[box] (svd) at (8,1.9) {SVD of $\mathbf{X}_q\mathbf{X}_s^{\top}$\\paired prototypes};
+\node[box] (att) at (11,1.9) {Attention\\(Eqs.~3--5)};
+\node[box] (ot) at (13.9,1.9) {Sinkhorn plan\\$\mathbf{M}_b\odot\mathbf{T}^*$};
+\node[box, draw=red!70!black, very thick] (ref) at (11,0.55) {Reference $\mathbf{R}=\boldsymbol{\Sigma}_k$\\(diagonal, no label)};
+\node[box] (lbe) at (13.9,0.55) {$\mathcal{L}_{be}$};
+\node[box] (crr) at (8,-1.2) {Graph-gated conv\\(CRR, Eqs.~10--14)};
+\node[box, ours] (res) at (11,-1.2) {$+$ identity path\\query only (ours)};
+\node[box] (alp) at (13.9,-1.2) {ALP classifier with\\support prototypes};
+\draw[arr] (sup) -- (enc); \draw[arr] (qry) -- (enc);
+\draw[arr] (enc) -- (xs); \draw[arr] (enc) -- (xq);
+\draw[arr] (xs) -- (svd); \draw[arr] (xq) -- (svd);
+\draw[arr] (svd) -- (att); \draw[arr] (att) -- (ot); \draw[arr] (ot) -- (lbe);
+\draw[arr] (svd.south) |- (ref); \draw[arr] (ref) -- (lbe);
+\draw[arr] (xq) -- (crr); \draw[arr] (crr) -- (res); \draw[arr] (res) -- (alp);
+\node[font=\scriptsize, gray] at (8,3.0) {PCM: training-only auxiliary loss};
+\node[font=\scriptsize, gray] at (8,-2.2) {CRR: changes the features used for prediction};
+\end{tikzpicture}
+\caption{PMCR's two components. PCM (top) is a training-only loss; its reference (red) is the diagonal
+matrix of singular values for every support--query pair (Section~\ref{sec:pcm}). CRR (bottom) gates a
+convolution with a graph over support centroids, class memory and query descriptors; the paper replaces
+the features with its output. Our variant (blue) adds an identity path and refines only the query.}
+\label{fig:method}
+\end{figure*}

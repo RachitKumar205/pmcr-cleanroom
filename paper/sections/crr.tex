@@ -1,0 +1,75 @@
+\section{Feature Refinement}
+\label{sec:crr}
+
+CRR as printed replaces the query features with the output of its graph-gated convolution. In our
+controlled study that version changed unseen-kidney Dice by $+0.16$, and refining both support and query
+with a residual changed it by $+0.51$ (Table~\ref{tab:crr}). Keeping an identity path and refining only
+the query did help. This version raised unseen-kidney Dice by
+$+5.21\ci{+1.73}{+8.91}$, from 37.8 to 43.0, with 14 of 19 patients better and no loss on the seen organs.
+This is the largest unseen-organ gain over the baseline in the study. Much of it comes from one training
+run, though. Fold by fold the gain was $+0.62$, $+1.83$, $+17.61$, $-0.01$ and $+6.21$, and with fold~2
+left out the mean drops to $+1.90$ (Table~\ref{tab:folds}).
+
+We expected the graph to matter, since it is what distinguishes CRR from a plain convolution. It did
+not seem to. A static kernel trained from the same starting point, with no graph at all, gained
+$+4.11\ci{+1.23}{+6.92}$ over the baseline (17 of 19 patients), about four fifths of the gated version's
+gain, and could not be told apart from it ($-1.10\ci{-4.00}{+1.61}$). It was also the only effect we measured that was positive in all five folds, and it stayed
+between $+3.1$ and $+5.1$ whichever fold we left out. At the trained gated checkpoint, swapping in a
+uniform gate or masking the class memory changed Dice by less than 0.01 points. In our first implementation,
+removing the gate, graph or memory at test time also left Dice unchanged across three seeds.
+
+The gain also sits in the refinement step and not in the encoder that was trained alongside it. When we
+switched the refinement off at inference, unseen-kidney Dice went back to the baseline
+($+0.59\ci{-1.12}{+2.26}$) and the seen organs fell 3.28 points below it. Putting the baseline's encoder
+under the trained refinement kept most of the gain ($+4.28\ci{+1.82}{+7.21}$). Dice loss on its own did
+nothing ($+0.07$), but added to the support-and-query refinement it moved the unseen kidney from
+$+0.51$ to $+3.62$, which agrees with the Dice ablation in the paper.
+
+\begin{table}[t]
+\centering
+\caption{Refinement variants against the baseline, and readouts at the trained query-refinement
+checkpoint (change at inference only). Paired Dice difference, 95\% CI.}
+\label{tab:crr}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{ccccll}
+\toprule
+Identity & Query & Graph & Dice & Unseen & Seen \\
+path & only & gate & loss & & \\
+\midrule
+-- & \checkmark & \checkmark & -- & $+0.16\ci{-3.77}{+4.13}$ & $-0.43\ci{-1.95}{+1.27}$ \\
+\checkmark & -- & \checkmark & -- & $+0.51\ci{-1.64}{+2.60}$ & $+0.59\ci{-0.26}{+1.58}$ \\
+\checkmark & -- & \checkmark & \checkmark & $+3.62\ci{+1.90}{+5.47}$ & $+0.59\ci{-0.47}{+1.73}$ \\
+\checkmark & \checkmark & \checkmark & -- & $\mathbf{+5.21}\ci{+1.73}{+8.91}$ & $+0.52\ci{-0.30}{+1.39}$ \\
+\checkmark & \checkmark & -- & -- & $+4.11\ci{+1.23}{+6.92}$ & $+0.23\ci{-0.38}{+0.78}$ \\
+\midrule
+\multicolumn{4}{l}{Readout (against)} & & \\
+\multicolumn{4}{l}{Bypass (vs.\ checkpoint)} & $-4.62\ci{-7.58}{-1.99}$ & $-3.79\ci{-4.60}{-2.99}$ \\
+\multicolumn{4}{l}{Bypass (vs.\ baseline)} & $+0.59\ci{-1.12}{+2.26}$ & $-3.28\ci{-4.21}{-2.36}$ \\
+\multicolumn{4}{l}{Uniform gate (vs.\ ckpt.)} & $-0.00\ci{-0.01}{+0.01}$ & $-0.00\ci{-0.00}{+0.00}$ \\
+\multicolumn{4}{l}{Memory masked (vs.\ ckpt.)} & $-0.00\ci{-0.01}{+0.01}$ & $+0.00\ci{-0.00}{+0.00}$ \\
+\multicolumn{4}{l}{Baseline encoder (vs.\ baseline)} & $+4.28\ci{+1.82}{+7.21}$ & $+1.88\ci{+0.74}{+2.98}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Unseen-organ difference per fold (one training run each) and range of the mean when any one
+fold is left out (LOFO).}
+\label{tab:folds}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lrrrrrr}
+\toprule
+Contrast & F0 & F1 & F2 & F3 & F4 & LOFO range \\
+\midrule
+Query residual refin. $-$ baseline & $+0.62$ & $+1.83$ & $+17.61$ & $-0.01$ & $+6.21$ & $+1.90$ to $+6.60$ \\
+Static kernel $-$ baseline & $+0.84$ & $+1.23$ & $+8.05$ & $+6.21$ & $+4.83$ & $+3.06$ to $+5.08$ \\
+Spectral PCM $-$ baseline & $-2.39$ & $+4.77$ & $+2.13$ & $-32.18$ & $-23.75$ & $-14.12$ to $-4.26$ \\
+Detached: true $-$ sham & $+6.23$ & $-7.15$ & $-42.89$ & $+5.81$ & $+12.84$ & $-9.50$ to $+3.94$ \\
+Label-inf.\ PCM on refin. & $-0.97$ & $-28.01$ & $+2.76$ & $-4.31$ & $-23.32$ & $-14.89$ to $-6.69$ \\
+Target-absent $-$ baseline & $-0.07$ & $-3.99$ & $-3.29$ & $-2.91$ & $+5.18$ & $-2.57$ to $-0.73$ \\
+\bottomrule
+\end{tabular}}
+\end{table}

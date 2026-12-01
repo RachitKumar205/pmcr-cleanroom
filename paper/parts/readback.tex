@@ -1,0 +1,62 @@
+\begin{table*}[t]
+\centering
+\caption{Run readback per trained arm over its five scored folds: continuation updates executed (minimum across folds, of 5{,}000), journal lines repeated by a resume, whether every fold's bound manifest hash, 15k checkpoint and arm digest match, EP2 rows, minimum auxiliary-loss active fraction and median $\lambda$, for sham arms the range over folds of the fraction of steps whose shifted reference differed from the true one, and the largest Sinkhorn marginal residual.}
+\label{tab:readback}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrcrrrcr}
+\toprule
+Arm & Updates & Repeats & Hash/ckpt/digest & EP2 rows & Aux active & $\lambda$ median & Sham changed & Max residual \\
+\midrule
+\texttt{B00} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{B01} & 5000 & 0 & yes & 80/80 & 1.000 & 0.0137 & -- & -- \\
+\texttt{B02a} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{B02b} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{B03} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{B04a} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{B06} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{B07} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{B08a} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{B08b} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{B09} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{B10} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{B12a} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{B12b} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{B13} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{C01} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{C02} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{C03} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{C04} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{C05} & 5000 & 0 & yes & 80/80 & -- & -- & -- & -- \\
+\texttt{I01-B01} & 5000 & 0 & yes & 80/80 & 1.000 & 0.0125 & -- & -- \\
+\texttt{I01-P03-s500} & 5000 & 0 & yes & 80/80 & 1.000 & 0.05 & -- & $3.8\times10^{-6}$ \\
+\texttt{P02-s500} & 5000 & 0 & yes & 80/80 & 1.000 & 0.05 & -- & $2.7\times10^{-6}$ \\
+\texttt{P02s-s500} & 5000 & 0 & yes & 80/80 & 1.000 & 0.05 & 0.945--0.996 & $8.0\times10^{-7}$ \\
+\texttt{P03-s500} & 5000 & 0 & yes & 80/80 & 1.000 & 0.05 & -- & $9.3\times10^{-6}$ \\
+\texttt{P03s-s500} & 5000 & 0 & yes & 80/80 & 1.000 & 0.05 & 0.988--1.000 & $7.4\times10^{-6}$ \\
+\texttt{P04-s500} & 5000 & 0 & yes & 80/80 & 1.000 & 0.05 & -- & $2.1\times10^{-5}$ \\
+\texttt{P04s-s500} & 5000 & 0 & yes & 80/80 & 1.000 & 0.05 & 0.999--1.000 & $2.0\times10^{-6}$ \\
+\texttt{P10-s500} & 5000 & 0 & yes & 80/80 & 1.000 & 0.05 & -- & $8.6\times10^{-7}$ \\
+\texttt{P10s-s500} & 5000 & 0 & yes & 80/80 & 1.000 & 0.05 & 0.988--1.000 & $7.4\times10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{Continuation streams (episodes 10{,}000--14{,}999) per fold: distinct source planes / distinct support--query pairs (F$k$ = fold $k$). \texttt{default} is the stream shared by all arms without a stream change.}
+\label{tab:streams}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Stream & F0 & F1 & F2 & F3 & F4 \\
+\midrule
+\texttt{B09} & 284/2263 & 287/2220 & 282/2266 & 268/2241 & 267/2314 \\
+\texttt{B12a} & 283/2479 & 287/2427 & 281/2476 & 267/2437 & 266/2511 \\
+\texttt{B12b} & 283/2479 & 287/2427 & 281/2476 & 267/2437 & 266/2511 \\
+\texttt{B13} & 284/2549 & 287/2498 & 282/2551 & 268/2495 & 267/2576 \\
+\texttt{default} & 283/2479 & 287/2427 & 281/2476 & 267/2437 & 266/2511 \\
+\bottomrule
+\end{tabular}
+\end{table}

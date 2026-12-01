@@ -1,0 +1,77 @@
+\section{Reproducing PMCR}
+\label{sec:repro}
+
+\subsection{What the printed method leaves open}
+\label{sec:printed}
+Two points in the printed method leave essential choices open, and two more are specified but unusual.
+
+\emph{The marginals are unspecified.} Eq.~7 defines $\mathbf{u}$ and $\mathbf{v}$ as
+$\mathcal{N}(\cdot)$ of prototype similarities and states only that each sums to one. Cosine
+similarities can be negative, so $\mathcal{N}$ cannot be a plain sum normalization. We use
+$(s+1)/\sum(s+1)$, where $s$ is a prototype's mean cosine to the pixels on its side. In the first
+implementation a softmax normalization produced very uneven marginals and an unstable loss.
+
+\emph{Architectural sizes are missing.} The number of query descriptors, the descriptor width and the
+kernel size of CRR, the treatment of support masks smaller than the prototype count, and whether the
+attention weights are normalized are not given.
+
+\emph{The entropy term has the sign of a concave objective.} In Eq.~\eqref{eq:pmcr-ot}, $\phi$ is the
+entropy $H(\mathbf{T})$, and it is \emph{added} with weight $\mu>0$ to a quantity being minimized. As
+printed, the objective rewards low-entropy plans and is concave in $\mathbf{T}$, so the Sinkhorn
+algorithm does not solve it. We read this as a sign error and use the standard form
+$\langle\mathbf{C},\mathbf{T}\rangle-\mu H(\mathbf{T})$ in both implementations.
+
+\emph{The cross-entropy is divided by the class count.} Eq.~15 divides cross-entropy by $H_oW_oC$, which
+for binary segmentation halves the usual mean cross-entropy and so changes the effective weights
+$\lambda_1$ and $\lambda_2$. This is fully specified; we test it as arm \texttt{B06}.
+
+\subsection{The paper-form PCM loss did not converge in FP32}
+\label{sec:numerics}
+With the printed raw dot-product similarities and $\mu=0.1$, our FP32 log-domain Sinkhorn did not reach
+the marginal tolerance of $10^{-4}$ that our protocol requires: after 500 sweeps all 64 preflight
+episodes still exceeded it (median residual 0.16, largest 16.0). Because the plan has unit total mass,
+a residual above one can only arise from floating-point error when the plan is recomputed from the
+potentials under large raw dot-product costs; we did not test FP64 or rescaled costs. The paper-form
+variant (\texttt{P01}) was therefore not trained in the main study. With cosine similarities and 50
+sweeps (\texttt{P02}, \texttt{P03}) the residual also exceeded the tolerance in every fold, so every
+PCM result of the main study uses 500 sweeps, a change we introduced. With it, the largest residual over
+all PCM training steps of all arms was $2.1\times10^{-5}$ (Table~\ref{tab:readback}). The first
+implementation ran a fixed 50 iterations without a residual check, so it could train the printed
+forms; their results are in the stage ladder below.
+
+\subsection{A first implementation}
+\label{sec:first}
+Before the controlled study we wrote a first implementation that follows the paper's training recipe
+and its chunked evaluation protocol, trains every model from COCO initialization, and holds out each
+organ in turn. It is less controlled than the main study: each cell is a single run, most blocks use one
+fold, arms do not share an episode stream, and training is shorter than SSL-ALPNet's schedule. Its
+``full PMCR'' fills the paper's gaps with our own choices, listed below; the stage ladder then varies
+each choice. We report this implementation in full because it is where each problem first appeared and
+because it was evaluated under the paper's own protocol. Its baseline is below the SSL-ALPNet numbers
+reported in \cite{zhang2024pmcr} (69.7 and 57.5 mean Dice in Settings~1 and~2, against 78.84 and 73.02),
+which we attribute at least in part to the shorter training; we therefore compare arms within the
+implementation only.
+
+\input{parts/first_impl.tex}
+
+\subsection{Summary of the reproduction}
+\label{sec:repro-summary}
+With our gap-filling choices, full PMCR scored below its baseline in 35 of 40 paired cells under the
+paper's protocol (Table~\ref{tab:fi-cv}). The fold-0 ablation and the three-seed block place the loss on
+PCM: adding PCM lowered Dice wherever it was added, to the ALP baseline, to the Dice model or to CRR with
+Dice (Table~\ref{tab:fi-bench-paired}), while CRR with Dice and without PCM was the best of the paper's
+configurations. The paper reports the opposite sign for PCM: $+1.67$ and $+2.12$ points in its Setting-2
+and Setting-1 ablations. On the prostate MRI benchmark that PMCR also evaluates on (Setting~1, four folds, eight
+structures, 120-scan subset), full PMCR scored below its baseline in 30 of 32 cells (mean 22.1 against
+43.8), whereas the paper reports 65.54 for PMCR against 57.82 for SSL-ALPNet.
+
+These results depend on how the paper's gaps are filled, and run-to-run variation is large.
+\texttt{st0-paper} repeats the \texttt{pmcr} training configuration, adding only diagnostic logging, and
+scored 53.2 against 21.6 on the right kidney; three seeds of the same baseline spanned 78.2--87.9. The
+variant that used every printed choice at once (\texttt{st9-printed}) scored 70.6 on the right kidney and
+71.0 on the liver, well above \texttt{pmcr} on the right kidney but still below the baseline (83.9 and
+76.7) and below CRR with Dice (86.0 and 73.1). Of the 22 ladder variants that each changed one PCM stage,
+only \texttt{st5-detach-shift} reached the baseline on the right kidney (86.8). In that variant each
+prototype is regressed towards a \emph{different} prototype's reference, and no gradient flows through
+the reference. These are single runs, so we treat the ladder as a pointer, not as evidence on its own: it
+pointed to the reference target, which we analyze next and test under controlled conditions.

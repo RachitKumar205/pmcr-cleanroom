@@ -1,0 +1,75 @@
+\section{Reproducing PMCR}
+\label{sec:repro}
+
+Our first attempt was short. A 2{,}500-iteration pilot on one fold of the liver gave PMCR and its
+baseline the same Dice within noise (68.5 and 69.8), which we put down to the short schedule. At 15{,}000
+iterations PMCR fell well below its baseline. It scored lower its baseline in 19 of 20 Setting-1 cells
+(mean 45.2 against 69.7) and in 16 of 20 Setting-2 cells (47.8 against 57.5; Table~\ref{tab:repro}). The
+right kidney fell furthest, from 77.6 to 32.5 in Setting~1. We also ran the prostate MRI benchmark that
+PMCR reports, in Setting~1 with four folds and eight structures on an evenly spaced subset of 120 scans.
+There PMCR scored below its baseline in 30 of 32 fold--structure cells (22.1 against 43.8), while the
+paper reports 65.54 for PMCR against 57.82 for SSL-ALPNet. Without PCM, CRR with Dice was the best
+configuration we trained, at 72.9. The second author's implementation agreed. In a 2{,}000-iteration
+factorial on fold~0 of the right kidney, adding PCM to CRR with Dice took Dice from 87.12 to 8.72, and
+PCM lowered Dice by 54.89 points on average over the four combinations of the other two components.
+Taken literally, with raw dot products, the PCM loss there reached $7.18\times10^{10}$ and the next update
+was no longer finite. The paper reports the opposite sign for PCM, $+2.12$ and $+1.67$
+points on top of CRR in Settings~1 and~2.
+
+These numbers depend on how we filled the paper's gaps, and they come from single short runs. Our
+baseline is also well below the SSL-ALPNet numbers in the paper (69.7 against 78.84 in Setting~1), which
+is what we would expect from training for 15{,}000 rather than 100{,}000 iterations. We therefore compare
+arms only within our own implementation.
+
+Our first response was to try to repair PCM. Of six changes we screened on fold~0, the best, a
+label-informed target at a tenth of the paper's weight, beat CRR with Dice on both organs we tried. It did
+not hold up across five folds. There it averaged 69.5 against 72.9 for CRR with Dice, though it stayed
+slightly ahead on the right kidney (81.4 against 80.5). The fold-0 result had been the best of six on two
+runs, and a second seed moved CRR with Dice by 6.8 points on the liver.
+
+We then screened PCM one stage at a time, changing a single choice per run. Of 22 such variants on
+fold~0, only one reached the baseline's 83.9 on the right kidney, scoring 86.8. It was a control we had
+built expecting it to fail, with the reference detached from the gradient and shifted so that each
+prototype was pulled towards the wrong partner. A variant that used every printed choice at once (raw dot products, a unit-mass plan and
+the printed attention) scored 70.6, better than our default PMCR but still below the baseline. Then a
+rerun of our default PMCR, with nothing changed except added diagnostic logging, scored 53.2 instead of
+21.6. After that we stopped trusting single runs. The remaining sections rely on the controlled study,
+and we use the one-stage screen only as the observation that sent us to look at the reference.
+
+The paper's own form of the loss would not train in the controlled study. With raw dot products and
+$\mu=0.1$, our FP32 log-domain Sinkhorn still exceeded the maximum absolute marginal tolerance of
+$10^{-4}$ on all 64 episodes we tested before training, even after 500 sweeps (the largest residual was
+16.0). A valid plan of
+unit mass cannot have a residual above one, so this is a numerical failure. We did not try FP64 or
+rescaled costs. With cosine similarities, 50 sweeps also missed the tolerance in every fold, so the
+controlled study uses cosine similarities with 500 sweeps.
+
+\begin{table}[t]
+\centering
+\caption{First implementation, chunked protocol, single run per cell, 15{,}000 iterations: mean Dice
+(\%) over five folds. PMCR's reported numbers (its Table~II, full-length training) are shown for
+reference and are not directly comparable. CRR+Dice and label-informed PCM were run in Setting~1 only.}
+\label{tab:repro}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lccccc}
+\toprule
+Method & Liver & R kid. & L kid. & Spleen & Mean \\
+\midrule
+\multicolumn{6}{l}{\emph{Setting 1 (unseen organ may appear in training images)}}\\
+Baseline (SSL-ALPNet recipe) & 74.7 & 77.6 & 64.2 & 62.1 & 69.7 \\
+PMCR, our gap-filling & 67.7 & 32.5 & 38.4 & 42.2 & 45.2 \\
+CRR + Dice (no PCM) & 77.0 & 80.5 & \textbf{67.8} & \textbf{66.5} & \textbf{72.9} \\
+CRR + Dice + label-informed PCM & \textbf{78.1} & \textbf{81.4} & 57.0 & 61.4 & 69.5 \\
+\emph{Reported: SSL-ALPNet} & \emph{76.10} & \emph{85.18} & \emph{81.92} & \emph{72.18} & \emph{78.84} \\
+\emph{Reported: PMCR} & \emph{89.82} & \emph{84.04} & \emph{83.27} & \emph{92.33} & \emph{87.37} \\
+\midrule
+\multicolumn{6}{l}{\emph{Setting 2 (unseen organ removed from training images)}}\\
+Baseline (SSL-ALPNet recipe) & \textbf{60.9} & \textbf{59.5} & \textbf{56.8} & \textbf{52.9} & \textbf{57.5} \\
+PMCR, our gap-filling & 51.5 & 43.5 & 49.5 & 46.5 & 47.8 \\
+\emph{Reported: SSL-ALPNet} & \emph{73.05} & \emph{78.39} & \emph{73.63} & \emph{67.02} & \emph{73.02} \\
+\emph{Reported: PMCR} & \emph{75.49} & \emph{84.11} & \emph{78.89} & \emph{87.64} & \emph{81.53} \\
+\bottomrule
+\multicolumn{6}{l}{\scriptsize Means over five folds; one decimal from run logs.}\\
+\end{tabular}}
+\end{table}

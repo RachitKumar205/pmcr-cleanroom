@@ -1,0 +1,70 @@
+\section{Introduction}
+\label{sec:intro}
+
+Few-shot segmentation labels a target organ in a \emph{query} image using one labelled
+\emph{support} image. We study the hardest case, where the organ was never labelled during training and the
+model has to work from the support alone. Prototype methods
+\cite{wang2019panet,ouyang2020ssl,hansen2022adnet} summarize the support into foreground and background
+prototypes and label each query pixel by its similarity to them. Self-supervised training on
+superpixels or supervoxels lets them learn without any labels for the test organ.
+
+PMCR \cite{zhang2024pmcr} reports an average Dice of 81.53 against 73.02 for SSL-ALPNet on CHAOS MRI when
+the test organ is removed from all training images, and its ablation credits 1.67 points of this to PCM
+on top of CRR. We meant to extend PMCR, so each of us first reimplemented it. Adding PCM lowered Dice almost everywhere we
+looked (Section~\ref{sec:repro}), and in the training logs the segmentation loss was higher with PCM than
+without it in all 70 paired runs. Writing out what PCM's loss compares its prediction with showed us why.
+The reference is a diagonal matrix fixed by the SVD of the support--query affinity, for any pair of
+images, and the query label never enters it.
+
+Our choices where the paper is silent could explain the failure, and so could our shorter training and
+different evaluation protocol, or PCM itself. We varied each gap-filling choice one at a time, and we built
+a third, controlled implementation with sham targets to test the mechanism directly (Fig.~\ref{fig:main}
+summarizes it). We could not test the effect of training length, and it stays a caveat throughout.
+
+PMCR's refinement half does help an unseen organ, though only after a change we made to it, and the gain
+does not come from its graph. We also found that most of the baseline's errors on the unseen kidney are
+false positives on slices without the kidney, which PMCR's evaluation protocol does not score. In short:
+\begin{enumerate}
+\item \textbf{We could not reproduce PMCR's reported gains} (Section~\ref{sec:repro}). With our choices
+for the paper's gaps, full PMCR scored below its baseline in 19 of 20 Setting-1 and 16 of 20 Setting-2
+cells under the paper's protocol, and in 30 of 32 cells on prostate MRI.
+\item \textbf{PCM's reference target contains no label} (Section~\ref{sec:pcm}). We show that it is
+diagonal by construction and test what that implies with sham targets.
+\item \textbf{A query-only residual refinement helps; CRR's graph does not} (Section~\ref{sec:crr}). A
+static kernel reproduces about four fifths of the gain. We also show that training on target-absent queries cuts absent-slice false positives for the liver and
+spleen but not for the unseen kidney (Section~\ref{sec:errors}).
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.165cm,y=0.40cm,font=\footnotesize]
+\draw[gray!60] (0,0.5) -- (0,-11.5);
+\foreach \x in {-20,-15,-10,-5,5,10}{\draw[gray!25] (\x,0.5) -- (\x,-11.5);}
+\foreach \x in {-20,-10,0,10}{\node[below] at (\x,-11.5) {$\x$};}
+\node[below] at (-5,-12.4) {unseen right-kidney Dice difference (points)};
+\foreach \i/\lab/\m/\lo/\hi/\c in {
+1/{PCM, spectral}/-10.14/-17.38/-3.21/red!70!black,
+2/{PCM, label-informed}/1.00/-6.59/9.12/red!70!black,
+3/{PCM added to query refin.}/-11.17/-19.34/-3.98/red!70!black,
+4/{Detached true $-$ sham}/-5.92/-15.89/2.91/red!70!black,
+5/{Query residual refin.}/5.21/1.73/8.91/blue!70!black,
+6/{Static-kernel refin.}/4.11/1.23/6.92/blue!70!black,
+7/{Replacement refin. (printed)}/0.16/-3.77/4.13/blue!70!black,
+8/{Support+query refin.}/0.51/-1.64/2.60/blue!70!black,
+9/{FG cross-entropy}/1.19/-0.26/2.70/gray,
+10/{Target-absent training}/-1.42/-3.15/0.40/gray}{
+  \draw[\c, line width=0.8pt] (\lo,-\i) -- (\hi,-\i);
+  \fill[\c] (\m,-\i) circle (2.2pt);
+  \node[left, font=\scriptsize] at (-20.5,-\i) {\lab};
+}
+\draw[black] (1.67,-11) node[diamond,draw,inner sep=1.4pt,fill=white] {};
+\node[left, font=\scriptsize] at (-20.5,-11) {PMCR reported: PCM on CRR$^{*}$};
+\end{tikzpicture}
+\caption{Main comparisons from the controlled study: paired differences in unseen-organ Dice with 95\%
+patient-bootstrap intervals over 19 query patients. Each row is against the baseline except row 3
+(against query refinement) and row 4 (detached PCM against its sham); see Tables~\ref{tab:pcm}
+and~\ref{tab:crr}. PCM in red, refinement in blue, controls in grey. $^{*}$The paper's ablation gain,
+averaged over four held-out organs under the chunked protocol, is shown for orientation and is not on
+the same scale.}
+\label{fig:main}
+\end{figure}

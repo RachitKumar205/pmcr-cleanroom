@@ -1,0 +1,168 @@
+\section{What Helped: Query Refinement}
+\label{sec:what}
+
+\subsection{Query residual refinement}
+\label{sec:crr}
+Our CRR is described in Section~\ref{sec:m-crr}. PMCR's Eq.~14 \emph{replaces} the features with the
+output of the graph-gated convolution; our arm \texttt{C05} implements that form on the query. The
+default arm \texttt{C01} differs in two ways that we introduced: it adds an identity path, so the
+convolution output is a residual, and it refines only the query, leaving the support features and the
+ALP classifier unchanged. As printed, the replacement form did not improve the unseen organ:
+\texttt{C05}$-$\texttt{B00} was $+0.16\ci{-3.77}{+4.13}$, and refining both support and query with the
+residual (\texttt{C03}) gave $+0.51\ci{-1.64}{+2.60}$.
+Table~\ref{tab:crr} gives the results and Fig.~\ref{fig:forest} places them beside the other
+unseen-organ effects. \texttt{C01} raised unseen-kidney Dice by $+5.21\ci{+1.73}{+8.91}$ (14 of 19
+patients) at no cost to the seen organs ($+0.52$), from 37.8 to 43.0 absolute. This is the largest
+unseen-organ gain over the baseline in the study.
+
+Each fold is one training run, so the fold is the unit that matters for a training effect, and here the
+gain is uneven. By fold it was $+0.62$, $+1.83$, $+17.61$, $-0.01$ and $+6.21$ (Table~\ref{tab:per_fold});
+leaving fold~2 out reduces the mean to $+1.90$, while leaving out any other fold keeps it between $+5.0$
+and $+6.6$. No single patient drives it: leaving any one patient out keeps the mean between $+4.22$ and
+$+6.00$ (Table~\ref{tab:loo}). The gain is therefore consistent across patients but carried mainly by one
+training run. On the seen organs
+the per-organ effects were small and none excluded zero (Table~\ref{tab:per_organ}).
+
+\begin{table*}[t]
+\centering
+\caption{Query refinement (CRR) variants and frozen readouts. Paired Dice difference, 95\% CI, W/L over
+19 patients. Readouts change only inference at a fixed trained checkpoint (Appendix~\ref{app:diag}).}
+\label{tab:crr}
+\small
+\begin{tabular}{lll}
+\toprule
+Contrast & Unseen (right kidney) & Seen organs \\
+\midrule
+\texttt{C01}$-$\texttt{B00} (query residual refinement) & $+5.21\ci{+1.73}{+8.91}$ 14/5 & $+0.52\ci{-0.30}{+1.39}$ 11/8 \\
+\texttt{C02}$-$\texttt{B00} (static kernel) & $+4.11\ci{+1.23}{+6.92}$ 17/2 & $+0.23\ci{-0.38}{+0.78}$ 11/8 \\
+\texttt{C02}$-$\texttt{C01} & $-1.10\ci{-4.00}{+1.61}$ 11/8 & $-0.29\ci{-1.05}{+0.37}$ 11/8 \\
+\texttt{C03}$-$\texttt{C01} (also refine support) & $-4.70\ci{-9.90}{-0.22}$ 6/13 & $+0.08\ci{-0.88}{+1.14}$ 8/11 \\
+\texttt{C05}$-$\texttt{C01} (no identity path) & $-5.05\ci{-8.25}{-1.69}$ 4/15 & $-0.95\ci{-2.41}{+0.67}$ 5/14 \\
+\texttt{C04}$-$\texttt{C03} (add Dice to support+query CRR) & $+3.11\ci{+0.33}{+5.88}$ 14/5 & $-0.00\ci{-1.13}{+1.04}$ 10/9 \\
+\midrule
+\multicolumn{3}{l}{\emph{Frozen readouts at the \texttt{C01} checkpoint}}\\
+refinement bypassed $-$ \texttt{C01} & $-4.62\ci{-7.58}{-1.99}$ 3/16 & $-3.79\ci{-4.60}{-2.99}$ 0/19 \\
+refinement bypassed $-$ \texttt{B00} & $+0.59\ci{-1.12}{+2.26}$ 9/10 & $-3.28\ci{-4.21}{-2.36}$ 1/18 \\
+static gate $-$ \texttt{C01} & $-0.00\ci{-0.01}{+0.01}$ 5/14 & $-0.00\ci{-0.00}{+0.00}$ 10/9 \\
+memory masked $-$ \texttt{C01} & $-0.00\ci{-0.01}{+0.01}$ 8/11 & $+0.00\ci{-0.00}{+0.00}$ 10/9 \\
+\texttt{B00} encoder in \texttt{C01} $-$ \texttt{C01} & $-0.93\ci{-2.59}{+0.81}$ 9/10 & $+1.36\ci{+0.48}{+2.30}$ 14/5 \\
+\texttt{B00} encoder in \texttt{C01} $-$ \texttt{B00} & $+4.28\ci{+1.82}{+7.21}$ 15/4 & $+1.88\ci{+0.74}{+2.98}$ 16/3 \\
+\texttt{B00} projection in \texttt{C01} $-$ \texttt{B00} & $+5.15\ci{+1.70}{+8.86}$ 14/5 & $+0.57\ci{-0.26}{+1.46}$ 11/8 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.2cm,y=0.42cm,font=\footnotesize]
+\draw[gray!60] (0,0.4) -- (0,-10.4);
+\foreach \x in {-20,-15,-10,-5,5,10}{\draw[gray!25] (\x,0.4) -- (\x,-10.4);}
+\foreach \x in {-20,-10,0,10}{\node[below] at (\x,-10.4) {$\x$};}
+\node[below] at (-5,-11.3) {unseen right-kidney Dice difference (points)};
+\foreach \i/\lab/\m/\lo/\hi/\c in {
+1/B01$-$B00/1.19/-0.26/2.70/gray,
+2/B07$-$B00/0.07/-2.01/2.08/gray,
+3/P03$-$B00/1.00/-6.59/9.12/red!70!black,
+4/P02$-$B00/-10.14/-17.38/-3.21/red!70!black,
+5/I01-P03$-$C01/-11.17/-19.34/-3.98/red!70!black,
+6/C01$-$B00/5.21/1.73/8.91/blue!70!black,
+7/C02$-$B00/4.11/1.23/6.92/blue!70!black,
+8/C03$-$C01/-4.70/-9.90/-0.22/blue!70!black,
+9/C05$-$C01/-5.05/-8.25/-1.69/blue!70!black,
+10/B13$-$B00/-1.42/-3.15/0.40/gray}{
+  \draw[\c, line width=0.8pt] (\lo,-\i) -- (\hi,-\i);
+  \fill[\c] (\m,-\i) circle (2.2pt);
+  \node[left, font=\scriptsize\ttfamily] at (-20.5,-\i) {\lab};
+}
+\end{tikzpicture}
+\caption{Unseen-organ effects with 95\% patient-bootstrap intervals. PCM arms in red, refinement arms in
+blue, controls in grey.}
+\label{fig:forest}
+\end{figure}
+
+\subsection{What inside CRR matters}
+\emph{The graph is not needed.} A static kernel with the same residual and initialization (\texttt{C02})
+gained $+4.11\ci{+1.23}{+6.92}$ over the baseline with 17 of 19 patients better, and was not
+distinguishable from \texttt{C01} ($-1.10\ci{-4.00}{+1.61}$). It was positive in all five folds ($+0.84$,
+$+1.23$, $+8.05$, $+6.21$, $+4.83$) and stayed between $+3.1$ and $+5.1$ when any one fold was left out,
+which makes it the most fold-consistent of the six contrasts with a per-fold breakdown.
+At the trained \texttt{C01} checkpoint, replacing the graph-conditioned gate with the uniform gate, or
+masking the class memory, changed Dice by less than 0.01 points. After training, neither the gating nor
+the memory measurably affects predictions. The first implementation agrees: on three seeds of fold~0, removing the
+gate, the graph, the memory or the clustering updates at test time changed Dice by amounts that round to
+zero (Table~\ref{tab:fi-rescore}).
+
+\emph{The identity path is needed.} Replacing the query features with the convolution output
+(\texttt{C05}, the paper's Eq.~14) lost $-5.05\ci{-8.25}{-1.69}$ against \texttt{C01} on the
+unseen organ and $-4.08$ on the left kidney.
+
+\emph{Refining the support as well removed the gain.} Applying the same refinement to the support
+(\texttt{C03}) lost $-4.70\ci{-9.90}{-0.22}$ on the unseen organ against \texttt{C01}, although this
+contrast also depends on fold~2 (it is $+0.43$ without it). Bringing support and query into the same refined space was
+the motivation for this choice in the first implementation; the controlled comparison does not support
+it.
+
+\emph{The gain is in the refinement, not in encoder drift.} Bypassing the refinement at the \texttt{C01}
+checkpoint lost $-4.62$ unseen and left unseen Dice no different from the baseline
+($+0.59\ci{-1.12}{+2.26}$); on the seen organs the bypassed model was $3.28$ points below the baseline.
+Swapping the baseline's encoder into \texttt{C01} kept $+4.28\ci{+1.82}{+7.21}$ over the baseline. The
+trained encoder alone does not carry the gain; the refinement applied at inference does. The first
+implementation, whose CRR also used a residual but refined support and query, shows the same pattern:
+bypassing the refinement in its trained CRR models lowered
+right-kidney Dice by $8.4$ points and liver Dice by $3.0$ (Table~\ref{tab:fi-rescore}).
+
+\subsection{Loss and augmentation controls}
+\label{sec:controls}
+Table~\ref{tab:controls} lists simpler changes to the baseline. Foreground-weighted cross-entropy
+variants (\texttt{B01}, \texttt{B02a}, \texttt{B02b}) raised unseen Dice by 1--3 points at a 1.4--1.7 point cost on the seen organs, mostly on the
+left kidney ($-3.48$ for \texttt{B01}). Elastic augmentation (\texttt{B12b}) gained
+$+3.15\ci{+0.58}{+6.07}$ unseen at $-0.81$ seen. Dice loss alone (\texttt{B07}) changed nothing on the
+unseen organ ($+0.07$). With support-and-query refinement, however, Dice added $+3.11\ci{+0.33}{+5.88}$
+(\texttt{C04}$-$\texttt{C03}), and the CRR$\times$Dice interaction
+($\texttt{C04}-\texttt{B07}-\texttt{C03}+\texttt{B00}$) was $+3.05\ci{+1.12}{+5.01}$, which agrees in
+direction with the paper's Dice ablation. Foreground cross-entropy added less on top of \texttt{C01}
+than on the baseline (interaction $-2.44\ci{-5.00}{-0.08}$). Replacing the affine augmentation with flips
+(\texttt{B12a}) cost $-11.33$ unseen and $-9.53$ seen.
+
+\begin{table}[t]
+\centering
+\caption{Baseline controls against \texttt{B00}. Paired Dice difference, 95\% CI.}
+\label{tab:controls}
+\setlength{\tabcolsep}{1.5pt}
+\scriptsize
+\begin{tabular}{lll}
+\toprule
+Arm (change from \texttt{B00}) & Unseen & Seen \\
+\midrule
+\texttt{B01} FG CE, grad.-matched & $+1.19\ci{-0.26}{+2.70}$ & $-1.43\ci{-2.41}{-0.57}$ \\
+\texttt{B02a} FG weight 1.25 & $+1.29\ci{-0.05}{+2.60}$ & $-1.69\ci{-2.35}{-1.09}$ \\
+\texttt{B02b} FG weight 2.0 & $+2.80\ci{+0.94}{+4.65}$ & $-1.43\ci{-2.26}{-0.66}$ \\
+\texttt{B03} focal-style weight & $-4.18\ci{-7.70}{-0.70}$ & $-0.72\ci{-3.14}{+1.02}$ \\
+\texttt{B04a} BG weight 0.05 & $-1.14\ci{-6.78}{+4.11}$ & $-7.27\ci{-9.24}{-5.20}$ \\
+\texttt{B06} CE / classes & $+0.15\ci{-1.56}{+1.97}$ & $-1.87\ci{-2.79}{-0.99}$ \\
+\texttt{B07} Dice loss & $+0.07\ci{-2.01}{+2.08}$ & $+0.46\ci{-0.55}{+1.52}$ \\
+\texttt{B08a} frozen BN stats & $-4.07\ci{-9.23}{+0.90}$ & $-0.74\ci{-3.73}{+2.32}$ \\
+\texttt{B08b} frozen projection & $+0.27\ci{-0.99}{+1.65}$ & $+0.01\ci{-0.44}{+0.40}$ \\
+\texttt{B09} 2D superpixel SSL & $-2.99\ci{-10.09}{+3.75}$ & $-0.07\ci{-1.51}{+1.38}$ \\
+\texttt{B10} + global BG proto. & $+1.87\ci{-0.94}{+4.93}$ & $-0.58\ci{-1.02}{-0.14}$ \\
+\texttt{B12a} flip, no affine & $-11.33\ci{-19.94}{-1.96}$ & $-9.53\ci{-12.11}{-7.13}$ \\
+\texttt{B12b} + elastic & $+3.15\ci{+0.58}{+6.07}$ & $-0.81\ci{-1.21}{-0.42}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Absolute performance and robustness}
+\label{sec:robust}
+Table~\ref{tab:abs_dice} gives absolute Dice for every arm, Table~\ref{tab:per_organ} per-organ
+differences, Table~\ref{tab:per_fold} per-fold differences and Table~\ref{tab:loo}
+leave-one-patient-out ranges. Two cautions apply to all of them. First, effects vary strongly across
+folds: of the six contrasts in Table~\ref{tab:per_fold}, only \texttt{C02}$-$\texttt{B00} has the same
+sign in every fold on the unseen organ. Second, patient-averaged and pooled-voxel Dice rank arms
+differently. \texttt{C04} has the highest pooled unseen Dice (31.8) but a patient-averaged unseen Dice of
+41.4, and the detached PCM sham \texttt{P04s} has 40.7 patient-averaged but 26.9 pooled. We report
+patient-averaged Dice throughout because the bootstrap resamples patients.
+
+\input{parts/abs_dice.tex}
+\input{parts/per_organ.tex}
+\input{parts/per_fold.tex}
+\input{parts/loo.tex}

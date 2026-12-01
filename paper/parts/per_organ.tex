@@ -1,0 +1,28 @@
+\begin{table*}[t]
+\centering
+\caption{Paired per-organ EP2 Dice difference (points, candidate $-$ comparator) for key contrasts, mean over the 19 query patients (a patient's rows are averaged first) with patient-cluster paired percentile bootstrap 95\% CI (10{,}000 resamples, seed 2024). The right kidney is the unseen class. $^{\ast}$: CI excludes zero. Descriptive only.}
+\label{tab:per_organ}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lllll}
+\toprule
+Contrast & Liver & L kidney & Spleen & R kidney (unseen) \\
+\midrule
+\texttt{B01} $-$ \texttt{B00} & $+0.39$ {\scriptsize [$-0.57$, $+1.14$]} & $-3.48$ {\scriptsize [$-5.37$, $-1.89$]}$^{\ast}$ & $-1.21$ {\scriptsize [$-2.62$, $-0.03$]}$^{\ast}$ & $+1.19$ {\scriptsize [$-0.26$, $+2.70$]} \\
+\texttt{B07} $-$ \texttt{B00} & $+1.19$ {\scriptsize [$+0.29$, $+2.29$]}$^{\ast}$ & $+1.55$ {\scriptsize [$-0.27$, $+3.41$]} & $-1.35$ {\scriptsize [$-2.33$, $-0.41$]}$^{\ast}$ & $+0.07$ {\scriptsize [$-2.01$, $+2.08$]} \\
+\texttt{B13} $-$ \texttt{B00} & $+4.70$ {\scriptsize [$+3.30$, $+5.84$]}$^{\ast}$ & $-1.09$ {\scriptsize [$-3.24$, $+0.88$]} & $+7.68$ {\scriptsize [$+4.22$, $+11.61$]}$^{\ast}$ & $-1.42$ {\scriptsize [$-3.15$, $+0.40$]} \\
+\texttt{C01} $-$ \texttt{B00} & $+0.17$ {\scriptsize [$-1.07$, $+1.23$]} & $+0.58$ {\scriptsize [$-1.46$, $+2.56$]} & $+0.80$ {\scriptsize [$-0.16$, $+1.88$]} & $+5.21$ {\scriptsize [$+1.73$, $+8.91$]}$^{\ast}$ \\
+\texttt{C02} $-$ \texttt{B00} & $+0.32$ {\scriptsize [$-0.53$, $+1.06$]} & $-0.66$ {\scriptsize [$-2.57$, $+1.09$]} & $+1.03$ {\scriptsize [$-0.16$, $+2.55$]} & $+4.11$ {\scriptsize [$+1.23$, $+6.92$]}$^{\ast}$ \\
+\texttt{C02} $-$ \texttt{C01} & $+0.14$ {\scriptsize [$-0.21$, $+0.57$]} & $-1.24$ {\scriptsize [$-3.50$, $+0.69$]} & $+0.23$ {\scriptsize [$-0.23$, $+0.86$]} & $-1.10$ {\scriptsize [$-4.00$, $+1.61$]} \\
+\texttt{C03} $-$ \texttt{C01} & $+0.88$ {\scriptsize [$-0.65$, $+2.99$]} & $-1.24$ {\scriptsize [$-3.27$, $+0.93$]} & $+0.59$ {\scriptsize [$-0.53$, $+1.75$]} & $-4.70$ {\scriptsize [$-9.90$, $-0.22$]}$^{\ast}$ \\
+\texttt{C05} $-$ \texttt{C01} & $+1.35$ {\scriptsize [$-0.25$, $+3.87$]} & $-4.08$ {\scriptsize [$-6.72$, $-1.59$]}$^{\ast}$ & $-0.11$ {\scriptsize [$-2.00$, $+1.77$]} & $-5.05$ {\scriptsize [$-8.25$, $-1.69$]}$^{\ast}$ \\
+\texttt{P02-s500} $-$ \texttt{B00} & $-2.58$ {\scriptsize [$-4.99$, $-0.37$]}$^{\ast}$ & $-38.43$ {\scriptsize [$-48.57$, $-28.34$]}$^{\ast}$ & $-36.90$ {\scriptsize [$-43.57$, $-30.71$]}$^{\ast}$ & $-10.14$ {\scriptsize [$-17.38$, $-3.21$]}$^{\ast}$ \\
+\texttt{P02-s500} $-$ \texttt{P02s-s500} & $-2.35$ {\scriptsize [$-6.61$, $+1.16$]} & $-0.31$ {\scriptsize [$-6.86$, $+6.37$]} & $-9.89$ {\scriptsize [$-16.77$, $-3.08$]}$^{\ast}$ & $+12.47$ {\scriptsize [$+6.24$, $+19.26$]}$^{\ast}$ \\
+\texttt{P04-s500} $-$ \texttt{P04s-s500} & $-0.36$ {\scriptsize [$-4.18$, $+2.37$]} & $-4.91$ {\scriptsize [$-10.46$, $+1.06$]} & $-8.42$ {\scriptsize [$-15.34$, $-3.29$]}$^{\ast}$ & $-5.92$ {\scriptsize [$-15.89$, $+2.91$]} \\
+\texttt{P03-s500} $-$ \texttt{P03s-s500} & $+1.02$ {\scriptsize [$-1.62$, $+3.92$]} & $+2.69$ {\scriptsize [$+0.84$, $+4.62$]}$^{\ast}$ & $+0.74$ {\scriptsize [$-1.23$, $+2.56$]} & $-1.02$ {\scriptsize [$-5.18$, $+2.50$]} \\
+\texttt{P03-s500} $-$ \texttt{B00} & $-2.80$ {\scriptsize [$-5.02$, $-0.84$]}$^{\ast}$ & $-1.18$ {\scriptsize [$-3.49$, $+0.82$]} & $+1.21$ {\scriptsize [$-1.80$, $+5.20$]} & $+1.00$ {\scriptsize [$-6.59$, $+9.12$]} \\
+\texttt{I01-P03-s500} $-$ \texttt{C01} & $-0.94$ {\scriptsize [$-2.14$, $+0.02$]} & $-2.98$ {\scriptsize [$-6.65$, $+0.16$]} & $+0.37$ {\scriptsize [$-2.74$, $+4.46$]} & $-11.17$ {\scriptsize [$-19.34$, $-3.98$]}$^{\ast}$ \\
+\texttt{P10-s500} $-$ \texttt{C04} & $-0.05$ {\scriptsize [$-1.90$, $+1.83$]} & $-2.62$ {\scriptsize [$-6.35$, $+0.92$]} & $+2.75$ {\scriptsize [$-0.56$, $+7.33$]} & $+1.93$ {\scriptsize [$-4.75$, $+9.01$]} \\
+\bottomrule
+\end{tabular}
+\end{table*}

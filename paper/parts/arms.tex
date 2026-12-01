@@ -1,0 +1,76 @@
+% =====================================================================
+% arms.tex -- trained arms with results, and arms that were infeasible or failed.
+% Switches: cleanroom/arms/baseline.py, crr.py, pcm.py (ARMS); comparators as declared there and as reported in
+% results/REPORT.md. Failure reasons: results/REPORT.md ("Failed jobs"), results/SUMMARY.md, results/REPORT.json
+% ("ledger"), results/preflight/fold0-pcm*.json, results/manifests/fold*/receipt.json.
+% =====================================================================
+
+\begin{table*}[!t]
+\centering
+\caption{Trained arms with EP2 results. Every arm starts from the fold's 10k plain-ALP fork, trains 5{,}000
+continuation updates on the same frozen stream unless a stream change is listed, and is scored at 15k. Changes are
+relative to \texttt{B00}; comparators are those against which the arm is reported.}
+\label{tab:arms}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lp{9.9cm}p{4.9cm}@{}}
+\toprule
+Arm & Exact change from \texttt{B00} & Comparator(s) \\
+\midrule
+\texttt{B00} & None: plain CE, occupancy ALP, no auxiliary term, head or stream change. & --- \\ % src: arms/baseline.py:ARMS["B00"]
+\texttt{B01} & Add query-foreground CE $L_\mathrm{FG}$ (labeled and SSL episodes) with \texttt{match25}. & \texttt{B00} \\
+\texttt{B02a} & CE $\to\frac1N\sum(1+(w-1)y_i)e_i$, $w=1.25$; no matching or renormalization. & \texttt{B00}, \texttt{B01} \\
+\texttt{B02b} & As \texttt{B02a} with $w=2.0$. & \texttt{B00}, \texttt{B01} \\
+\texttt{B03} & CE $\to$ focal $\frac1N\sum(1-p_{i,y_i})^2e_i$, live $p$, no class weight. & \texttt{B00} \\
+\texttt{B04a} & CE $\to\sum\omega(y_i)e_i/\sum\omega(y_i)$, $(\omega_\mathrm{BG},\omega_\mathrm{FG})=(0.05,1)$. & \texttt{B00} \\
+\texttt{B06} & CE divided by 2 (number of classes). & \texttt{B00} \\
+\texttt{B07} & Add Dice loss, weight 1. & \texttt{B00} \\
+\texttt{B08a} & Encoder BatchNorm in eval mode (fork running statistics, affine trainable). & \texttt{B00} \\
+\texttt{B08b} & $1\times1$ projection weight frozen. & \texttt{B00} \\
+\texttt{B09} & Continuation SSL episodes from 2D per-plane Felzenszwalb regions, two views of one plane, same patient. & \texttt{B00} \\
+\texttt{B10} & Append the mask-weighted global BG prototype to the local BG bank (training and evaluation). & \texttt{B00} \\
+\texttt{B12a} & Horizontal flip ($p=0.5$) replaces the affine on its view; gamma kept. & \texttt{B00} \\
+\texttt{B12b} & Add elastic field ($\sigma=5$ px, $\times10$ px) to the affine view. & \texttt{B00} \\
+\texttt{B13}$^\dagger$ & 10\% of labeled continuation queries replaced by target-absent planes outside the organ span; plain CE. & \texttt{B00} \\
+\midrule
+\texttt{C01} & CRR head: dynamic gated $3\times3$ kernel, query residual. & \texttt{B00} \\ % src: arms/crr.py
+\texttt{C02} & \texttt{C01} with static (ungated) kernel, no graph conditioning. & \texttt{C01}, \texttt{B00} \\
+\texttt{C03} & \texttt{C01}, support also refined with the same kernel and residual. & \texttt{C01} \\
+\texttt{C04} & \texttt{C03} + Dice. & \texttt{B00}, \texttt{B07}, \texttt{C03} \\
+\texttt{C05} & \texttt{C01} with query replacement (no identity path). & \texttt{C01} \\
+\midrule
+\texttt{P02-s500} & PCM spectral cosine target, live reference, $K=16$, normalized sigmoid + residual, Sinkhorn 500 sweeps, $W=kT$, $\lambda=0.05$. & \texttt{B00}, \texttt{B01}, \texttt{P02s-s500} \\ % src: arms/pcm.py
+\texttt{P02s-s500} & \texttt{P02-s500} with reference columns rolled by $+1$. & \texttt{P02-s500}, \texttt{B00}, \texttt{B01} \\
+\texttt{P03-s500} & \texttt{P02-s500} with FG-loading target $R_{ij}=W_{ij}g_j$. & \texttt{B00}, \texttt{B01}, \texttt{P03s-s500} \\
+\texttt{P03s-s500} & \texttt{P03-s500} with $g$ rolled by $+1$. & \texttt{P03-s500}, \texttt{B00}, \texttt{B01} \\
+\texttt{P04-s500} & \texttt{P02-s500} with the reference detached. & \texttt{P04s-s500}, \texttt{P02-s500}, \texttt{P02s-s500} \\
+\texttt{P04s-s500} & \texttt{P02s-s500} with the reference detached. & \texttt{P04-s500}, \texttt{P02-s500}, \texttt{P02s-s500} \\
+\texttt{P10-s500} & \texttt{P03-s500} on the \texttt{C04} background (support+query CRR + Dice); PCM reads pre-CRR features. & \texttt{C04}, \texttt{P10s-s500}, \texttt{P03-s500}, \texttt{B00} \\
+\texttt{P10s-s500} & \texttt{P10-s500} with $g$ rolled by $+1$. & \texttt{P10-s500}, \texttt{C04} \\
+\midrule
+\texttt{I01-B01} & \texttt{C01} head + $L_\mathrm{FG}$ with \texttt{match25}; Dice off. & \texttt{C01}, \texttt{B01}, \texttt{B00} \\
+\texttt{I01-P03-s500} & \texttt{C01} head + \texttt{P03-s500} PCM term; Dice off. & \texttt{C01}, \texttt{P03-s500}, \texttt{B00} \\
+\bottomrule
+\multicolumn{3}{@{}p{\textwidth}@{}}{\scriptsize $^\dagger$Post hoc and exploratory: defined after held-out outcomes were seen; reported separately and not ranked with the other arms. Interaction contrasts: $\texttt{C04}-\texttt{B07}-\texttt{C03}+\texttt{B00}$; $[\texttt{I01-B01}-\texttt{C01}]-[\texttt{B01}-\texttt{B00}]$; $[\texttt{I01-P03-s500}-\texttt{C01}]-[\texttt{P03-s500}-\texttt{B00}]$.}
+\end{tabular}}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{Declared arms that were infeasible or failed, with the recorded reason. None has a 15k EP2 score, and no
+substitute recipe was run in their place.}
+\label{tab:arms-failed}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lp{4.6cm}p{9.4cm}@{}}
+\toprule
+Arm & Declared change & Recorded outcome \\
+\midrule
+\texttt{B04b} & Reverse alignment, plain CE. & Trained from the fork; stopped mid-run in all 5 folds with \texttt{BankError} (``projected mask has FG mass 0'': the hard predicted query mask used as a support was empty, and the arm has no empty-mask bypass). \\ % src: REPORT.json ledger; models/alp.py:banks
+\texttt{B04c} & Weighted CE + reverse alignment. & Same failure (\texttt{BankError}) in all 5 folds. \\
+\texttt{B05} & Bilinear ALP projection (training and evaluation). & Refused before training: the frozen manifests had invalid draws under the bilinear projection (151, 158, 147, 13 and 119 in folds 0--4), and the run script requires a clean projection check. \\ % src: scripts/run.py:trainer; receipt.json projection_checks
+\texttt{B11} & 10\% labeled queries replaced by target-negative planes inside the organ span. & Design validation of the stream failed (no in-span negative pool for some target and support-patient strata), so no stream manifest was written; the training jobs then failed with \texttt{FileNotFoundError} in all 5 folds. \\ % src: data/streams.py:b11_population (DesignError); SUMMARY.md; REPORT.md
+\texttt{P01}/\texttt{P01s} & Paper-form raw dot-product PCM, printed sigmoid sums, $W=T$, $\lambda=0.5$. & Not trained: in the fold-0 numerical preflight (64 development episodes at the 10k fork), the Sinkhorn gate failed on 53/64 and 23/64 episodes at 50 sweeps and on 64/64 (residual up to 16.0) and 25/64 at 500 sweeps (\texttt{SinkhornError}). \\ % src: results/preflight/fold0-pcm.json, fold0-pcm-s500.json
+\texttt{P02}/\texttt{P02s} & As \texttt{P02-s500}/\texttt{P02s-s500} with 50 sweeps. & Failed at run time with \texttt{SinkhornError} (residual above $10^{-4}$) in all 5 folds, which is terminal for the declared variant; the fold-0 preflight had failed on 35/64 and 37/64 episodes. \\ % src: REPORT.json ledger; fold0-pcm.json
+\texttt{P03}/\texttt{P03s} & As \texttt{P03-s500}/\texttt{P03s-s500} with 50 sweeps. & Same (\texttt{SinkhornError}, all 5 folds); preflight failures 32/64 and 33/64. \\
+\bottomrule
+\end{tabular}}
+\end{table*}

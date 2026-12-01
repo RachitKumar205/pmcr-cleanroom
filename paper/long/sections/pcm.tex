@@ -1,0 +1,152 @@
+\section{PCM's Target Contains No Label}
+\label{sec:pcm}
+
+\subsection{The reference is fixed by the features it supervises}
+\label{sec:analysis}
+In Eq.~\eqref{eq:pmcr-lbe} the reference $\mathcal{W}^r$ is built from the initial SVD prototypes
+$\mathbf{F}^{bs},\mathbf{F}^{bq}$ of Eqs.~1--2, not from the refined ones. Let
+$\mathbf{X}_s\in\mathbb{R}^{N_s\times D}$ hold the support foreground features and
+$\mathbf{X}_q\in\mathbb{R}^{N_q\times D}$ the query features. PCM takes the SVD of their affinity,
+$\mathbf{A}=\mathbf{X}_q\mathbf{X}_s^{\top}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^{\top}$, and forms
+$k$ paired prototypes $\mathbf{P}_s=\mathbf{V}_k^{\top}\mathbf{X}_s$ and
+$\mathbf{P}_q=\mathbf{U}_k^{\top}\mathbf{X}_q$. The raw reference is then
+\begin{equation}
+\mathbf{P}_s\mathbf{P}_q^{\top}
+=\mathbf{V}_k^{\top}\mathbf{A}^{\top}\mathbf{U}_k
+=\mathbf{V}_k^{\top}\mathbf{V}\boldsymbol{\Sigma}\mathbf{U}^{\top}\mathbf{U}_k
+=\boldsymbol{\Sigma}_k .
+\label{eq:diag}
+\end{equation}
+The cosine form used in our implementations divides each row and column by the prototype norms, so it
+is also exactly diagonal:
+\begin{equation}
+\cos(\mathbf{P}_s,\mathbf{P}_q)=\mathbf{D}_s^{-1}\boldsymbol{\Sigma}_k\mathbf{D}_q^{-1}
+=\mathrm{diag}\!\left(\frac{\sigma_m}{\|\mathbf{P}_{s,m}\|\,\|\mathbf{P}_{q,m}\|}\right),
+\label{eq:diagcos}
+\end{equation}
+with $\mathbf{D}_s,\mathbf{D}_q$ the diagonal matrices of prototype norms.
+
+For \emph{every} support--query pair, then, the reference says that support prototype $m$ corresponds to
+query prototype $m$ and to nothing else, with a strength set by the features. This pairing is a
+property of the SVD, not of the images: it holds whether or not the query contains the support's organ,
+and the query mask never enters. The target therefore carries no label-derived information about which
+query regions belong to the class. A label-free target is not wrong in itself, since self-supervised
+training is label-free too, but it cannot tell a correct match from an incorrect one. When the
+reference is not detached, the encoder can also lower the loss by moving $\boldsymbol{\Sigma}_k$.
+
+This analysis makes a testable prediction. Rolling the reference columns by one (a \emph{sham}) changes
+which prototype each one is pulled towards. If the paired target carries useful correspondence, the
+true target should beat its sham once the gradient path through the reference is removed. If it does
+not, the sham should do no worse.
+
+The foreground-loading target (\texttt{P03}) is different: it weights each query mode by its overlap with
+the query mask, so it does use labels. We include it because it was the best PCM variant of the first
+implementation (\texttt{fix-fg-lam005}).
+
+\subsection{Controlled test with sham targets}
+\label{sec:sham}
+Table~\ref{tab:pcm} reports the PCM arms of the main study. These use cosine similarities, normalized
+sigmoid attention with a residual, a plan scaled by $k$, 500 Sinkhorn sweeps, and a fixed weight
+$\lambda=0.05$, a tenth of the paper's $\lambda_1=0.5$ (Section~\ref{sec:m-pcm}). Each true-target arm has a
+sham with identical paths, coefficient and plan rule, which differs only in the rolled reference. The
+sham reference differed from the true one on 94.5--100\% of training steps (Table~\ref{tab:readback}), so
+the shams are active. Equal $\lambda$ is not equal strength, however: at the shared starting state the
+median spectral PCM loss was 11.6 with the live sham reference and 0.58 with the true one, about twenty
+times smaller.
+
+\emph{Spectral target, live reference} (\texttt{P02}). Both arms were far below the baseline:
+\texttt{P02} lost $-10.14\ci{-17.38}{-3.21}$ on the unseen kidney and $-25.97\ci{-29.91}{-22.39}$ on the seen
+organs, and its sham lost $-22.61$ unseen. The seen loss came mainly from the two smaller organs (left
+kidney $-38.43$, spleen $-36.90$, liver $-2.58$; Table~\ref{tab:per_organ}). The true target beat its sham
+on the unseen kidney by $+12.47\ci{+6.24}{+19.26}$ (16 of 19 patients), in every leave-one-fold-out subset
+($+7.3$ to $+14.9$). Because the live sham's loss was about twenty times larger, this gap may reflect a
+stronger auxiliary gradient rather than better correspondence.
+
+\emph{Spectral target, detached reference} (\texttt{P04}). With the reference detached, both arms have
+the same gradient path and the gap disappeared. True minus sham was $-5.92\ci{-15.89}{+2.91}$ on the
+unseen organ and $-4.57\ci{-7.66}{-1.96}$ on the seen organs. The unseen value depends on one fold: it is
+$-42.89$ in fold~2 and $+3.94$ if fold~2 is left out, and 11 of 19 patients favoured the true target, so
+we read it as no difference. On the seen organs the sham was better in every leave-one-fold-out subset.
+Against the baseline, the detached true target lowered seen Dice by $-4.18\ci{-5.91}{-2.62}$ (2 of 19
+patients better), whereas the detached sham did not ($+0.38\ci{-0.94}{+2.09}$); on the unseen organ the
+two gave $-3.04\ci{-7.26}{+0.83}$ and $+2.88\ci{-3.28}{+9.88}$. The change in the true-minus-sham gap
+between the live and detached reference, the interaction $(\texttt{P02}-\texttt{P02s})-(\texttt{P04}-
+\texttt{P04s})$, was $+18.39\ci{+4.55}{+33.90}$ on the unseen organ.
+
+We find no evidence that the paired target helps segmentation once its gradient path is removed, and
+some evidence that it constrains the features in a way that harms the seen organs. One caveat applies to
+the sham logic: because SVD mode indices are arbitrary and the attention stages are trainable, a rolled
+reference is a different but equally learnable target, not one that is semantically wrong. The sham
+controls test whether the specific pairing matters, and in our data it did not help.
+
+\emph{Foreground-loading target} (\texttt{P03}). This variant uses the query mask. It showed no target
+specificity on the unseen organ (true minus sham $-1.02\ci{-5.18}{+2.50}$), and against the baseline it
+gained $+1.00\ci{-6.59}{+9.12}$ unseen while losing $-0.92\ci{-1.87}{-0.04}$ seen. The only organ on which
+the true target beat its sham was the left kidney ($+2.69$; Table~\ref{tab:per_organ}). Putting labels
+into the target removed most of the damage done by the spectral target, but did not add a benefit on the
+unseen organ.
+
+\begin{table*}[t]
+\centering
+\caption{PCM in the main study (Setting~2, EP2, 500 Sinkhorn sweeps, $\lambda=0.05$). Paired Dice
+difference in points, 95\% patient-bootstrap CI, and W/L over 19 query patients. \texttt{s}: sham,
+reference columns rolled by one. The arm suffix \texttt{-s500} is omitted.}
+\label{tab:pcm}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lllll}
+\toprule
+Contrast & Reference & Unseen (right kidney) & Seen organs & Reading \\
+\midrule
+\texttt{P02}$-$\texttt{B00} & spectral, live & $-10.14\ci{-17.38}{-3.21}$ 6/13 & $-25.97\ci{-29.91}{-22.39}$ 0/19 & PCM harms \\
+\texttt{P02s}$-$\texttt{B00} & spectral, live, sham & $-22.61\ci{-29.88}{-15.12}$ 1/18 & $-21.79\ci{-26.86}{-16.76}$ 1/18 & sham harms more \\
+\texttt{P02}$-$\texttt{P02s} & spectral, live & $+12.47\ci{+6.24}{+19.26}$ 16/3 & $-4.18\ci{-8.07}{-0.66}$ 5/14 & sham loss $\approx20\times$ \\
+\texttt{P04}$-$\texttt{B00} & spectral, detached & $-3.04\ci{-7.26}{+0.83}$ 10/9 & $-4.18\ci{-5.91}{-2.62}$ 2/17 & harms seen \\
+\texttt{P04s}$-$\texttt{B00} & spectral, detached, sham & $+2.88\ci{-3.28}{+9.88}$ 7/12 & $+0.38\ci{-0.94}{+2.09}$ 8/11 & no effect \\
+\texttt{P04}$-$\texttt{P04s} & spectral, detached & $-5.92\ci{-15.89}{+2.91}$ 11/8 & $-4.57\ci{-7.66}{-1.96}$ 5/14 & no true advantage \\
+Interaction$^{a}$ & live vs detached & $+18.39\ci{+4.55}{+33.90}$ 11/8 & $+0.38\ci{-3.09}{+4.17}$ 9/10 & \\
+\texttt{P03}$-$\texttt{P03s} & FG loading & $-1.02\ci{-5.18}{+2.50}$ 10/9 & $+1.48\ci{-0.32}{+3.31}$ 13/6 & no specificity \\
+\texttt{P03}$-$\texttt{B00} & FG loading & $+1.00\ci{-6.59}{+9.12}$ 7/12 & $-0.92\ci{-1.87}{-0.04}$ 5/14 & no gain \\
+\midrule
+\texttt{I01-P03}$-$\texttt{C01} & FG loading on \texttt{C01} & $-11.17\ci{-19.34}{-3.98}$ 4/15 & $-1.18\ci{-2.65}{+0.20}$ 6/13 & harms \texttt{C01} \\
+Interaction$^{b}$ & & $-12.18\ci{-21.72}{-4.16}$ 9/10 & $-0.26\ci{-1.70}{+1.02}$ 8/11 & \\
+\texttt{P10}$-$\texttt{C04} & FG loading on \texttt{C04} & $+1.93\ci{-4.75}{+9.01}$ 9/10 & $+0.03\ci{-1.81}{+1.96}$ 9/10 & no gain \\
+\texttt{P10}$-$\texttt{P10s} & FG loading on \texttt{C04} & $+2.10\ci{-0.82}{+5.50}$ 11/8 & $+1.02\ci{-0.19}{+2.23}$ 12/7 & no specificity \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize $^{a}$\,$(\texttt{P02}-\texttt{P02s})-(\texttt{P04}-\texttt{P04s})$.
+$^{b}$\,$[(\texttt{I01-P03})-\texttt{C01}]-[\texttt{P03}-\texttt{B00}]$.}\\
+\end{tabular}
+\end{table*}
+
+\subsection{PCM added to query refinement}
+\label{sec:interfere}
+PMCR's claim concerns PCM \emph{on top of} CRR. We added PCM to our refinements only in its
+label-informed form (\texttt{P03}); the spectral form was not combined with CRR. Added to the query
+residual refinement (\texttt{I01-P03}, built on \texttt{C01}), it lowered unseen Dice by
+$-11.17\ci{-19.34}{-3.98}$ with 15 of 19 patients worse, mostly in folds~1 and~4 ($-28.01$ and
+$-23.32$; fold~2 was $+2.76$); it stayed negative in every leave-one-fold-out subset ($-6.7$ to $-14.9$).
+Added to the support-and-query refinement with Dice (\texttt{P10} on \texttt{C04}), it had no detectable
+effect ($+1.93\ci{-4.75}{+9.01}$) and did not beat its sham. We found no configuration in which PCM added a
+target-specific benefit.
+
+\subsection{Frozen diagnostics of the trained PCM model}
+\label{sec:pcm-diag}
+Two frozen diagnostics of the trained \texttt{P02} model, on 320 episodes from the training stream
+(Appendix~\ref{app:diag}), are reported for completeness; neither is a strong test. \texttt{PM03}
+compared the paired SVD basis with a basis computed from the support alone. At rank~16 the affinity was
+reconstructed almost exactly (retained energy at least 0.99997 in all 306 episodes where it was
+recorded), so the two bases were nearly the same matrix and the diagnostic cannot distinguish them; the
+foreground-versus-background AUCs were accordingly close (0.762 raw, 0.760 paired, 0.767 support-only).
+\texttt{PM12} compared the trained prediction $\hat{W}$ with the true, shifted and constant references. Its
+error against the true reference was lower than against shifted ones (mean difference $-1.27$), but on
+more than half of the episodes $\hat{W}$ was closer to a constant matrix of equal norm than to the true
+reference (median difference $+0.26$). Without an untrained control, neither result bears on whether the
+target carries correspondence.
+
+\subsection{Scope of the claim}
+Equations~\eqref{eq:diag} and~\eqref{eq:diagcos} concern PCM's reference, not optimal transport as a tool
+for correspondence. A transport-based loss whose target uses labels is not covered by this argument, and
+we trained only three of the PCM variants we defined, at one weight. What we can say is that the PCM
+target, as formulated, contains no label-derived correspondence; that in matched experiments its
+advantage over a mismatched target disappeared once its gradient path was removed; and that in two
+independent implementations PCM did not improve the unseen organ.

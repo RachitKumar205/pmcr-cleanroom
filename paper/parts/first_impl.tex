@@ -1,0 +1,474 @@
+% 'event' = queue-monitor DONE notification; 'tool' = tool output (results.json grep or summary script).
+\subsection{The first implementation}
+\label{sec:fi-impl}
+Before the controlled study we wrote a first PyTorch reimplementation of PMCR. It contains the
+encoder (COCO-pretrained DeepLabV3 ResNet-101, $32\times32$ features), the ALP classifier, PCM
+(SVD prototype initialization, sigmoid attention, Sinkhorn matching, $\mathcal{L}_{be}$), CRR
+(masked SLIC centroids, class memory, relation graph, kernel attention) and the three-term loss.
+Where the paper leaves a choice open, this implementation made the following choices: the sigmoid
+attention weights are divided by their sum over the keys and a residual is added; $\mathbf{M}_b$ and
+the Eq.~(9) reference $\mathbf{W}_r$ are cosine similarities; the transport plan is multiplied by the
+number of prototypes $k$ before entering $\mathcal{L}_{be}$; the Sinkhorn marginals are
+$(s+1)/\sum(s+1)$; Sinkhorn runs 50 iterations with $\mu=0.1$; support masks are projected
+bilinearly to the feature grid; and the total gradient norm is clipped at 10. Every one of these
+choices is a configuration switch, which is what the stage ladder of Section~\ref{sec:fi-ladder}
+varies.
+
+Table~\ref{tab:fi-protocol} lists how its protocol differs from the main study. The most
+consequential differences are the evaluation protocol and the training schedule. The first
+implementation used the chunked protocol of SSL-ALPNet and PMCR (three chunks, $P=3$): only
+organ-positive query slices, located with the query label, are predicted, so false positives on
+organ-free slices are never counted. Most runs used a single support scan (the first scan of the
+test fold) and scored the other three scans of that fold; the three-seed benchmark block
+(Section~\ref{sec:fi-bench}) used every test scan as the support in turn
+(\texttt{test.support\_idx=all}). Every model was trained from COCO initialization for 15{,}000
+iterations (the length set for every job, confirmed by the training logs; shorter than the 100{,}000 iterations of SSL-ALPNet's schedule \cite{ouyang2020ssl}), not from
+a shared ALP checkpoint. Unless a seed is named, a run used the default seed 2024 and is a
+\emph{single seed}. Most blocks are \emph{single fold} (fold~0).
+
+\begin{table*}[t]
+\centering
+\caption{Protocol of the first implementation against the main study.}
+\label{tab:fi-protocol}
+\small
+\begin{tabular}{p{0.16\textwidth}p{0.40\textwidth}p{0.36\textwidth}}
+\toprule
+Item & First implementation & Main study \\
+\midrule
+Folds & Sorted scan IDs split into 5 contiguous folds of 4 scans (\texttt{split\_folds}); 16 training scans per fold & 5 patients held out per fold: 1 support, 4 queries; 19 distinct query patients \\
+Held-out organ & Each of the four organs in turn (\texttt{data.test\_classes=[c]}) & Right kidney only; liver, L kidney, spleen are seen \\
+Setting 1 & Held-out organ is background in labelled episodes; superpixel (SSL) episodes may come from any training slice & Not used \\
+Setting 2 & Every training slice containing the held-out organ is removed from both labelled and SSL pools & Same rule, right kidney \\
+SSL episodes & 2D Felzenszwalb superpixel, two augmentations of the same slice, $p=0.5$ & 3D supervoxels on adjacent slices, $p=0.5$ \\
+Training & From COCO initialization, 15{,}000 iterations per run; SGD $10^{-3}$, $\times0.95$ per 1000, momentum 0.9, wd $5\times10^{-4}$, clip 10; $\lambda_1=0.5$, $\lambda_2=1$ & 10{,}000 shared ALP updates, then 5{,}000 per arm on an identical episode stream \\
+Evaluation & Chunked, $P=3$; organ-positive query slices only; 3D Dice on the $256\times256$ grid & EP2: one support slice for every query slice; whole volume at native resolution \\
+Support & First scan of the test fold (\texttt{support\_idx=0}), 3 queries; bench block: each of the 4 scans in turn & Numerically last held-out patient \\
+Seeds & Default 2024 (one run); bench and continuation blocks: seeds 0, 1, 2 & One training seed \\
+\bottomrule
+\end{tabular}
+% Sources: pmcr/data/volumes.py (split_folds), pmcr/data/episodes.py (settings, SSL), pmcr/config.py (defaults),
+% pmcr/eval/protocol.py (chunks, support_sets), deploy/server/make_jobs.py (--iters 15000, BENCH_COMMON);
+% main-study column from paper/main.tex Sec. Experimental Protocol.
+\end{table*}
+
+\subsection{Full PMCR against its baseline}
+\label{sec:fi-cv}
+The baseline is the same model with PCM, CRR and the Dice loss switched off (SSL-ALPNet trained
+with mixed SSL and labelled episodes). We paired full PMCR with this baseline in every fold--organ cell
+for which both results were recorded (single seed each). In Setting~1, all 20 cells are paired;
+PMCR scored lower in 19 of 20 (mean 45.2 against 69.7). In Setting~2,
+all 20 cells are paired; PMCR scored lower in 16 of 20 (mean 47.8 against
+57.5). Table~\ref{tab:fi-cv} gives the per-organ means and Table~\ref{tab:fi-cells} every cell.
+PMCR was higher only in Setting-1 fold-3 liver and Setting-2 fold-1 liver, fold-1 spleen, fold-4 right kidney and fold-4 left kidney.
+% Setting means/counts computed from the per-cell values of Table tab:fi-cells (sources there).
+
+\begin{table}[t]
+\centering
+\caption{First implementation, chunked protocol, single seed per cell: mean Dice (\%) of full PMCR and its baseline over the folds where both runs were recorded.}
+\label{tab:fi-cv}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\toprule
+Setting & Organ & Cells & Baseline & PMCR & PMCR lower \\
+\midrule
+1 & Liver & 5 & 74.7 & 67.7 & 4/5 \\ % folds f0,f1,f2,f3,f4; per-cell sources in tab:fi-cells
+1 & R kidney & 5 & 77.6 & 32.5 & 5/5 \\ % folds f0,f1,f2,f3,f4; per-cell sources in tab:fi-cells
+1 & L kidney & 5 & 64.2 & 38.4 & 5/5 \\ % folds f0,f1,f2,f3,f4; per-cell sources in tab:fi-cells
+1 & Spleen & 5 & 62.1 & 42.2 & 5/5 \\ % folds f0,f1,f2,f3,f4; per-cell sources in tab:fi-cells
+1 & All & 20 & 69.7 & 45.2 & 19/20 \\ % mean over the paired cells above
+\midrule
+2 & Liver & 5 & 60.9 & 51.5 & 4/5 \\ % folds f0,f1,f2,f3,f4; per-cell sources in tab:fi-cells
+2 & R kidney & 5 & 59.5 & 43.5 & 4/5 \\ % folds f0,f1,f2,f3,f4; per-cell sources in tab:fi-cells
+2 & L kidney & 5 & 56.8 & 49.5 & 4/5 \\ % folds f0,f1,f2; per-cell sources in tab:fi-cells
+2 & Spleen & 5 & 52.9 & 46.5 & 4/5 \\ % folds f0,f1,f2,f3,f4; per-cell sources in tab:fi-cells
+2 & All & 20 & 57.5 & 47.8 & 16/20 \\ % mean over the paired cells above
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{First implementation, every fold--organ cell: Dice (\%) of the baseline / full PMCR. Chunked protocol, one support scan, single seed (2024), 15{,}000 iterations.}
+\label{tab:fi-cells}
+\small
+\begin{tabular}{llccccc}
+\toprule
+Setting & Organ & Fold 0 & Fold 1 & Fold 2 & Fold 3 & Fold 4 \\
+\midrule
+1 & Liver & 76.7 / 67.0 & 68.2 / 59.9 & 78.7 / 74.2 & 73.1 / 73.3 & 76.9 / 63.8 \\
+1 & R kidney & 83.9 / 21.6 & 78.1 / 74.4 & 74.0 / 47.4 & 80.8 / 13.1 & 71.5 / 5.9 \\
+1 & L kidney & 62.7 / 37.3 & 68.2 / 31.2 & 71.4 / 44.3 & 66.7 / 56.7 & 51.8 / 22.8 \\
+1 & Spleen & 50.1 / 38.4 & 37.1 / 32.3 & 78.4 / 57.6 & 70.8 / 44.1 & 73.9 / 38.8 \\
+\midrule
+2 & Liver & 63.3 / 48.7 & 46.6 / 46.7 & 65.9 / 50.5 & 63.6 / 51.3 & 65.0 / 60.5 \\
+2 & R kidney & 74.5 / 54.1 & 65.1 / 42.5 & 57.5 / 32.8 & 76.8 / 57.8 & 23.7 / 30.3 \\
+2 & L kidney & 62.0 / 52.2 & 61.6 / 53.0 & 62.1 / 39.8 & 57.4 / 47.6 & 40.8 / 54.8 \\
+2 & Spleen & 42.9 / 33.7 & 12.2 / 17.3 & 72.2 / 70.4 & 71.8 / 64.0 & 65.6 / 47.2 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Component ablation on fold 0}
+\label{sec:fi-abl}
+Table~\ref{tab:fi-ablation} gives the arms of the paper's Tables~V and~VI on fold~0 of Setting~1,
+one run each (\emph{single seed, single fold}). The no-SSL right-kidney run has no recorded result.
+Adding PCM to CRR without the Dice loss (\texttt{crr-pcm} against \texttt{crr}) lowered Dice on all
+four organs (-13.6, -52.4,
+-40.7 and -23.1 points for liver, right kidney,
+left kidney and spleen), and adding it to CRR with Dice (\texttt{pmcr} against \texttt{crr-dice})
+lowered Dice on all four as well (-6.1, -64.5,
+-38.1, -22.8).
+% Differences computed from the values in tab:fi-ablation (sources there).
+\begin{table}[t]
+\centering
+\caption{First implementation, Setting 1, fold 0, single seed: Dice (\%) of the Table V/VI ablation arms. Chunked protocol, one support scan.}
+\label{tab:fi-ablation}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Arm & Liver & R kid. & L kid. & Spleen \\
+\midrule
+\texttt{nossl} & 55.9 & -- & 37.3 & 37.3 \\
+\texttt{baseline} & 76.7 & 83.9 & 62.7 & 50.1 \\
+\texttt{crr} & 80.6 & 83.4 & 68.2 & 61.4 \\
+\texttt{crr-dice} & 73.1 & 86.0 & 75.4 & 61.2 \\
+\texttt{crr-pcm} & 67.0 & 31.0 & 27.5 & 38.4 \\
+\texttt{pmcr} & 67.0 & 21.6 & 37.3 & 38.4 \\
+\bottomrule
+\end{tabular}
+\\[2pt]{\footnotesize \texttt{nossl}: No SSL: labelled episodes only; PCM, CRR, Dice off; \texttt{baseline}: SSL-ALPNet (mixed episodes); PCM, CRR, Dice off; \texttt{crr}: + CRR (PCM and Dice off); \texttt{crr-dice}: + CRR + Dice (PCM off); \texttt{crr-pcm}: + CRR + PCM (Dice off); \texttt{pmcr}: + CRR + PCM + Dice (full PMCR)}
+\end{table}
+
+\subsection{Three-seed benchmark block on fold 0}
+\label{sec:fi-bench}
+On fold~0 of Setting~1 we trained eleven arms on the right kidney and the liver with seeds 0, 1 and 2,
+deterministic kernels, and every test scan used as the support in turn (Table~\ref{tab:fi-bench}).
+This is a \emph{single fold}; the paired contrasts in Table~\ref{tab:fi-bench-paired} pool 4 query
+scans $\times$ 3 seeds ($n=12$), with a bootstrap over query scans. Paper PCM collapsed the right kidney
+whether it was added to ALP alone (mean 8.0 against 84.0) or to the Dice model, and lowered
+liver Dice in both places. Adding CRR to the Dice model raised right-kidney Dice and slightly lowered
+liver Dice. On held-out folds 1--4 (seed 0 only, 16 query scans per organ), \texttt{alp-pcm} against
+\texttt{alp} gave 8.1 against 79.1 on the right kidney ($-71.0$ points, W/L 0/16) and 32.8 against
+75.2 on the liver ($-42.4$, W/L 0/16).
+\begin{table*}[t]
+\centering
+\caption{First implementation, Setting 1, fold 0, seeds 0/1/2: Dice (\%) of the held-out organ, chunked protocol with every test scan used as the support in turn (\texttt{support\_idx=all}), 15{,}000 iterations.}
+\label{tab:fi-bench}
+\small
+\begin{tabular}{llcccc}
+\toprule
+Arm & Definition & R kidney s0/s1/s2 & Mean & Liver s0/s1/s2 & Mean \\
+\midrule
+\texttt{alp} & SSL-ALPNet recipe (PCM, CRR, Dice off) & 78.2 / 87.9 / 86.0 & 84.0 & 77.8 / 80.1 / 76.1 & 78.0 \\
+\texttt{alp-fgce} & \texttt{alp} + foreground CE, gradient-matched weight & 84.6 / 82.2 / 80.0 & 82.3 & 75.9 / 78.5 / 77.2 & 77.2 \\
+\texttt{alp-pcm} & \texttt{alp} + paper PCM & 4.8 / 10.2 / 9.1 & 8.0 & 50.3 / 27.5 / 50.1 & 42.6 \\
+\texttt{alp-pcm-sham} & \texttt{alp-pcm} with the reference rolled by one prototype & 13.5 / 12.2 / 19.2 & 15.0 & 32.8 / 33.3 / 29.0 & 31.7 \\
+\texttt{alp-pcm-fg} & \texttt{alp} + foreground-share PCM target, $\lambda_1=0.05$ & 85.1 / 75.8 / 83.4 & 81.4 & 80.0 / 80.6 / 76.5 & 79.0 \\
+\texttt{dice} & \texttt{alp} + Dice loss & 86.9 / 81.2 / 74.6 & 80.9 & 80.1 / 78.7 / 79.0 & 79.3 \\
+\texttt{dice-pcm} & \texttt{dice} + paper PCM & 17.8 / 11.3 / 7.2 & 12.1 & 20.8 / 45.9 / 26.0 & 30.9 \\
+\texttt{crr-dice} & \texttt{dice} + CRR (PMCR without PCM) & 86.9 / 85.3 / 88.1 & 86.8 & 77.6 / 79.1 / 77.8 & 78.2 \\
+\texttt{pmcr} & full PMCR & 36.9 / 30.1 / 46.9 & 38.0 & 70.7 / 63.4 / 68.9 & 67.7 \\
+\texttt{pmcr-sham} & \texttt{pmcr} with the shifted reference & 26.3 / 32.6 / 30.3 & 29.7 & 75.7 / 69.6 / 72.4 & 72.6 \\
+\texttt{crr-dice-fgce} & \texttt{crr-dice} + matched foreground CE & 86.4 / 87.3 / 88.2 & 87.3 & 76.6 / 79.3 / 77.1 & 77.7 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{Fold-0 benchmark block: paired Dice difference (points) over 4 query scans $\times$ 3 seeds ($n=12$), bootstrap 95\% CI over query scans, and wins/losses. Single fold.}
+\label{tab:fi-bench-paired}
+\setlength{\tabcolsep}{2pt}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Contrast & R kidney & W/L & Liver & W/L \\
+\midrule
+\texttt{alp-pcm} $-$ \texttt{alp} & $-76.0$ {\tiny $[-79.5, -72.5]$} & 0/12 & $-35.4$ {\tiny $[-41.4, -31.8]$} & 0/12 \\
+\texttt{alp-pcm} $-$ \texttt{alp-pcm-sham} & $-7.0$ {\tiny $[-7.7, -6.2]$} & 0/12 & $+11.0$ {\tiny $[+8.0, +15.3]$} & 8/4 \\
+\texttt{alp-pcm-fg} $-$ \texttt{alp} & $-2.6$ {\tiny $[-5.0, -0.3]$} & 5/7 & $+1.0$ {\tiny $[-0.7, +3.3]$} & 7/5 \\
+\texttt{alp-fgce} $-$ \texttt{alp} & $-1.8$ {\tiny $[-4.1, +0.3]$} & 3/9 & $-0.8$ {\tiny $[-1.3, -0.1]$} & 2/10 \\
+\texttt{alp-pcm-fg} $-$ \texttt{alp-fgce} & $-0.8$ {\tiny $[-1.0, -0.6]$} & 7/5 & $+1.9$ {\tiny $[+0.4, +3.5]$} & 7/5 \\
+\texttt{dice-pcm} $-$ \texttt{dice} & $-68.8$ {\tiny $[-72.1, -65.5]$} & 0/12 & $-48.4$ {\tiny $[-50.0, -46.8]$} & 0/12 \\
+\texttt{crr-dice} $-$ \texttt{dice} & $+5.9$ {\tiny $[+3.2, +8.3]$} & 10/2 & $-1.1$ {\tiny $[-1.9, -0.2]$} & 2/10 \\
+\texttt{pmcr} $-$ \texttt{crr-dice} & $-48.8$ {\tiny $[-50.6, -46.9]$} & 0/12 & $-10.5$ {\tiny $[-16.6, -5.8]$} & 0/12 \\
+\texttt{pmcr} $-$ \texttt{pmcr-sham} & $+8.3$ {\tiny $[+4.0, +12.5]$} & 9/3 & $-4.9$ {\tiny $[-11.2, +0.0]$} & 4/8 \\
+\texttt{crr-dice-fgce} $-$ \texttt{crr-dice} & $+0.5$ {\tiny $[+0.4, +0.7]$} & 8/4 & $-0.5$ {\tiny $[-1.2, +0.2]$} & 4/8 \\
+\texttt{pmcr} $-$ \texttt{dice-pcm} & $+25.8$ {\tiny $[+22.4, +29.6]$} & 12/0 & $+36.8$ {\tiny $[+30.6, +40.5]$} & 12/0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{PCM stage ladders}
+\label{sec:fi-ladder}
+Each ladder arm is full PMCR with exactly one PCM choice replaced (Table~\ref{tab:fi-arms}),
+trained on fold~0 of Setting~1 for the right kidney (largest PCM drop in the ablation) and the liver
+(smallest), one run each (\emph{single seed, single fold}), with one support scan. The controls are
+the baseline, \texttt{crr-dice} (PMCR without PCM), \texttt{pmcr} and \texttt{fix-fg-lam005}.
+Ladder~1 (Tables~\ref{tab:fi-ladder-rk} and~\ref{tab:fi-ladder-liver}) logged gradient diagnostics
+every 50 iterations. On the right kidney, no single-stage replacement reached \texttt{crr-dice}
+(86.0) except \texttt{st5-detach-shift} (86.8); on the
+liver it was the highest ladder arm (80.1), above \texttt{crr-dice}
+(73.1) and the baseline (76.7), and \texttt{st3-nojoint}
+(77.8) also exceeded both. \texttt{st0-paper} and \texttt{pmcr}
+share the training configuration and differ only in diagnostic logging, yet gave 53.2 and
+21.6 on the right kidney and 74.8 and 67.0 on the liver.
+Ladder~2 (Table~\ref{tab:fi-ladder2}) added four PCM arms, trained without diagnostics.
+\begin{table*}[t]
+\centering
+\caption{PCM stage-ladder arms (each is full PMCR with one switch changed; configuration keys under \texttt{model.pcm}).}
+\label{tab:fi-arms}
+\small
+\begin{tabular}{lp{0.66\textwidth}}
+\toprule
+Arm & Change \\
+\midrule
+\texttt{st0-paper} & Paper PMCR re-run with gradient diagnostics logged (repeat of \texttt{pmcr}) \\
+\texttt{st1-map} & Stage 1: mean-pooled prototypes instead of SVD (\texttt{proto\_init=map}) \\
+\texttt{st1-random} & Stage 1: random orthonormal bases of the same rank (\texttt{proto\_init=random}) \\
+\texttt{st1-s8} & Stage 1: $S=8$ prototypes \\
+\texttt{st1-s32} & Stage 1: $S=32$ prototypes \\
+\texttt{st1-fullrank} & Stage 1: $S=1024$, every available singular mode kept \\
+\texttt{st2-nowithin} & Stage 2: Eq.~(3)--(4) skipped (\texttt{attn\_within=false}) \\
+\texttt{st2-sumattn} & Stage 2: literal sigmoid sum, no division by key count \\
+\texttt{st2-literal} & Stage 2: literal sigmoid sum and no residual (Eq.~(3)--(5) as printed) \\
+\texttt{st2-supportonly} & Stage 2: Eq.~(3) only (support side) \\
+\texttt{st2-queryonly} & Stage 2: Eq.~(4) only (query side) \\
+\texttt{st3-selfjoint} & Stage 3: Eq.~(5) within each image only (no support--query messages) \\
+\texttt{st3-nojoint} & Stage 3: Eq.~(5) skipped \\
+\texttt{st4-product} & Stage 4: plan $\mathbf{u}\mathbf{v}^\top$ (same marginals, cost ignored) \\
+\texttt{st4-uniform} & Stage 4: uniform plan $1/k^2$ \\
+\texttt{st4-converged} & Stage 4: 500 Sinkhorn iterations \\
+\texttt{st4-unitmass} & Stage 4: plan not multiplied by $k$ (Eq.~(8) as printed) \\
+\texttt{st4-uniformmarg} & Stage 4: uniform marginals $1/k$, same solver and cost \\
+\texttt{st5-detach} & Stage 5: no gradient through the Eq.~(9) reference \\
+\texttt{st5-shift} & Stage 5: reference rolled by one prototype (sham target) \\
+\texttt{st5-detach-shift} & Stage 5: detached and rolled reference \\
+\texttt{st5-rawdot} & Stage 5: raw dot products for $\mathbf{M}_b$ and $\mathbf{W}_r$ \\
+\texttt{st9-printed} & All printed-equation choices at once: literal attention, unit-mass plan, dot products, 500 Sinkhorn iterations \\
+\midrule
+\texttt{fix-fg} & PCM reference replaced by plan $\times$ foreground share of each query prototype (detached) \\
+\texttt{fix-lam005} & $\lambda_1=0.05$ instead of 0.5 \\
+\texttt{fix-warm} & $\lambda_1$ ramped linearly from 0 over 5{,}000 iterations \\
+\texttt{fix-beclip} & gradient of $\lambda_1\mathcal{L}_{be}$ clipped to norm 1 on its own \\
+\texttt{fix-fg-beclip}, \texttt{fix-fg-lam005} & combinations of the above \\
+\bottomrule
+\end{tabular}
+% definitions: deploy/server/make_jobs.py (PCM_STAGES, LADDER2, PCM_FIXES) and pmcr/models/pcm.py, pmcr/config.py, train.py
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{PCM stage ladder~1, right kidney: Setting 1, fold 0, single seed (2024), 15{,}000 iterations, one support scan (query scans 2/3/5). Diagnostics are means over iterations 12k--15k unless marked @1k. ref\_diag: mean $\cos(\mathbf{F}_{bs,i},\mathbf{F}_{bq,i})$, the diagonal of the Eq.~(9) reference; gn\_pred / gn\_ref: encoder-gradient norm of $\lambda_1\mathcal{L}_{be}$ through the prediction path (reference detached) / reference path (prediction detached); cos\_ref: cosine of the reference-path gradient with the gradient of the other losses; be\_share: $\|g_{be}\|/(\|g_{be}\|+\|g_{rest}\|)$; plan\_ent: plan entropy$/\log k^2$; clipped: fraction of updates with total gradient norm above 10.}
+\label{tab:fi-ladder-rk}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccccccccc}
+\toprule
+Arm & Dice & IoU & Per-scan Dice & ref\_diag@1k & ref\_diag & gn\_pred & gn\_ref & cos\_ref & be\_share & plan\_ent & clipped \\
+\midrule
+\texttt{baseline} & 83.9 & 72.3 & 0.835/0.827/0.857 & -- & -- & -- & -- & -- & -- & -- & -- \\
+\texttt{crr-dice} & 86.0 & 75.5 & 0.846/0.846/0.888 & -- & -- & -- & -- & -- & -- & -- & -- \\
+\texttt{pmcr} & 21.6 & 12.9 & 0.322/0.000/0.325 & -- & -- & -- & -- & -- & -- & -- & -- \\
+\texttt{fix-fg-lam005} & 86.9 & 76.9 & 0.838/0.867/0.901 & -- & -- & -- & -- & -- & -- & -- & -- \\
+\midrule
+\texttt{st0-paper} & 53.2 & 36.2 & 0.566/0.522/0.506 & 0.103 & 0.0165 & 0.079 & 0.152 & -0.022 & 0.163 & 0.957 & 0.02 \\
+\texttt{st1-map} & 39.5 & 24.6 & 0.353/0.387/0.444 & 0.033 & 0.0129 & 41.868 & 1659.562 & 0.062 & 0.202 & 1.000 & 0.06 \\
+\texttt{st1-random} & 48.5 & 32.3 & 0.396/0.558/0.502 & -0.000 & 0.0000 & 0.097 & 0.750 & 0.017 & 0.168 & 0.899 & 0.03 \\
+\texttt{st1-s8} & 66.4 & 49.9 & 0.644/0.722/0.627 & 0.190 & 0.0225 & 1.092 & 3.017 & -0.008 & 0.146 & 0.934 & 0.02 \\
+\texttt{st1-s32} & 65.2 & 48.5 & 0.698/0.588/0.669 & 0.070 & 0.0116 & 0.788 & 7.631 & -0.011 & 0.118 & 0.943 & 0.04 \\
+\texttt{st2-nowithin} & 60.4 & 43.3 & 0.639/0.581/0.591 & 0.156 & 0.0149 & 0.033 & 0.079 & 0.031 & 0.076 & 0.936 & 0.03 \\
+\texttt{st2-sumattn} & 12.0 & 6.4 & 0.142/0.072/0.147 & 0.072 & 0.0126 & 0.037 & 3.668 & 0.038 & 0.126 & 0.935 & 0.04 \\
+\texttt{st2-literal} & 18.7 & 10.3 & 0.141/0.196/0.224 & 0.067 & 0.0094 & 0.463 & 0.315 & -0.027 & 0.097 & 0.940 & 0.02 \\
+\texttt{st3-selfjoint} & 72.0 & 56.3 & 0.732/0.727/0.701 & 0.158 & 0.0167 & 0.064 & 0.329 & -0.005 & 0.100 & 0.959 & 0.02 \\
+\texttt{st3-nojoint} & 51.0 & 35.4 & 0.522/0.675/0.332 & 0.271 & 0.0189 & 0.043 & 0.189 & 0.018 & 0.125 & 0.957 & 0.01 \\
+\texttt{st4-product} & 34.2 & 20.8 & 0.272/0.335/0.417 & 0.069 & 0.0117 & 0.359 & 1.263 & 0.023 & 0.109 & 0.952 & 0.02 \\
+\texttt{st4-uniform} & 19.0 & 10.7 & 0.099/0.252/0.220 & 0.060 & 0.0134 & 0.047 & 0.331 & 0.051 & 0.109 & 0.979 & 0.04 \\
+\texttt{st4-converged} & 32.0 & 20.5 & 0.321/0.095/0.545 & 0.097 & 0.0134 & 1.294 & 3.748 & 0.033 & 0.105 & 0.945 & 0.03 \\
+\texttt{st4-unitmass} & 21.4 & 12.0 & 0.173/0.240/0.229 & 0.059 & 0.0131 & 0.020 & 1.014 & 0.015 & 0.100 & 0.926 & 0.04 \\
+\texttt{st5-detach} & 47.7 & 31.4 & 0.427/0.526/0.479 & 0.621 & 0.7469 & 2.781 & 0.000 & 0.000 & 0.673 & 0.842 & 0.02 \\
+\texttt{st5-shift} & 18.2 & 10.0 & 0.154/0.203/0.189 & 0.001 & 0.0003 & 7.322 & 20.979 & 0.039 & 0.161 & 0.936 & 0.04 \\
+\texttt{st5-detach-shift} & 86.8 & 76.7 & 0.872/0.846/0.886 & 0.006 & 0.0021 & 0.128 & 0.000 & 0.000 & 0.116 & 0.957 & 0.00 \\
+\texttt{st5-rawdot} & 32.4 & 26.1 & 0.000/0.826/0.147 & 0.068 & 0.0107 & 0.031 & 0.095 & -0.046 & 0.063 & 0.960 & 0.01 \\
+\texttt{st9-printed} & 70.6 & 54.7 & 0.657/0.712/0.749 & 0.029 & 0.0088 & 0.032 & 0.083 & -0.019 & 0.066 & 0.965 & 0.01 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{PCM stage ladder~1, liver: Setting 1, fold 0, single seed (2024), 15{,}000 iterations, one support scan (query scans 2/3/5). Diagnostics are means over iterations 12k--15k unless marked @1k. ref\_diag: mean $\cos(\mathbf{F}_{bs,i},\mathbf{F}_{bq,i})$, the diagonal of the Eq.~(9) reference; gn\_pred / gn\_ref: encoder-gradient norm of $\lambda_1\mathcal{L}_{be}$ through the prediction path (reference detached) / reference path (prediction detached); cos\_ref: cosine of the reference-path gradient with the gradient of the other losses; be\_share: $\|g_{be}\|/(\|g_{be}\|+\|g_{rest}\|)$; plan\_ent: plan entropy$/\log k^2$; clipped: fraction of updates with total gradient norm above 10.}
+\label{tab:fi-ladder-liver}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccccccccc}
+\toprule
+Arm & Dice & IoU & Per-scan Dice & ref\_diag@1k & ref\_diag & gn\_pred & gn\_ref & cos\_ref & be\_share & plan\_ent & clipped \\
+\midrule
+\texttt{baseline} & 76.7 & 62.3 & 0.798/0.768/0.735 & -- & -- & -- & -- & -- & -- & -- & -- \\
+\texttt{crr-dice} & 73.1 & 58.2 & 0.821/0.634/0.739 & -- & -- & -- & -- & -- & -- & -- & -- \\
+\texttt{pmcr} & 67.0 & 51.8 & 0.793/0.730/0.489 & -- & -- & -- & -- & -- & -- & -- & -- \\
+\texttt{fix-fg-lam005} & 80.8 & 67.8 & 0.826/0.808/0.792 & -- & -- & -- & -- & -- & -- & -- & -- \\
+\midrule
+\texttt{st0-paper} & 74.8 & 59.9 & 0.797/0.760/0.687 & 0.110 & 0.0128 & 0.345 & 1.405 & 0.037 & 0.140 & 0.943 & 0.02 \\
+\texttt{st1-map} & 72.8 & 57.6 & 0.766/0.773/0.645 & 0.027 & 0.0095 & 0.151 & 0.992 & 0.005 & 0.209 & 1.000 & 0.02 \\
+\texttt{st1-random} & 70.4 & 54.6 & 0.757/0.716/0.640 & 0.001 & -0.0000 & 0.076 & 0.208 & 0.027 & 0.139 & 0.899 & 0.02 \\
+\texttt{st1-s8} & 73.9 & 59.3 & 0.805/0.787/0.626 & 0.169 & 0.0221 & 0.058 & 0.214 & 0.019 & 0.130 & 0.947 & 0.02 \\
+\texttt{st1-s32} & 68.7 & 52.5 & 0.712/0.726/0.621 & 0.061 & 0.0111 & 0.051 & 0.101 & -0.014 & 0.121 & 0.955 & 0.02 \\
+\texttt{st2-nowithin} & 67.8 & 51.7 & 0.697/0.749/0.588 & 0.122 & 0.0155 & 0.112 & 0.219 & 0.005 & 0.093 & 0.936 & 0.03 \\
+\texttt{st2-sumattn} & 74.8 & 60.2 & 0.817/0.771/0.657 & 0.066 & 0.0119 & 0.060 & 1.026 & -0.047 & 0.107 & 0.955 & 0.02 \\
+\texttt{st2-literal} & 67.3 & 51.1 & 0.724/0.718/0.577 & 0.081 & 0.0150 & 1.385 & 91.892 & -0.043 & 0.141 & 0.941 & 0.04 \\
+\texttt{st3-selfjoint} & 72.0 & 56.4 & 0.667/0.742/0.751 & 0.157 & 0.0175 & 0.092 & 0.446 & 0.040 & 0.163 & 0.952 & 0.02 \\
+\texttt{st3-nojoint} & 77.8 & 63.7 & 0.790/0.767/0.776 & 0.232 & 0.0259 & 0.167 & 0.805 & -0.011 & 0.200 & 0.950 & 0.03 \\
+\texttt{st4-product} & 64.9 & 48.4 & 0.700/0.694/0.552 & 0.072 & 0.0129 & 0.043 & 0.155 & 0.019 & 0.110 & 0.944 & 0.02 \\
+\texttt{st4-uniform} & 67.2 & 50.7 & 0.701/0.669/0.647 & 0.086 & 0.0127 & 0.064 & 0.098 & -0.014 & 0.145 & 0.979 & 0.01 \\
+\texttt{st4-converged} & 71.7 & 56.1 & 0.750/0.752/0.648 & 0.093 & 0.0122 & 0.155 & 0.593 & -0.011 & 0.150 & 0.944 & 0.01 \\
+\texttt{st4-unitmass} & 68.8 & 52.8 & 0.674/0.772/0.617 & 0.079 & 0.0139 & 0.022 & 0.206 & -0.014 & 0.140 & 0.920 & 0.04 \\
+\texttt{st5-detach} & 73.6 & 58.3 & 0.786/0.711/0.710 & 0.614 & 0.7708 & 2.050 & 0.000 & 0.000 & 0.657 & 0.832 & 0.02 \\
+\texttt{st5-shift} & 68.2 & 51.8 & 0.699/0.712/0.635 & 0.001 & 0.0003 & 0.040 & 0.206 & -0.018 & 0.113 & 0.949 & 0.02 \\
+\texttt{st5-detach-shift} & 80.1 & 66.9 & 0.834/0.797/0.772 & 0.007 & 0.0023 & 0.098 & 0.000 & 0.000 & 0.142 & 0.954 & 0.00 \\
+\texttt{st5-rawdot} & 57.6 & 43.5 & 0.808/0.298/0.624 & 0.049 & 0.0107 & 0.032 & 0.130 & 0.035 & 0.069 & 0.958 & 0.03 \\
+\texttt{st9-printed} & 71.0 & 55.1 & 0.751/0.688/0.690 & 0.029 & 0.0087 & 0.068 & 0.071 & -0.015 & 0.076 & 0.969 & 0.01 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{PCM stage ladder~2: Setting 1, fold 0, single seed (2024), one support scan, Dice (\%). Controls repeated from ladder~1.}
+\label{tab:fi-ladder2}
+\begin{tabular}{lcc}
+\toprule
+Arm & R kidney & Liver \\
+\midrule
+\texttt{crr-dice} & 86.0 & 73.1 \\
+\texttt{pmcr} & 21.6 & 67.0 \\
+\texttt{st0-paper} & 53.2 & 74.8 \\
+\midrule
+\texttt{st1-fullrank} & 27.7 & 66.4 \\
+\texttt{st2-supportonly} & 61.0 & 73.2 \\
+\texttt{st2-queryonly} & 54.9 & 74.1 \\
+\texttt{st4-uniformmarg} & 41.7 & 77.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{PCM modifications and CRR re-scoring}
+\label{sec:fi-fix}
+Six PCM modifications were screened on fold~0 of Setting~1, right kidney and liver, one run each
+(Table~\ref{tab:fi-fix}). The best screened modification, \texttt{fix-fg-lam005}, was then trained on
+all five folds and four organs together with \texttt{crr-dice} (single seed). Over these 20 cells it
+trailed \texttt{crr-dice} by 3.5 points on average (7 wins of 20), while \texttt{crr-dice} exceeded the
+baseline by 3.3 points (15 of 20) (Table~\ref{tab:fi-fixcv}). A second seed (seed 1) of three fold-0 arms
+moved Dice by up to 6.8 points on the liver (\texttt{crr-dice} 73.1 against 79.9).
+\begin{table}[t]
+\centering
+\caption{PCM modifications, Setting 1, fold 0, single seed (2024), one support scan: Dice (\%). Seed-1 repeats in the last rows.}
+\label{tab:fi-fix}
+\begin{tabular}{lcc}
+\toprule
+Arm & R kidney & Liver \\
+\midrule
+\texttt{baseline} & 83.9 & 76.7 \\
+\texttt{crr-dice} & 86.0 & 73.1 \\
+\texttt{pmcr} & 21.6 & 67.0 \\
+\midrule
+\texttt{fix-fg} & 83.5 & 81.7 \\
+\texttt{fix-lam005} & 81.1 & 76.5 \\
+\texttt{fix-warm} & 64.6 & 76.4 \\
+\texttt{fix-beclip} & 63.6 & 78.6 \\
+\texttt{fix-fg-beclip} & 83.9 & 78.7 \\
+\texttt{fix-fg-lam005} & 86.9 & 80.8 \\
+\midrule
+\texttt{baseline}, seed 1 & 81.9 & 81.0 \\
+\texttt{crr-dice}, seed 1 & 84.0 & 79.9 \\
+\texttt{fix-fg-lam005}, seed 1 & 85.1 & 80.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Five-fold follow-up, Setting 1, single seed: Dice (\%) of \texttt{crr-dice} / \texttt{fix-fg-lam005} per fold, and five-fold means of the baseline, PMCR, \texttt{crr-dice} and \texttt{fix-fg-lam005}. Values printed at 0.1 precision by the summary script.}
+\label{tab:fi-fixcv}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccccccc}
+\toprule
+Organ & Fold 0 & Fold 1 & Fold 2 & Fold 3 & Fold 4 & Baseline & PMCR & \texttt{crr-dice} & \texttt{fix-fg-lam005} \\
+\midrule
+Liver & 73.1 / 80.8 & 69.4 / 68.4 & 81.6 / 79.6 & 78.7 / 80.0 & 82.0 / 81.9 & 74.7 & 67.7 & 77.0 & 78.1 \\
+Spleen & 61.2 / 55.4 & 41.7 / 35.8 & 81.6 / 81.0 & 74.6 / 72.5 & 73.4 / 62.4 & 62.1 & 42.2 & 66.5 & 61.4 \\
+R kidney & 86.0 / 86.9 & 83.3 / 85.6 & 81.9 / 75.3 & 78.7 / 79.2 & 72.6 / 79.8 & 77.6 & 32.5 & 80.5 & 81.4 \\
+L kidney & 75.4 / 71.4 & 78.5 / 54.5 & 64.4 / 54.6 & 51.2 / 32.7 & 69.7 / 71.8 & 64.2 & 38.4 & 67.8 & 57.0 \\
+\midrule
+Mean & & & & & & 69.7 & 45.2 & 72.9 & 69.5 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+To test which part of CRR carried its gain without retraining, the three \texttt{bench-crr-dice}
+checkpoints of each organ were re-scored with one CRR switch changed at test time (no training;
+\texttt{support\_idx=all}), and the three \texttt{bench-alp} checkpoints with other support-mask
+projections (Table~\ref{tab:fi-rescore}). Bypassing the refinement lowered Dice on every right-kidney
+query but one and on every liver query; removing the gate, the graph, the memory, the SLIC updates, or
+shuffling the graph changed Dice by amounts that round to 0.0 points. For seed~0 of the right kidney the gated,
+ungated and bypassed re-scores were 86.9, 86.9 and
+77.4; the gated re-score equals the original \texttt{bench-crr-dice-s0} score
+(86.9).
+\begin{table}[t]
+\centering
+\caption{Test-time re-scoring of trained fold-0 checkpoints (Setting 1, seeds 0/1/2, $n=12$ query scan--seed pairs): paired Dice difference (points), bootstrap 95\% CI, W/L. CRR rows use \texttt{bench-crr-dice}; projection rows use \texttt{bench-alp}. Single fold.}
+\label{tab:fi-rescore}
+\setlength{\tabcolsep}{2pt}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Contrast & R kidney & W/L & Liver & W/L \\
+\midrule
+norefine $-$ gated & $-8.4$ {\tiny $[-11.6, -5.5]$} & 1/11 & $-3.0$ {\tiny $[-3.6, -2.4]$} & 0/12 \\
+gated $-$ ungated & $+0.0$ {\tiny $[-0.0, +0.0]$} & 7/5 & $-0.0$ {\tiny $[-0.0, +0.0]$} & 6/6 \\
+nograph $-$ gated & $+0.0$ {\tiny $[-0.0, +0.0]$} & 2/4 & $+0.0$ {\tiny $[-0.0, +0.0]$} & 8/4 \\
+shufgraph $-$ gated & $+0.0$ {\tiny $[-0.0, +0.0]$} & 2/2 & $-0.0$ {\tiny $[-0.0, +0.0]$} & 4/5 \\
+nomem $-$ gated & $-0.0$ {\tiny $[-0.0, +0.0]$} & 6/6 & $-0.0$ {\tiny $[-0.0, +0.0]$} & 6/6 \\
+noslic $-$ gated & $-0.0$ {\tiny $[-0.0, +0.0]$} & 6/6 & $-0.0$ {\tiny $[-0.0, -0.0]$} & 2/10 \\
+featcount $-$ gated & $-0.0$ {\tiny $[-0.0, +0.0]$} & 5/7 & $+0.0$ {\tiny $[+0.0, +0.0]$} & 6/6 \\
+ALP proj. nearest $-$ bilinear & $-2.8$ {\tiny $[-3.1, -2.4]$} & 2/10 & $-1.8$ {\tiny $[-2.5, -1.0]$} & 1/11 \\
+ALP proj. any $-$ bilinear & $-6.8$ {\tiny $[-8.4, -5.3]$} & 0/12 & $-2.4$ {\tiny $[-3.0, -1.8]$} & 2/10 \\
+ALP proj. occupancy $-$ bilinear & $-1.2$ {\tiny $[-1.7, -0.7]$} & 1/11 & $+0.3$ {\tiny $[-0.0, +0.5]$} & 8/4 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Transport auxiliary}
+\label{sec:fi-aux}
+We also tested a label-free auxiliary of our own: an entropic transport between feature cells of
+different patients with an abstain fee (2nd or 5th percentile of the step's costs), weighted so its
+encoder gradient is 0.25 of the primary gradient. Twelve full-length runs (\texttt{bench-alp-aux},
+\texttt{bench-alp-aux-q5}) were stopped before finishing and have no result. Instead, every arm continued
+the trained \texttt{bench-alp} checkpoint of its seed for 2{,}000 iterations on the same episode stream
+(fold~0, seeds 0/1/2, right kidney and liver; Table~\ref{tab:fi-cont}). The auxiliary changed Dice by
+less than 0.4 points against plain continuation on both organs, and the extra 2{,}000 iterations alone
+added 2.34 points on the right kidney.
+\begin{table}[t]
+\centering
+\caption{Continuation block (fold 0, Setting 1, seeds 0/1/2, 2{,}000 iterations from the \texttt{bench-alp} checkpoint, every test scan as support): paired Dice difference (points, $n=12$), bootstrap 95\% CI, W/L. Single fold.}
+\label{tab:fi-cont}
+\setlength{\tabcolsep}{2pt}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Contrast & R kidney & W/L & Liver & W/L \\
+\midrule
+\texttt{cont} $-$ \texttt{bench-alp} & $+2.34$ {\tiny $[+0.98, +3.70]$} & 11/1 & $-0.14$ {\tiny $[-0.37, +0.19]$} & 6/6 \\
+\texttt{cont-fgce} $-$ \texttt{cont} & $-0.01$ {\tiny $[-0.18, +0.16]$} & 8/4 & $-0.01$ {\tiny $[-0.13, +0.13]$} & 5/7 \\
+\texttt{cont-aux} $-$ \texttt{cont} & $+0.09$ {\tiny $[-0.17, +0.35]$} & 6/6 & $+0.38$ {\tiny $[+0.10, +0.65]$} & 9/3 \\
+\texttt{cont-aux-q5} $-$ \texttt{cont} & $+0.11$ {\tiny $[-0.31, +0.53]$} & 7/5 & $+0.34$ {\tiny $[+0.16, +0.55]$} & 9/3 \\
+\texttt{cont-aux} $-$ \texttt{cont-fgce} & $+0.11$ {\tiny $[-0.26, +0.39]$} & 5/7 & $+0.39$ {\tiny $[+0.14, +0.64]$} & 8/4 \\
+\texttt{cont-aux-q5} $-$ \texttt{cont-fgce} & $+0.12$ {\tiny $[-0.30, +0.54]$} & 7/5 & $+0.35$ {\tiny $[+0.21, +0.49]$} & 9/3 \\
+\bottomrule
+\end{tabular}}
+\end{table}

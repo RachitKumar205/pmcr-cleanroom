@@ -1,0 +1,49 @@
+\section{Study Design}
+\label{sec:design}
+
+\emph{Data.} We use the 20 T2-SPIR scans of the CHAOS MRI training set \cite{kavur2021chaos}, labelled for
+liver, right kidney, left kidney and spleen, resized in-plane to $256\times256$ and z-scored per scan.
+The five folds follow ADNet \cite{hansen2022adnet}. Each holds out five patients, one as the support and
+four as queries, which gives 19 distinct query patients.
+
+\emph{Three implementations.} Each of us first implemented PMCR independently. The first author's
+implementation, which we call the first implementation, follows the paper's recipe and the chunked protocol, trains every model from COCO initialization for 15{,}000 iterations
+(SSL-ALPNet trains for 100{,}000), and holds out each organ in turn under both settings, with a single run
+per cell. The second author's implementation was used mainly for frozen probes of PCM's individual
+stages and a small factorial ablation. When results in both turned out to vary a great deal from run
+to run, we wrote down a protocol before training anything further and built a third implementation
+from scratch around it. The
+protocol fixed the arms, their comparators, the episode streams and the statistics in advance. It did
+not rank the comparisons, and the solver change described below was added after the first runs. This
+controlled study holds out the right kidney under Setting~2 and evaluates with EP2. Every arm uses a
+DeepLabV3 ResNet-101 encoder \cite{chen2017deeplab,he2016resnet} pretrained on COCO \cite{lin2014coco}
+and an ALP classifier \cite{ouyang2020ssl}. We first train a plain ALP model for 10{,}000 updates per
+fold. Every arm then continues from that same model for 5{,}000 updates on an identical, pre-generated
+stream of episodes, half of them self-supervised on 3D supervoxels \cite{felzenszwalb2004graph}. Arms
+therefore differ only in the component under test, and the plain continuation serves as the baseline.
+Our PCM follows Fig.~\ref{fig:method} with the choices in Table~\ref{tab:gaps}, $k=16$ and a fixed weight
+$\lambda=0.05$. We call the version whose reference is $\mathbf{P}_s\mathbf{P}_q^{\top}$ \emph{spectral}
+PCM. It runs 500 Sinkhorn sweeps because 50 did not converge (Section~\ref{sec:repro}).
+
+\emph{Controls.} A \emph{sham} PCM is the true one with its reference columns rolled by one, so each
+prototype is pulled towards another prototype's reference. The roll leaves the reference unchanged only
+when an episode yields a single prototype or tied modes, and across training it changed the reference on
+94.5--100\% of steps. A \emph{detached} PCM blocks the gradient through the reference. We
+also score some trained checkpoints a second time with one change made only at inference, for example
+with the refinement switched off.
+
+\emph{Statistics.} For each comparison we take the paired Dice difference for every fold, query patient
+and organ, average it within each patient and then over the 19 patients. ``Unseen'' is the right kidney and ``seen'' is the
+mean of the other three organs. Intervals are 95\% patient-cluster bootstrap intervals with 10{,}000
+resamples \cite{efron1993bootstrap}, and W/L counts the patients who did better and worse. Each fold is a
+single training run, so we also give per-fold values and the mean with each fold left out.
+
+\emph{How small a difference we can see.} Across the 55 paired contrasts we report, the median 95\%
+interval spans $\pm4.8$ Dice points on the unseen kidney (interquartile range 2.5--7.3) and $\pm1.4$ on
+the seen organs (0.9--2.8). Between training runs the spread is larger still. Three seeds of the same
+baseline in our first implementation gave 78.2 to 87.9 on the right kidney. A difference of two or three
+points on the unseen organ is within this noise, and we read a non-significant result as a limit on how
+large an effect could be. We lean most on four contrasts, which we picked after the runs had finished:
+refinement against the baseline, the live and the detached PCM targets against their shams, and
+target-absent training against the baseline. The full method, every arm and our checks that each run
+trained as intended are in an extended version with the code at \url{https://github.com/RachitKumar205/pmcr-cleanroom}.

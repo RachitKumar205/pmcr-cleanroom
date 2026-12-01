@@ -1,0 +1,71 @@
+\section{Background}
+\label{sec:background}
+
+\subsection{Prototype-based few-shot segmentation}
+PANet \cite{wang2019panet} computes one masked-average prototype per class and labels query pixels by
+cosine similarity, with an alignment loss that swaps the roles of support and query. SSL-ALPNet
+\cite{ouyang2020ssl} introduced adaptive local prototype pooling (ALP), which adds local prototypes
+from windows lying almost entirely inside one class, and showed that superpixel pseudo-labels allow
+training without any annotation. ADNet \cite{hansen2022adnet} replaced 2D superpixels with 3D
+supervoxels, treated segmentation as anomaly detection against a single foreground prototype, and
+defined the evaluation protocol we adopt (EP2). These methods share a DeepLabV3 \cite{chen2017deeplab}
+ResNet-101 \cite{he2016resnet} encoder pretrained on COCO \cite{lin2014coco}. Later work extended
+this line with multi-class volumetric segmentation and uncertainty-guided refinement \cite{hansen2023adnetpp},
+query-informed prototypes \cite{shen2023qnet}, cross-attention between support and query
+\cite{lin2023catnet,zhu2023rpt}, and multiple representative descriptors \cite{cheng2024gmrd}; the
+journal version of SSL-ALPNet \cite{ouyang2022ssl} studies both training settings in depth.
+Optimal transport has also been used to match local features in few-shot classification
+\cite{zhang2020deepemd}.
+
+\subsection{Reproducibility and evaluation}
+Independent re-evaluation has repeatedly shown that reported gains can shrink under matched training and
+evaluation \cite{musgrave2020reality}, that variance across seeds and data splits is often as large as
+the differences being reported \cite{bouthillier2021variance}, and that rankings in medical image
+analysis depend on evaluation choices \cite{maierhein2018rankings,varoquaux2022pitfalls}. We follow
+this practice: matched comparisons, shared training state, and explicit reporting of variation.
+
+\subsection{PMCR}
+\label{sec:pmcr}
+Let $\mathbf{F}^s$ and $\mathbf{F}^q$ be support and query feature maps. PCM forms $S$ paired
+prototypes $\mathbf{F}^{bs},\mathbf{F}^{bq}$ from the SVD of the support--query affinity (Eqs.~1--2
+of \cite{zhang2024pmcr}), refines them with sigmoid self-attention within and across the two sets
+(Eqs.~3--5), computes the similarity $\mathbf{M}_b$ of the refined prototypes, and solves (Eq.~6)
+\begin{equation}
+\min_{\mathbf{T}\in\mathcal{T}}\ \mathrm{Tr}\big(\mathbf{T}^{\top}(1-\mathbf{M}_b)\big)+\mu\,\phi(\mathbf{T}),
+\quad \phi(\mathbf{T})=-\textstyle\sum_{ij}T_{ij}\log T_{ij},
+\label{eq:pmcr-ot}
+\end{equation}
+with $\mu=0.1$ and marginals $\mathbf{T}\mathbf{1}=\mathbf{u}$, $\mathbf{T}^{\top}\mathbf{1}=\mathbf{v}$
+given by a normalization $\mathcal{N}(\cdot)$ of prototype similarities (Eq.~7). The PCM loss is
+(Eqs.~8--9)
+\begin{equation}
+\mathcal{L}_{be}=\textstyle\sum_i\big\|\mathbf{M}_b\odot\mathbf{T}^{*}-\mathcal{W}^{r}_i\big\|_F^2,\qquad
+\mathcal{W}^{r}_i=\mathbf{F}^{bs}_i(\mathbf{F}^{bq})^{\top}.
+\label{eq:pmcr-lbe}
+\end{equation}
+CRR (Eqs.~10--14) clusters support features into superpixel centroids, stores centroids of each
+training class in a memory, builds a relation graph over support centroids, memory centroids and query
+descriptors, and uses the graph to compute an attention over the taps of a convolution kernel that is
+applied to the features. The total loss is $\mathcal{L}_{se}+\lambda_1\mathcal{L}_{be}+
+\lambda_2\mathcal{L}_{dc}$ with $\lambda_1=0.5$ and $\lambda_2=1$, where $\mathcal{L}_{se}$ is
+cross-entropy normalized by $H_oW_oC$ (Eq.~15) and $\mathcal{L}_{dc}$ is a Dice loss
+\cite{milletari2016vnet}. PMCR states that it evaluates with the protocol of SSL-ALPNet \cite{ouyang2020ssl}. The paper
+links no public code.
+
+\subsection{Entropic optimal transport}
+Entropic optimal transport \cite{cuturi2013sinkhorn,peyre2019cot} solves
+$\min_{\mathbf{T}\in\mathcal{T}}\langle\mathbf{C},\mathbf{T}\rangle-\varepsilon H(\mathbf{T})$ with
+$H(\mathbf{T})=-\sum_{ij}T_{ij}\log T_{ij}$. Subtracting the entropy makes the objective strictly convex
+over the transport polytope and gives the unique solution
+$\mathbf{T}^{*}=\mathrm{diag}(\mathbf{a})\,e^{-\mathbf{C}/\varepsilon}\,\mathrm{diag}(\mathbf{b})$,
+which Sinkhorn's alternating row and column normalizations compute.
+
+\subsection{Evaluation protocols}
+\label{sec:protocols}
+Two protocols are in common use on CHAOS. The \emph{chunked} protocol of \cite{ouyang2020ssl}, used by
+PMCR, takes the slices of each query volume that contain the organ, splits them into three chunks, and
+pairs each chunk with the middle slice of the corresponding chunk of the support volume. Only
+organ-positive query slices are predicted, and those slices are found with the query's own label. EP2
+\cite{hansen2022adnet}, as we implement it, uses one support slice, the middle organ-positive slice of
+the support volume, for \emph{every} slice of each query volume, and scores the whole 3D volume. EP2 therefore counts false
+positives on slices that do not contain the organ; the chunked protocol cannot.

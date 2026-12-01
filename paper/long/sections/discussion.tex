@@ -1,0 +1,94 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\emph{Correspondence or refinement?} PMCR attributes its gains to both components, and in our
+experiments they behave very differently. PCM's reference is a diagonal matrix fixed by the paired SVD
+(Eqs.~\eqref{eq:diag}--\eqref{eq:diagcos}), so the loss rewards a pairing that every support--query pair
+already has, whatever the images contain. Under a live reference the encoder can also move the target.
+Neither gives the model a label-derived reason to match the \emph{right} query regions. This is
+consistent with three observations: a detached, shifted reference was the only single-stage ladder
+variant that reached the baseline in the first implementation; in the controlled study the paired target
+was no better than a rolled one once its gradient path was removed, and harmed the seen organs; and the
+label-informed PCM variant lowered Dice when added to the query refinement. CRR, by contrast, helped, but
+not in the form printed and not through the parts that make it distinctive. The printed replacement
+convolution did not help; adding an identity path and restricting the refinement to the query did. The
+graph gating and the class memory were inert at the trained checkpoint, and a static residual
+convolution gave a smaller gain that was more consistent across folds.
+
+\emph{Why might a residual refinement help an unseen organ?} Our experiments do not isolate the
+mechanism, and we do not claim one. They do constrain it. The gain is an inference-time effect at a fixed
+encoder: the encoder trained with refinement scores at baseline level on the unseen organ (and 3.3 points
+below it on the seen organs) when the refinement is bypassed. It needs the identity path, and it largely
+disappears when the same transform is also applied to the support. A refinement applied only to the
+query changes the query features relative to an unchanged support, so the gain is not a property of a
+shared refined feature space.
+
+\emph{What the remaining error is.} With or without refinement, most erroneous voxels on the unseen organ
+are false positives on slices that do not contain it. Training on out-of-span absent queries reduced such
+errors for the liver and spleen, but not for the left kidney or the unseen right kidney. We did not test
+whether these false positives are a calibration problem or confusion with the left kidney. Either way,
+absence appears to need modelling without class-specific training, for example by a slice-level presence
+estimate conditioned on the support. Because the chunked protocol never scores target-absent slices,
+this failure cannot be seen in results reported under that protocol.
+
+\emph{On the reported results.} Our evaluation differs from that of PMCR in protocol, training length and
+initialization, and the main study holds out only the right kidney, whereas the paper's ablations average
+over every held-out organ. We therefore do not compare absolute Dice, and our claims are relative and
+directional. Under matched comparisons in two implementations, adding PCM lowered Dice, whereas the paper
+reports that it raises it. Where other components can be compared the directions agree: refinement
+helped (in our residual form), and Dice helped together with refinement. We cannot determine the cause
+of the disagreement on PCM. The printed method leaves choices open (Section~\ref{sec:printed}), and the
+first implementation shows that how they are filled changes PCM's effect by tens of points; the
+authors' code would be needed to resolve it.
+
+\section{Threats to Validity}
+\label{sec:threats}
+
+\emph{Statistical.} The main study uses one training run per arm and fold, five overlapping folds and 19
+query patients. The bootstrap describes variation across patients at fixed supports and checkpoints, not
+across training runs, and for a training effect the effective number of independent runs is five. We
+therefore report per-fold values and leave-one-fold-out means alongside leave-one-patient-out ranges, and
+we apply the same reading to every contrast: an effect carried mainly by one fold is reported as such
+(\texttt{C01}$-$\texttt{B00}, \texttt{C03}$-$\texttt{C01} and \texttt{P04}$-$\texttt{P04s} on the unseen
+organ all depend on fold~2). The first implementation shows that run-to-run variation can be large: a
+repeat of the same configuration moved right-kidney Dice from 21.6 to 53.2. Many contrasts were computed,
+and the intervals are not corrected for multiplicity.
+
+\emph{Design.} The arm definitions and analysis plan were fixed before training; the 500-sweep amendment
+(Section~\ref{sec:numerics}) and four implementation decisions on open wording were made after the first
+runs, and the time budget allowed 29 of the defined training arms. Main-study arms are 5{,}000-update
+continuations from a shared 10{,}000-update baseline, not from-scratch training; a component inserted at
+update 10{,}000 may behave differently from one trained from the start. The first implementation trained
+from scratch and gave the same direction for PCM. Only the right kidney was held out in the main study,
+and its left-kidney sibling is supervised, which may make it easier, or differently hard, than other
+unseen organs. Patients 19, 21, 32 and 37 had been used during earlier development on this data and
+appear as queries in some folds.
+
+\emph{Implementation.} Both implementations are ours. Where the paper is silent we made documented
+choices (Section~\ref{sec:printed}); the first implementation's ladder varied each one, as single runs.
+We trained three PCM variants in the controlled study, at a weight ten times below the paper's;
+ablations of rank, marginals, attention normalization and solver were defined but not run. The
+paper-form variant did not converge under our FP32 solver and residual tolerance, and we did not try FP64
+or rescaled costs.
+
+\emph{Provenance.} Main-study numbers are recomputed from saved per-row results with the same statistics
+code that produced the result report, and every contrast reported there is reproduced exactly; the
+additional tables use the same code on the same rows. First-implementation numbers were taken from run
+logs recorded during the project, because the result files sit on a training server that could not be
+reached while writing.
+
+\emph{Post hoc analysis.} The target-absent arm was designed after seeing evaluation results and is
+exploratory.
+
+\section{Conclusion}
+\label{sec:conclusion}
+We re-implemented PMCR twice for unseen-organ few-shot MRI segmentation and could not reproduce its
+reported gains. PCM's correspondence target is a diagonal matrix fixed by the features it trains and
+contains no label; in matched experiments with sham controls it gave no benefit over a mismatched target
+once its gradient path was removed, and PCM did not improve the unseen organ in either implementation.
+What helped was a residual, query-only form of the refinement that we introduced, for which a static
+kernel gave a smaller but more fold-consistent gain. Most remaining errors on the unseen organ are false
+positives on slices without it, which the chunked protocol does not score and which training on absent
+queries of other organs did not remove. Future work should model organ absence directly, evaluate on
+whole volumes, measure confusion with similar organs, test the refinement with target-absent training,
+and repeat the main contrasts over several seeds and held-out organs.

@@ -1,0 +1,179 @@
+% =====================================================================
+% diagnostics_defs.tex -- definitions of the frozen readouts and diagnostics, as implemented.
+% "% src:" names the implementing file/function. "% CODE vs SPEC:" marks a difference from the protocol documents.
+% =====================================================================
+
+\subsection{Frozen readouts and diagnostics}
+\label{sec:diag-defs}
+
+A frozen readout loads a trained 15{,}000-update checkpoint, changes only inference-time switches (never parameter
+shapes), makes no update, and fails if any tensor of the model state differs after scoring.
+% src: cleanroom/arms/__init__.py (kind "frozen"); scripts/readout_crr.py:main; scripts/diagnostics.py:run
+Readouts scored under EP2 (\texttt{CR01}, \texttt{CR06-masked}, \texttt{CR09}) are paired with their parent and with
+\texttt{B00} exactly as in Section~\ref{sec:m-stats}. The non-EP2 diagnostics (\texttt{PM12}, \texttt{PM03},
+\texttt{G11f}) use development episodes taken from the fold's own continuation manifest; these come from the training stream
+episodes and are labelled as exposed. They read no EP2 query volume.
+% src: scripts/diagnostics.py:dev_episodes, EXPOSURE
+For these, the parent model is in eval mode with all parameters frozen, support and query are encoded jointly from
+the frozen (augmented) episode views, and the unrefined encoder features are used. A $32\times32$ cell is \emph{hard
+foreground} when the $8\times8$ occupancy of the episode mask exceeds 0.5 and hard background otherwise.
+% src: scripts/diagnostics.py:load_frozen, encode; cleanroom/models/geometry.py:hard_fg (HARD=0.5)
+% Note: the docstring of scripts/diagnostics.py says run() executes under torch.no_grad; the decorator is actually
+% attached to _nan_to_none. No gradient is formed anyway: encode() runs under no_grad and every parameter has
+% requires_grad=False (load_frozen), and the PCM path-norm telemetry is skipped when the loss has no grad.
+
+\subsubsection{CR01: same-checkpoint CRR decomposition}
+For each CRR endpoint, the parent's 15k checkpoint is scored under EP2 with one change to the CRR forward pass:
+% src: cleanroom/arms/crr.py:_frozen, _CR01; cleanroom/models/crr.py:CRR.forward ("readout")
+\begin{itemize}
+\item \emph{native}: the trained forward pass (dynamic gate $\mathcal{G}\odot K$); identical to the parent's EP2
+score, included as a check.
+\item \emph{static} (query-only parents \texttt{C01}, \texttt{C05}): the dynamic gate is replaced by the constant
+gate of value 1, so the query is convolved with the trained base kernel $K$ and bias, keeping the parent's residual
+or replacement path; graph, bag and memory are not used.
+% src: cleanroom/models/crr.py:CRR.static_gate, forward (dynamic = ... and ro != "static")
+\item \emph{bypass}: the original encoder features of support and query are passed to ALP unchanged (no CRR
+transform at all).
+% src: cleanroom/models/crr.py:CRR.forward (ro == "bypass": return fs, fq)
+\item For support+query parents (\texttt{C03}, \texttt{C04}): \emph{static-q} keeps the support transformed by its
+dynamic kernel and convolves the query with the static gate; \emph{bypass-q} keeps the support transformed by its
+dynamic kernel and leaves the query untransformed; \emph{bypass-both} transforms neither.
+% src: cleanroom/models/crr.py:CRR.forward (ro in {"static_query","bypass_query","bypass"})
+\item For \texttt{C02}, whose trained kernel is already static, only native and bypass are read out.
+\end{itemize}
+Each readout is compared with its parent (native minus readout isolates the inference transform at fixed weights)
+and with \texttt{B00} (a common-inference comparison of the trained encoders). It measures the effect of the
+transform at a fixed checkpoint, not a training effect.
+
+\subsubsection{CR06-masked: memory masked at inference}
+The \texttt{C01} checkpoint is scored under EP2 with \texttt{memory=off}: all $16\times5$ memory slots are marked
+invalid (zero rows, excluded from the graph softmax and the kernel maps) for every slice; support slots, query
+descriptors and all weights are unchanged. The comparator is \texttt{C01}.
+% src: cleanroom/arms/crr.py:ARMS["CR06-masked"]; cleanroom/models/crr.py:CRR.read_mask (memory == "off")
+
+\subsubsection{CR09: component swaps}
+The recipient's 15k checkpoint (\texttt{C01}) is scored under EP2 with exactly one component replaced from a donor's
+15k checkpoint of the same fold; the recipient's switches and scorer are kept. Components are: \emph{encoder},
+every encoder tensor except the $1\times1$ projection weight (backbone and ASPP weights and BatchNorm buffers);
+\emph{proj}, the $1\times1$ projection weight only; \emph{memory}, the CRR class-memory buffers (contents, validity
+mask and write counters). The reported swaps are encoder from \texttt{B00}, projection from \texttt{B00}, and
+memory from \texttt{C03}, each into \texttt{C01}, compared against both recipient and donor.
+% src: scripts/readout_crr.py:swap (MEM_KEYS), main; scripts/report.py:main (CR09-*-from-*-into-* rows)
+
+\subsubsection{PM12: flat and shifted reference probe}
+Parent: \texttt{P02-s500} (spectral cosine target, live reference, 500 sweeps, squared-sum reduction). On each of
+the first 64 continuation episodes of each fold (320 in total), the parent's PCM module is run on the frozen
+features to obtain $\hat W=M\odot W$ and the true reference $R=\cos(P_s,P_q)$, both treated as constants. With
+$\mathcal{L}(R')=\lVert\hat W-R'\rVert_F^2$ (the parent's reduction), the recorded scores are
+% src: scripts/diagnostics.py:pm12_episode; cleanroom/models/pcm.py:flat_reference_probe
+\begin{align}
+\texttt{scores.true}&=\mathcal{L}(R),\\
+\texttt{shift\_mean}&=\tfrac{1}{k-1}\textstyle\sum_{s=1}^{k-1}\mathcal{L}\bigl(\mathrm{roll}_s(R)\bigr),\\
+\texttt{flat}&=\mathcal{L}\bigl(\bar R\,\mathbf{1}\mathbf{1}^\top\bigr),\quad \bar R=\lVert R\rVert_F/k,
+\end{align}
+where $\mathrm{roll}_s$ circularly shifts the columns by $s$ and the constant matrix has the same Frobenius norm as
+$R$; the one-step shift $\mathcal{L}(\mathrm{roll}_1(R))$ is also stored. The reported differences are
+$\texttt{true\_minus\_flat}=\mathcal{L}(R)-\mathcal{L}(\text{flat})$ and
+$\texttt{true\_minus\_shift\_mean}=\mathcal{L}(R)-\texttt{shift\_mean}$.
+% src: scripts/diagnostics.py:pm12_episode (true_minus_flat, true_minus_shift_mean)
+All three are squared reconstruction errors of the parent's own prediction $\hat W$, so \emph{lower} means closer
+agreement. A negative difference means that $\hat W$ agrees better with the true reference than with the flat
+matrix or with the average shifted reference; it is not a segmentation score and no learning claim is attached.
+Episodes with $k=1$ would have no shift and would be excluded from \texttt{true\_minus\_shift\_mean}; none occurred
+($n=320$).
+% CODE vs SPEC: the protocol defines PM12 on parent P02; under the pcm-sinkhorn-500 amendment the frozen parent is
+% remapped to P02-s500 (cleanroom/arms/pcm.py:_amended), because P02 itself has no 15k checkpoint.
+
+\subsubsection{PM03-support\_only: support-only projection}
+Parent: \texttt{P02-s500}; same 320 episodes. With $X_s$ the positive-occupancy support rows, $X_q$ all query rows,
+$A=X_qX_s^\top$ (raw dot products) and $k=\min(16,N_s,1024)$, three rank-$k$ matrices are compared: the raw $A$;
+the paired truncation $A_k=U_k\Sigma_kV_k^\top$; and the support-only projection $A_\mathrm{so}=X_qV_sV_s^\top X_s^\top$,
+with $V_s$ the top-$k$ right singular vectors of the uncentered $X_s$.
+% src: scripts/diagnostics.py:pm03_episode; cleanroom/models/pcm.py:affinity_scoring
+The error quantity is
+\begin{equation}
+\delta_\mathrm{so}=
+\frac{\lVert A-A_\mathrm{so}\rVert_F-\lVert A-A_k\rVert_F}{\lVert A\rVert_F},
+\end{equation}
+reported as \texttt{err\_support\_only\_minus\_truncated}.
+Since $A_\mathrm{so}$ has rank at most $k$ and $A_k$ is the best rank-$k$ approximation, this is nonnegative in exact
+arithmetic; smaller values mean the support-only projection loses less of the affinity than the paired truncation
+does beyond it.
+The AUCs use a different matrix: the cosine affinity $C=\hat X_q\hat X_s^\top$ of row-normalized features, with
+\texttt{raw} $=C$, \texttt{truncated} $=$ its rank-$k$ SVD truncation, and \texttt{support\_only}
+$=\hat X_q\hat V_s\hat V_s^\top\hat X_s^\top$ with $\hat V_s$ the top-$k$ right singular vectors of $\hat X_s$. The score
+of a query cell is its maximum over support rows, and the AUC is
+$P(\text{score}_\mathrm{FG}>\text{score}_\mathrm{BG})+\tfrac12P(=)$ over hard-foreground versus hard-background query
+cells; \emph{higher} means better separation. An episode whose query has no hard-foreground or no
+hard-background cell has no AUC ($n=310$ of 320).
+% src: scripts/diagnostics.py:_cos_recons, _score, auc
+These are diagnostic scores; they are neither the paired PCM nor its target.
+
+\subsubsection{G11f: support composition}
+Parent: \texttt{B00} 15k checkpoint, evaluation ALP banks ($2\times2$ windows, occupancy projection; local
+foreground windows plus the global foreground prototype, local background windows; unit-normalized rows).
+% src: scripts/diagnostics.py:g11f_episode; cleanroom/models/geometry.py:alp_banks
+\emph{Episodes.} Labeled continuation episodes with IDs $10{,}000$--$10{,}255$ form the evaluation block (each
+supplies a query and donor~1, its own support); labeled episodes $10{,}256$--$10{,}511$ form the mode-fit block and
+are used only to fit modes. Across five folds there were 635 evaluation episodes and no failure.
+% src: scripts/diagnostics.py:g11f_blocks, g11f_run (G11F_EVAL_N=256, G11F_FIT_N=256)
+\emph{Modes.} For each (fold, target, class) the bank rows of all mode-fit supports with that target are pooled and
+$K=4$ centres are fitted by balanced spherical $k$-means (deterministic farthest-centre initialization in cosine
+distance, five capacitated assignment rounds). An anchor's mode is its argmax cosine to the centres (lowest index on
+ties). Fewer than four pooled rows is an error.
+% src: scripts/diagnostics.py:g11f_fit_modes, g11f_assign; cleanroom/models/geometry.py:balanced_spherical
+\emph{Conditions.} Every condition uses the same query and, for each class $c$, exactly $n_c$ anchors, where $n_c$ is
+the donor-1 bank size; draws are seeded by $\mathrm{SeedSequence}(2024,(f,1012,\text{episode},\text{condition}))$.
+% src: scripts/diagnostics.py:g11f_episode (rng_for)
+\begin{enumerate}
+\setcounter{enumi}{-1}
+\item \texttt{control}: the donor-1 banks unchanged.
+\item \texttt{two\_donor}: donor~2 is the support of the next evaluation-block labeled episode in ID order (cyclic)
+with the same target and a support patient different from donor~1's and the query's (none: status
+\texttt{no\_second\_donor}). Per class, $n_c-k_c$ donor-1 and $k_c=\min(\lfloor n_c/2\rfloor,|\text{donor-2 bank}|)$
+donor-2 anchors are drawn uniformly without replacement.
+% src: scripts/diagnostics.py:g11_partner, g11f_episode; cleanroom/models/geometry.py:sample_rows
+\item[2,3.] \texttt{fg\_flatten}, \texttt{bg\_flatten}: on one class (the other stays at control), the modes present in
+the donor-1 bank get equal target counts $\lfloor n_c/|\mathcal{M}|\rfloor$, the remainder going one each to present modes
+in ascending index.
+% src: scripts/diagnostics.py:g11f_flatten_counts
+\item[4,5.] \texttt{fg\_drop\_dominant}, \texttt{bg\_drop\_dominant}: the present mode with most anchors (lowest index on
+ties) is removed; its count is redistributed to the remaining present modes in proportion to their counts by largest
+remainder (ties to the lower index).
+\item[6,7.] \texttt{fg\_drop\_minor}, \texttt{bg\_drop\_minor}: as 4,5, removing the present mode with fewest anchors.
+% src: scripts/diagnostics.py:g11f_drop_counts
+\end{enumerate}
+A mode with target count $t_m$ and $a_m$ donor-1 anchors repeats each anchor $\lfloor t_m/a_m\rfloor$ times plus a
+uniform draw without replacement of $t_m\bmod a_m$ anchors once more, so prevalence is changed by duplication at fixed
+anchor identities. Conditions 2--7 are \texttt{not\_applicable} when the stressed class has fewer than two present
+modes.
+% src: scripts/diagnostics.py:g11f_fill, g11f_episode (status "not_applicable")
+\emph{Scores.} With ALP class logits $\ell_c$ on the $32\times32$ query grid and margin $\mu=\ell_\mathrm{FG}-\ell_\mathrm{BG}$:
+the FG margin is the mean of $\mu$ over hard-foreground query cells, the BG margin its mean over hard-background
+cells, and the AUC margin $P(\mu_\mathrm{FG}>\mu_\mathrm{BG})+\tfrac12P(=)$ over those cells. For each class bank, the
+winner of each of the 1{,}024 query cells is its argmax-cosine anchor; anchors that never win and modes none of whose
+anchors win are recorded, and for \texttt{two\_donor} the donor-2 win share is the fraction of the 1{,}024 cells won by a
+donor-2 anchor.
+% src: scripts/diagnostics.py:g11f_scores
+\emph{Deltas and signs.} Each reported $\Delta$ is condition minus control on the same episode. $\Delta$AUC$>0$ means
+better foreground--background ranking. $\Delta$FG margin$>0$ means foreground cells move toward foreground.
+$\Delta$BG margin$>0$ means background cells move \emph{toward} foreground (a less favourable background). Episodes
+without hard-foreground query cells have no FG margin or AUC (14 of 635).
+% src: scripts/diagnostics.py:g11f_episode ("delta"); scripts/report.py:diagnostics_section
+The ``modes never winning'' column of the report is an absolute count in the condition, not a delta: the length of
+the stressed class's never-winning mode list, or the sum over both classes for \texttt{two\_donor}.
+% src: scripts/report.py:diagnostics_section (mn = len(c["scores"][f"{cls}_modes_never_win"]))
+% CODE vs SPEC: spec/g11f-definition.md records "anchors that never win"; the code counts distinct anchor
+% identities (a duplicated anchor counts once), as the report states.
+
+\subsubsection{B13 slice split}
+For an arm's saved EP2 predictions (\texttt{B00} and \texttt{B13} scored by the same code), each query volume and
+organ is split by native query slice: a slice is \emph{target-present} if its native label contains the organ and
+\emph{target-absent} otherwise. Recorded are the false-positive voxels on absent and on present slices, the number of
+absent slices with at least one false-positive voxel, and voxel recall $\mathrm{TP}/(\mathrm{TP}+\mathrm{FN})$. The two
+false-positive parts must sum to the EP2 row's false-positive count, else an error is raised. The model is not rerun;
+query labels are used for scoring only.
+% src: cleanroom/eval/ep2.py:slice_split; scripts/slice_split.py:split_fold
+In the report, counts are summed over folds and query volumes, recall is pooled ($\sum\mathrm{TP}/\sum(\mathrm{TP}+\mathrm{FN})$),
+and ``Mean Dice'' is the unweighted mean of row Dice (not patient-averaged).
+% src: scripts/report.py:b13_section

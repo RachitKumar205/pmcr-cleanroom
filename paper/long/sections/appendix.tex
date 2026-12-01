@@ -1,0 +1,28 @@
+\appendices
+
+\section{Arms}
+\label{app:arms}
+Table~\ref{tab:arms} lists every trained arm of the main study with its exact change from \texttt{B00}
+and its comparator. Table~\ref{tab:arms-failed} lists arms that were defined but could not be trained,
+with the recorded reason. Each failure is a property of the design or of the method as specified, and is
+kept as a result rather than replaced.
+
+\input{parts/arms.tex}
+
+\section{Hyperparameters}
+\label{app:hp}
+\input{parts/hyperparams.tex}
+
+\section{Diagnostic Definitions}
+\label{app:diag}
+\input{parts/diagnostics_defs.tex}
+
+\section{Run Integrity}
+\label{app:integrity}
+Every scored arm executed all 5{,}000 continuation updates on every fold with no repeated or missing
+steps; its bound episode-manifest hash, 15k checkpoint and arm digest match; and it has 80 of 80
+evaluation rows (Table~\ref{tab:readback}). Auxiliary terms were active on every step.
+Table~\ref{tab:streams} gives the number of distinct source slices and support--query pairs in each
+continuation stream.
+
+\input{parts/readback.tex}

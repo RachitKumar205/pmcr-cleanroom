@@ -1,0 +1,49 @@
+\section{Introduction}
+\label{sec:intro}
+
+Dense annotation of medical images is expensive, and each new organ, modality or
+scanner calls for new labels. Few-shot segmentation addresses this by segmenting a target class in a
+\emph{query} image given one or a few labelled \emph{support} images of that class. The case that
+matters most in practice is an organ that never appeared as a labelled class during training, because
+then the model must generalize from the support alone.
+
+Prototype-based methods \cite{wang2019panet,ouyang2020ssl,hansen2022adnet} have become the standard
+approach. They summarize the support's foreground and background features into prototypes and label
+each query pixel by its similarity to them. Self-supervised training on superpixels or supervoxels
+\cite{ouyang2020ssl,hansen2022adnet} lets such models learn without any labels for the test organ.
+PMCR \cite{zhang2024pmcr} builds on this line with two components. \emph{Prototype correlation
+matching} (PCM) derives paired support and query prototypes from a singular value decomposition (SVD)
+of their affinity, refines them with attention, matches them with entropic optimal transport, and
+penalizes the gap between the transport-weighted similarity and a reference similarity.
+\emph{Class-relation reasoning} (CRR) builds a graph over support centroids, a class memory and query
+descriptors, and uses it to modulate a convolution that refines the features. On the CHAOS abdominal
+MRI dataset \cite{kavur2021chaos}, PMCR reports an average Dice of 81.53 against 73.02 for SSL-ALPNet
+when the test organ is removed from all training images, and its ablation attributes 1.67 points of
+this to PCM on top of CRR.
+
+We set out to build on PMCR and had to reproduce it first. This paper reports what we found, in the
+order we found it.
+
+\begin{enumerate}
+\item \textbf{We could not reproduce PMCR's reported gains} (Section~\ref{sec:repro}). The paper leaves
+essential choices unspecified. In a first implementation that filled them with documented choices and
+followed the paper's evaluation protocol, full PMCR scored below its baseline in 19 of 20 Setting-1
+cells and 16 of 20 Setting-2 cells, and of 22 single-run variants that each changed one PCM stage, only one, with a detached and
+shifted reference, reached the baseline on the right kidney.
+\item \textbf{PCM's target contains no label} (Section~\ref{sec:pcm}). We show that the reference PCM
+regresses towards is a diagonal matrix fixed by the features it trains, whatever the images contain.
+Sham-target controls in a second, controlled implementation are consistent with this analysis: the
+paired target gave no benefit over a mismatched one once its gradient path was removed.
+\item \textbf{What helped, and what remains} (Sections~\ref{sec:what} and~\ref{sec:errors}).
+Refining the query with a residual convolution, a form of CRR we introduced, gave the largest
+unseen-organ gain against the baseline, and a static kernel gave a smaller gain that was positive in
+every fold; the distinctive parts of CRR were inert after training. Most of the baseline's
+unseen-organ false positives lie on slices without the organ, which the chunked evaluation protocol
+does not score, and training on target-absent queries of other organs did not remove them.
+\end{enumerate}
+
+All claims about the main study rest on paired comparisons on the same patients, supports and training
+episodes, with patient-level bootstrap confidence intervals, and on per-fold and leave-one-out checks,
+because each fold is a single training run. Main-study numbers are recomputed from saved per-row
+results; first-implementation numbers come from run logs recorded during the project. The appendices
+give the full arm definitions, hyperparameters, diagnostic definitions and run integrity checks.

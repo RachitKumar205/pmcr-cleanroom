@@ -1,0 +1,28 @@
+\begin{table}[t]
+\centering
+\caption{Leave-one-patient-out sensitivity of the paired EP2 Dice difference (points): minimum and maximum of the mean over the 18 remaining query patients (computed by the same summary routine as the main results). Flip: whether any leave-one-out mean has the opposite sign to the full 19-patient mean.}
+\label{tab:loo}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrc}
+\toprule
+Contrast & Full & LOO min & LOO max & Flip \\
+\midrule
+\multicolumn{5}{l}{\emph{Unseen right kidney}} \\
+\texttt{C01} $-$ \texttt{B00} & $+5.21$ & $+4.22$ & $+6.00$ & no \\
+\texttt{C02} $-$ \texttt{B00} & $+4.11$ & $+3.48$ & $+4.93$ & no \\
+\texttt{P02-s500} $-$ \texttt{B00} & $-10.14$ & $-11.49$ & $-8.43$ & no \\
+\texttt{P04-s500} $-$ \texttt{P04s-s500} & $-5.92$ & $-7.29$ & $-3.68$ & no \\
+\texttt{I01-P03-s500} $-$ \texttt{C01} & $-11.17$ & $-12.79$ & $-8.71$ & no \\
+\texttt{B13} $-$ \texttt{B00} & $-1.42$ & $-1.87$ & $-1.02$ & no \\
+\midrule
+\multicolumn{5}{l}{\emph{Seen organs}} \\
+\texttt{C01} $-$ \texttt{B00} & $+0.52$ & $+0.25$ & $+0.68$ & no \\
+\texttt{C02} $-$ \texttt{B00} & $+0.23$ & $+0.11$ & $+0.39$ & no \\
+\texttt{P02-s500} $-$ \texttt{B00} & $-25.97$ & $-26.79$ & $-24.74$ & no \\
+\texttt{P04-s500} $-$ \texttt{P04s-s500} & $-4.57$ & $-5.00$ & $-3.47$ & no \\
+\texttt{I01-P03-s500} $-$ \texttt{C01} & $-1.18$ & $-1.64$ & $-0.71$ & no \\
+\texttt{B13} $-$ \texttt{B00} & $+3.76$ & $+3.31$ & $+4.10$ & no \\
+\bottomrule
+\end{tabular}
+\end{table}
