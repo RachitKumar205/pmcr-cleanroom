@@ -93,3 +93,12 @@ A tap mask applied to a kernel trained in full is not the same as training that 
 - New training arms. A 1×1 residual arm would be defined in its own addendum if CR11 points to it.
 - Higher-rank SVD or further transport variants.
 - Any change to EP2.
+
+## Implementation clarification (2026-12-02, before any FP01 or CR11 run or outcome)
+
+1. **Bin edges.** The histogram description above has a slip. For `margin > τ` to be exact at a bin
+   edge, a value equal to an edge must fall into the bin *below* it, not above. Bins are therefore
+   right-closed: (e_{i-1}, e_i]. The threshold τ = 0 is edge index 800. This is implemented in
+   `cleanroom/eval/fp01.py`.
+2. **Matching ties.** When two edges give the same distance to the target recall, the higher threshold
+   is used.
