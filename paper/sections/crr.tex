@@ -31,7 +31,7 @@ $+0.51$ to $+3.62$, which agrees with the Dice ablation in the paper.
 The static kernel had fewer unseen-kidney false positives than the baseline in all 19 patients, but
 lower recall in 18 of them. Its Dice gain could therefore mean better separation of kidney from
 background, or simply fewer kidney predictions. We checked this after the main results were in, with two
-inference-only readouts whose readings we wrote down before running them. Both are post hoc and
+inference-only readouts whose readings we wrote down before running them. They are post hoc and
 exploratory. They ran on CPU, whose voxel counts differ from the GPU evaluation by 0.04\% in total, so
 their Dice differences can differ from Table~\ref{tab:crr} in the second decimal.
 
@@ -52,6 +52,26 @@ because most of the baseline's errors on this organ are false positives. On the 
 rise, from 0.985 to 0.989--0.990, but false positives at matched recall did not fall and Dice showed no
 clear change.
 
+A fair version of that control needs a threshold chosen without query labels, for both models. We
+added this readout after seeing the results above and wrote its reading down before running it. For
+each fold and model we picked the threshold that maximised seen-organ Dice on the fold's 15 training
+patients, scored like queries with the same support slice, and used it for all organs. These are
+training patients, so the thresholds were tuned on data the models had seen, and no right-kidney label
+entered the choice. The thresholds ranged from $-0.25$ to $+2.40$. On the query patients they raised
+seen-organ Dice by about 4 points for each model. For the unseen kidney they were too strict in three
+of the five folds. The baseline's recall there fell from 0.64 to 0.25, and its Dice from 37.8 to 24.5
+(Table~\ref{tab:fp01}).
+
+With both models calibrated this way, the static kernel no longer beat the baseline
+($-0.34\ci{-2.69}{+2.06}$). It was better for 9 of the 19 patients. The gated version kept part of
+its lead ($+2.35$, an interval that includes zero). Neither reading we had declared fits well, because
+the thresholds lowered every model's kidney Dice by 13 to 18 points. On fold~3 both models missed almost
+all of the kidney. We read the result only as a sign that the static kernel's advantage depends on the
+operating point. The second author's implementation had a fold-0 baseline with recall and false
+positives similar to ours. There, a development threshold of $+1.45$ raised fold-0 kidney Dice from
+14.0 to 26.3, while recall fell from 55\% to 28\%. Our rule chose $+0.20$ for that fold, and Dice
+barely moved. That pilot is exploratory, on a fold that had already been inspected.
+
 The second readout masks the taps of the trained $3\times3$ kernel at inference. Keeping only the
 centre tap, which amounts to a $1\times1$ residual, lost almost all of the static kernel's gain
 ($-4.37\ci{-7.24}{-1.77}$ against its full kernel), as did keeping only the bias or switching the
@@ -64,7 +84,8 @@ whether a trained $1\times1$ residual could learn the same shift is untested.
 \centering
 \caption{Post hoc readouts on the unseen right kidney (19 patients, CPU). Top: FP in thousands of
 voxels on slices without / with the kidney, pooled, at the usual threshold and at the baseline's
-recall; AUC averaged over patients. Bottom: kernel taps kept at inference, Dice change against the same
+recall; AUC averaged over patients. Middle: each model at its own threshold chosen on development
+data. Bottom: kernel taps kept at inference, Dice change against the same
 checkpoint's full kernel.}
 \label{tab:fp01}
 \scriptsize
@@ -77,6 +98,11 @@ Recall, threshold 0 & 0.638 & 0.541 & 0.533 \\
 FP absent / present & 350 / 172 & 246 / 117 & 258 / 113 \\
 AUC, kidney vs.\ background & 0.9866 & 0.9868 & 0.9866 \\
 FP at baseline recall & 350 / 172 & 343 / 176 & 374 / 181 \\
+Dice, threshold 0 & 37.8 & 43.0 & 41.9 \\
+\midrule
+Dice, development thr. & 24.5 & 26.9 & 24.2 \\
+Recall, development thr. & 0.255 & 0.275 & 0.275 \\
+FP absent / present, dev.\ thr. & 191 / 81 & 171 / 70 & 219 / 100 \\
 \midrule
 Centre tap only & & $-3.84$ & $-4.37$ \\
 Neighbour taps only & & $-0.22$ & $-0.35$ \\

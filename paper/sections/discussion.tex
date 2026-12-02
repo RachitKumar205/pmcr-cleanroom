@@ -13,7 +13,9 @@ refined too. We still do not know why it helps, but post hoc readouts narrow it 
 kidney its ranking AUC is within 0.0003 of the baseline's, and a higher baseline threshold recovers most
 of its Dice (Section~\ref{sec:crr-mech}). It seems to add a learned, spatially mixed shift towards fewer
 foreground predictions. That behaves largely like a change of operating point, so a baseline threshold
-chosen without query labels is the control it should be compared with.
+chosen without query labels is the control it should be compared with. With such thresholds for both
+models the static kernel's advantage disappeared, but those thresholds also lowered both models' kidney
+Dice, so the comparison is weak.
 
 PCM is an appealing idea, and we found it convincing ourselves. Before we understood its target, we
 designed a transport auxiliary of our own on the same intuition. Standard training never asks the
@@ -40,7 +42,8 @@ organ, which is where most of our errors were.
 
 With or without refinement, most erroneous voxels on the unseen organ are false positives on slices
 that do not contain it. Empty queries helped the liver and spleen but not the kidneys, and we cannot yet
-say whether the kidney errors are a calibration problem or confusion with the left kidney. An organ known
+say why the kidney errors persist. Pooled over folds most of them lie inside the liver and almost none in
+the left kidney. A threshold chosen on development data roughly halved them, but cost 60\% of the recall. An organ known
 only from one support slice may need an explicit estimate of whether it is present at all.
 
 There are several ways the paper's results and ours could both hold. We may have filled its gaps
@@ -54,7 +57,8 @@ more compute.
 \emph{Limitations.} Each fold is one training run, so a training effect rests on five runs, and several of
 our effects depend largely on one fold (Table~\ref{tab:folds}). The bootstrap describes variation between
 patients and not between runs, and it is not corrected for the number of contrasts. Only the right kidney
-was held out in the controlled study, and the left kidney, which looks similar, is supervised. The arms continue a
+was held out in the controlled study, and the left kidney, which looks similar, is supervised, although
+almost none of the right kidney's false positives fall inside it. The arms continue a
 shared model for 5{,}000 updates instead of training from scratch, although the first implementation,
 which did train from scratch, gave the same direction for PCM. We trained three PCM variants, at a tenth of
 the paper's weight. Patients 19, 21, 32 and 37 had been used during earlier development. Without them, the
@@ -70,5 +74,5 @@ contains no label. In matched experiments with sham controls it gave no benefit 
 once its gradient path was removed, and PCM did not improve the unseen organ in either implementation.
 A query-only residual refinement helped, and a static kernel reproduced about four fifths of
 its gain and did so more consistently. Post hoc readouts suggest that, on the unseen kidney, most of that
-gain comes from more conservative predictions, carried by the kernel's neighbour taps. The largest error left is false positives on slices without the organ, and seeing it
-needs whole-volume evaluation.
+gain comes from more conservative predictions, carried by the kernel's neighbour taps. The largest error left is false positives on slices without the organ,
+and seeing it needs whole-volume evaluation.

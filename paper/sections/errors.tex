@@ -9,8 +9,12 @@ right kidney, and 341 of those slices have at least one (Table~\ref{tab:b13}). C
 too, these voxels are 59\% of all its errors on that organ. Slices that do contain the kidney still carry
 171{,}946 false positives, more than its 120{,}247 true positives. Our training stream also never contains
 an empty query, so the model is never asked to predict an empty mask. We suspect that is part of the
-cause, but we did not test it directly, and we did not measure how much of the false-positive volume sits
-on the left kidney, which looks similar and is labelled during training.
+cause, but we did not test it directly. We later measured where all of the baseline's right-kidney
+false positives lie, on or off kidney slices, using the CPU readouts of Section~\ref{sec:crr-mech}.
+Across the five folds only 11 fall inside the labelled left kidney. On fold~0 there are 4, and the
+second author's audit of their own fold-0 model also found 4. Pooled over folds, about 70\% fall inside
+the labelled liver, which lies next to the right kidney, and the rest are unlabelled background. The
+liver share varies widely by fold, from 14\% to 82\%.
 
 This error is invisible to the chunked protocol of SSL-ALPNet, which PMCR adopts, because that protocol
 predicts only on slices that the query label marks as containing the organ. We confirmed this in our own
@@ -25,8 +29,7 @@ Seen-organ Dice rose by $+3.76\ci{+2.10}{+5.47}$, with 16 of 19 patients better.
 without the organ fell by 68\% for the liver and 53\% for the spleen, with recall unchanged
 (Fig.~\ref{fig:b13}). The left kidney did not improve ($-1.09$), and its absent-slice false positives
 barely moved. On the unseen right kidney, Dice changed by $-1.42\ci{-3.15}{+0.40}$ and absent-slice false
-positives rose by 10\%. Our negatives all came from outside each organ's span, so the model was never shown
-the left kidney as a negative for the right. We also tried only one rate and one seed.
+positives rose by 10\%. Our negatives all came from outside each organ's span. We also tried only one rate and one seed.
 
 \begin{table}[t]
 \centering
