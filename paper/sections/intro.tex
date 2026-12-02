@@ -21,9 +21,23 @@ different evaluation protocol, or PCM itself. We varied each gap-filling choice 
 a third, controlled implementation with sham targets to test the mechanism directly (Fig.~\ref{fig:main}
 summarizes it). We could not test the effect of training length, and it stays a caveat throughout.
 
+That PCM's loss fails does not show that its motivation is wrong. PMCR argues that the same organ looks
+different from one patient to the next, and that this is what makes one-shot matching unreliable. We
+looked for that gap in our own models and then tried to close it directly, with transport auxiliaries
+of our own design, with simpler foreground losses, and by standardising intensities at inference
+(Section~\ref{sec:gap}). With a frozen encoder, the unseen kidney matched across patients far worse
+than the organs the model was trained on. The attempts to close the gap did not improve the unseen
+organ in any way we could separate from a change of threshold.
+
 PMCR's refinement half does help an unseen organ, though only after a change we made to it, and the gain
 does not come from its graph. We also found that most of the baseline's errors on the unseen kidney are
-false positives on slices without the kidney, which PMCR's evaluation protocol does not score. In short:
+false positives on slices without the kidney, which PMCR's evaluation protocol does not score.
+
+Late in the project we compared every trained arm with the recall--precision curve that the baseline
+traces when its threshold is moved (Section~\ref{sec:curve}). On the unseen kidney the arms differ
+widely in recall and little in precision, and most of them lie on that curve. The last arm we trained, a contrastive loss that matches cells across patients by
+appearance and position, is described in Section~\ref{sec:xmatch}.
+In short:
 \begin{enumerate}
 \item \textbf{We could not reproduce PMCR's reported gains} (Section~\ref{sec:repro}). With our choices
 for the paper's gaps, full PMCR scored below its baseline in 19 of 20 Setting-1 and 16 of 20 Setting-2
@@ -33,6 +47,18 @@ diagonal by construction and test what that implies with sham targets.
 \item \textbf{A query-only residual refinement helps; CRR's graph does not} (Section~\ref{sec:crr}). A
 static kernel reproduces about four fifths of the gain, which post hoc readouts suggest is mostly a shift towards fewer predictions on the unseen kidney. We also show that training on target-absent queries cuts absent-slice false positives for the liver and
 spleen but not for the unseen kidney (Section~\ref{sec:errors}).
+\item \textbf{The unseen organ matches poorly across patients, and pulling features together did not
+fix it} (Section~\ref{sec:gap}). With a frozen encoder, trained organs match across patients at a Dice
+of 0.72 to 0.87 and the unseen kidney at 0.56. Transport auxiliaries that only attract did not help,
+and one collapsed.
+\item \textbf{Most Dice differences on the unseen organ are consistent with operating-point shifts}
+(Section~\ref{sec:curve}). Of the 29 arms trained before our last experiments, 17 lie on the baseline's recall--precision curve, 10
+lie below it and two lie above it at high recall.
+\item \textbf{Cross-patient matching by appearance did not help the unseen kidney, and one fold misled us}
+(Section~\ref{sec:xmatch}). A contrastive matching loss with a position term doubled unseen-kidney Dice
+on one fold. Over five it changed it by $+0.68$ and lowered seen-organ Dice by 1.75. The same loss
+without position lowered unseen-kidney Dice by 5.5, and by about 2.1, with an interval that reaches
+zero, when every labelled organ constrained its matches.
 \end{enumerate}
 
 \begin{figure}[t]

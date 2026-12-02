@@ -25,6 +25,20 @@ under the trained refinement kept most of the gain ($+4.28\ci{+1.82}{+7.21}$). D
 nothing ($+0.07$), but added to the support-and-query refinement it moved the unseen kidney from
 $+0.51$ to $+3.62$, which agrees with the Dice ablation in the paper.
 
+At the end of the project we trained one combination, post hoc. It is the static kernel with the
+cross-entropy's foreground pixels weighted by two, the one declared loss that both raised
+unseen-kidney Dice and lies above the baseline's curve (Section~\ref{sec:curve}). It gained
+$+6.89\ci{+1.81}{+12.29}$ over the baseline and was positive in every fold, but fold~2 alone gained
+25.0 points and the mean is $+2.05$ without it (Table~\ref{tab:folds}). Its mean is above the query
+refinement's $+5.21$, the largest among the declared arms, only because of fold~2. We could not tell
+it from the static kernel alone ($+2.78\ci{-0.96}{+6.98}$, with 10 patients better and 9 worse). It
+cost the seen organs 0.95 points. On fold~2 its false positives fell from 66 to 13 thousand voxels,
+while recall fell from 0.84 to 0.77, and at that recall the baseline has 40 thousand. Pooled over
+folds it lies on the baseline's curve, and it is well above its fold's curve in folds~2 and~4.
+Fold~2 is also the fold on which single runs vary most (Table~\ref{tab:xfold} in
+Section~\ref{sec:xmatch}), so we would want a second run before reading this as more than the static
+kernel's gain.
+
 \subsection{What the Refinement Changes}
 \label{sec:crr-mech}
 
@@ -153,10 +167,12 @@ Contrast & F0 & F1 & F2 & F3 & F4 & LOFO range \\
 \midrule
 Query residual refin. $-$ baseline & $+0.62$ & $+1.83$ & $+17.61$ & $-0.01$ & $+6.21$ & $+1.90$ to $+6.60$ \\
 Static kernel $-$ baseline & $+0.84$ & $+1.23$ & $+8.05$ & $+6.21$ & $+4.83$ & $+3.06$ to $+5.08$ \\
+Static kernel with FG $\times2$ $-$ baseline$^{\dagger}$ & $+0.65$ & $+1.43$ & $+25.04$ & $+1.54$ & $+5.59$ & $+2.05$ to $+8.40$ \\
 Spectral PCM $-$ baseline & $-2.39$ & $+4.77$ & $+2.13$ & $-32.18$ & $-23.75$ & $-14.12$ to $-4.26$ \\
 Detached: true $-$ sham & $+6.23$ & $-7.15$ & $-42.89$ & $+5.81$ & $+12.84$ & $-9.50$ to $+3.94$ \\
 Label-inf.\ PCM on refin. & $-0.97$ & $-28.01$ & $+2.76$ & $-4.31$ & $-23.32$ & $-14.89$ to $-6.69$ \\
 Target-absent $-$ baseline & $-0.07$ & $-3.99$ & $-3.29$ & $-2.91$ & $+5.18$ & $-2.57$ to $-0.73$ \\
 \bottomrule
+\multicolumn{7}{l}{\scriptsize $^{\dagger}$Post hoc, trained after every other result had been seen.}\\
 \end{tabular}}
 \end{table}
