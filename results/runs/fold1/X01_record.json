@@ -1,0 +1,63 @@
+{
+ "id": "X01",
+ "kind": "train",
+ "family": "xpatient",
+ "switches": {
+  "alp.mask": "occupancy",
+  "alp.global_bg": false,
+  "loss.ce": "plain",
+  "loss.ce_w": null,
+  "loss.reverse_alignment": false,
+  "loss.dice": false,
+  "aux": [
+   {
+    "name": "xpatient",
+    "params": {
+     "a": 0.3,
+     "sham": false
+    },
+    "weight": {
+     "policy": "match25"
+    },
+    "clip": null
+   }
+  ],
+  "head": null,
+  "train.freeze": null,
+  "optim.decay": {},
+  "optim.decoupled": [],
+  "stream": "default",
+  "eval.scorer": "alp",
+  "eval.window": 2
+ },
+ "comparators": [
+  "B00",
+  "B01"
+ ],
+ "note": "cross-patient contrastive matching, appearance + position (a = .3), match25",
+ "parent": null,
+ "reason": null,
+ "clone": null,
+ "digest": "3213b7c657f8e24482a7dfd12e2cdb53aa1c7e06415a83819932d276cf110eda",
+ "binding": {
+  "fold": 1,
+  "manifest_sha256": "fbf43db4acee0d1d52dfb9c2bc8e97a39edf71656caba8ebce6c35faa92303cc",
+  "sources": {
+   "1": "e5906256f131a891024c522f3876d4099b3d32f76124966affec9840cf865514",
+   "2": "25324342db6148558fbdfb579f4f74490d1e008c010ad78ec863beee971a9b2f",
+   "3": "fd8c397fca012e53b52f24c989d752a61313148bf85d157be1f75a1405cd36cc",
+   "5": "8a89dbdc3fcc34a43072144d1990e9083feec760b4648a3e4ee875b98d44cac7",
+   "20": "95f964e12264252853ab6e312c4f762244eabdb94a965718af21df7430adde92",
+   "21": "4af3f316717c07a03e3027ab7610baddb3024e7639f885b32bf4d08a799e539d",
+   "22": "ea7a846ec27cf33feec1a5ede3dbcc2000b92d8cbefa3fc904c22d98d8e553fe",
+   "31": "f785ca72638a66307dc598b291b68a50acee548b69c079b505940136128f904f",
+   "32": "86155abf4146de261201cdaf0ee7d70e76010143a20ddbdce4ac5f6e5245f9fb",
+   "33": "5a7da7a2f1dc162735b074f95a10415d6086e6a5a1af81eab8ac369424bb32bd",
+   "34": "a1baf351a3760dcc05e426b16f281fafef1b94aff555bdcce70f8b4336ace060",
+   "36": "bf55ca6261e3f94aca44115548369a961fa99785af036fb9fd8339c150642517",
+   "37": "93c952ba0c3ca77b77ca6855348a2f183031dd9e1ad199f58a6223f106508834",
+   "38": "93db4fafaa74f6fce50276da4df80906e3523b6cc41321a2c561a845d3e8e4da",
+   "39": "61a0cb77f6b2dd9971bff8a66d7609d1532261b7ac9737eeba7737453a4d9cbe"
+  }
+ }
+}

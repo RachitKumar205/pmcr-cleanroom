@@ -1,0 +1,57 @@
+{
+ "id": "I02-B02b",
+ "kind": "train",
+ "family": "crr",
+ "switches": {
+  "alp.mask": "occupancy",
+  "alp.global_bg": false,
+  "loss.ce": "fg_weighted",
+  "loss.ce_w": 2.0,
+  "loss.reverse_alignment": false,
+  "loss.dice": false,
+  "aux": [],
+  "head": {
+   "name": "crr",
+   "params": {
+    "kernel_mode": "static"
+   }
+  },
+  "train.freeze": null,
+  "optim.decay": {},
+  "optim.decoupled": [],
+  "stream": "default",
+  "eval.scorer": "alp",
+  "eval.window": 2
+ },
+ "comparators": [
+  "C02",
+  "B02b",
+  "B00"
+ ],
+ "note": "exploratory, post hoc: C02 static kernel trained with the B02b loss (FG pixel weight 2.0)",
+ "parent": null,
+ "reason": null,
+ "clone": null,
+ "digest": "f432e218c8de56b019d7374c064adc933a75ceaa589452f147f7bba04fad0bd3",
+ "binding": {
+  "fold": 4,
+  "manifest_sha256": "443a4a919c73d4b8e2a0dc417c1e887d3ae7c6e82b213b10ce40132cc3222322",
+  "sources": {
+   "2": "25324342db6148558fbdfb579f4f74490d1e008c010ad78ec863beee971a9b2f",
+   "3": "fd8c397fca012e53b52f24c989d752a61313148bf85d157be1f75a1405cd36cc",
+   "5": "8a89dbdc3fcc34a43072144d1990e9083feec760b4648a3e4ee875b98d44cac7",
+   "8": "423a2a20a0542e71432ea090c5f9df107b39bca0ae81733a72416c17ba102b73",
+   "10": "912b0950ef247b1359825cdd48d104ed1b274a1ccb153eccb23a6be4e1e8452e",
+   "13": "9094a1fca88151843365f03763b38e4ad960061e75d22e57090846d3f16328fa",
+   "15": "611bdd96a5831f9d5131b576327351ced36b58dd2680772817d567459ca8d323",
+   "19": "1ca8df0133df3c7286ebb94d4e43128b513035908ec9cf4283fdb3169690c2ab",
+   "20": "95f964e12264252853ab6e312c4f762244eabdb94a965718af21df7430adde92",
+   "21": "4af3f316717c07a03e3027ab7610baddb3024e7639f885b32bf4d08a799e539d",
+   "22": "ea7a846ec27cf33feec1a5ede3dbcc2000b92d8cbefa3fc904c22d98d8e553fe",
+   "31": "f785ca72638a66307dc598b291b68a50acee548b69c079b505940136128f904f",
+   "32": "86155abf4146de261201cdaf0ee7d70e76010143a20ddbdce4ac5f6e5245f9fb",
+   "33": "5a7da7a2f1dc162735b074f95a10415d6086e6a5a1af81eab8ac369424bb32bd",
+   "34": "a1baf351a3760dcc05e426b16f281fafef1b94aff555bdcce70f8b4336ace060"
+  }
+ }
+}

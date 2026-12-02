@@ -1,0 +1,529 @@
+{
+ "arm": "B00",
+ "fold": 1,
+ "pairs": [
+  [
+   37,
+   32
+  ],
+  [
+   5,
+   39
+  ],
+  [
+   2,
+   22
+  ],
+  [
+   2,
+   39
+  ],
+  [
+   39,
+   5
+  ],
+  [
+   34,
+   37
+  ],
+  [
+   1,
+   39
+  ],
+  [
+   36,
+   20
+  ],
+  [
+   34,
+   1
+  ],
+  [
+   38,
+   21
+  ],
+  [
+   38,
+   1
+  ],
+  [
+   38,
+   5
+  ],
+  [
+   22,
+   34
+  ],
+  [
+   32,
+   33
+  ],
+  [
+   5,
+   20
+  ],
+  [
+   20,
+   39
+  ],
+  [
+   21,
+   3
+  ],
+  [
+   2,
+   31
+  ],
+  [
+   31,
+   38
+  ],
+  [
+   38,
+   39
+  ],
+  [
+   22,
+   32
+  ],
+  [
+   22,
+   3
+  ],
+  [
+   1,
+   36
+  ],
+  [
+   33,
+   37
+  ],
+  [
+   34,
+   33
+  ],
+  [
+   39,
+   21
+  ],
+  [
+   38,
+   2
+  ],
+  [
+   32,
+   22
+  ],
+  [
+   36,
+   38
+  ],
+  [
+   38,
+   22
+  ]
+ ],
+ "ratio": 0.9,
+ "acc": {
+  "nn|all": {
+   "paired_b": 151104,
+   "cells_b": 151104,
+   "pairs": 151104,
+   "plane_pairs": 482
+  },
+  "nn+veto|all": {
+   "paired_b": 145013,
+   "cells_b": 151104,
+   "pairs": 145013,
+   "plane_pairs": 482
+  },
+  "ratio|all": {
+   "paired_b": 74795,
+   "cells_b": 151104,
+   "pairs": 74795,
+   "plane_pairs": 482
+  },
+  "ratio+veto|all": {
+   "paired_b": 71691,
+   "cells_b": 151104,
+   "pairs": 71691,
+   "plane_pairs": 482
+  },
+  "mutual|all": {
+   "paired_b": 35129,
+   "cells_b": 151104,
+   "pairs": 35129,
+   "plane_pairs": 482
+  },
+  "mutual+veto|all": {
+   "paired_b": 33880,
+   "cells_b": 151104,
+   "pairs": 33880,
+   "plane_pairs": 482
+  },
+  "mutual_top|all": {
+   "paired_b": 17919,
+   "cells_b": 151104,
+   "pairs": 17919,
+   "plane_pairs": 482
+  },
+  "mutual_top+veto|all": {
+   "paired_b": 17810,
+   "cells_b": 151104,
+   "pairs": 17810,
+   "plane_pairs": 482
+  },
+  "nn|2": {
+   "tp": 703,
+   "pm": 1360,
+   "nb": 1340,
+   "dice": 61.02706334433329,
+   "n_both": 123,
+   "absent_cells": 155,
+   "n_absent": 20,
+   "tp_all": 707,
+   "pm_all": 1544
+  },
+  "nn|3": {
+   "tp": 796,
+   "pm": 1139,
+   "nb": 1248,
+   "dice": 79.66596416351472,
+   "n_both": 121,
+   "absent_cells": 61,
+   "n_absent": 32,
+   "tp_all": 812,
+   "pm_all": 1232
+  },
+  "nn+veto|2": {
+   "tp": 703,
+   "pm": 1006,
+   "nb": 1340,
+   "dice": 67.56419332035334,
+   "n_both": 123,
+   "absent_cells": 90,
+   "n_absent": 20,
+   "tp_all": 707,
+   "pm_all": 1120
+  },
+  "nn+veto|3": {
+   "tp": 796,
+   "pm": 796,
+   "nb": 1248,
+   "dice": 91.21862774122727,
+   "n_both": 121,
+   "absent_cells": 0,
+   "n_absent": 32,
+   "tp_all": 812,
+   "pm_all": 812
+  },
+  "ratio|2": {
+   "tp": 356,
+   "pm": 681,
+   "nb": 1340,
+   "dice": 38.823458295408564,
+   "n_both": 123,
+   "absent_cells": 66,
+   "n_absent": 20,
+   "tp_all": 358,
+   "pm_all": 758
+  },
+  "ratio|3": {
+   "tp": 420,
+   "pm": 652,
+   "nb": 1248,
+   "dice": 50.72111606600254,
+   "n_both": 121,
+   "absent_cells": 47,
+   "n_absent": 32,
+   "tp_all": 427,
+   "pm_all": 711
+  },
+  "ratio+veto|2": {
+   "tp": 356,
+   "pm": 512,
+   "nb": 1340,
+   "dice": 41.83153168348817,
+   "n_both": 123,
+   "absent_cells": 47,
+   "n_absent": 20,
+   "tp_all": 358,
+   "pm_all": 568
+  },
+  "ratio+veto|3": {
+   "tp": 420,
+   "pm": 420,
+   "nb": 1248,
+   "dice": 56.63974250285192,
+   "n_both": 121,
+   "absent_cells": 0,
+   "n_absent": 32,
+   "tp_all": 427,
+   "pm_all": 427
+  },
+  "mutual|2": {
+   "tp": 156,
+   "pm": 296,
+   "nb": 1340,
+   "dice": 22.30495488306431,
+   "n_both": 123,
+   "absent_cells": 39,
+   "n_absent": 20,
+   "tp_all": 157,
+   "pm_all": 343
+  },
+  "mutual|3": {
+   "tp": 219,
+   "pm": 274,
+   "nb": 1248,
+   "dice": 34.88454012447819,
+   "n_both": 121,
+   "absent_cells": 19,
+   "n_absent": 32,
+   "tp_all": 227,
+   "pm_all": 307
+  },
+  "mutual+veto|2": {
+   "tp": 156,
+   "pm": 248,
+   "nb": 1340,
+   "dice": 22.913290235736046,
+   "n_both": 123,
+   "absent_cells": 26,
+   "n_absent": 20,
+   "tp_all": 157,
+   "pm_all": 280
+  },
+  "mutual+veto|3": {
+   "tp": 219,
+   "pm": 219,
+   "nb": 1248,
+   "dice": 36.18062577257622,
+   "n_both": 121,
+   "absent_cells": 0,
+   "n_absent": 32,
+   "tp_all": 227,
+   "pm_all": 227
+  },
+  "mutual_top|2": {
+   "tp": 18,
+   "pm": 36,
+   "nb": 1340,
+   "dice": 2.6303897856529437,
+   "n_both": 123,
+   "absent_cells": 4,
+   "n_absent": 20,
+   "tp_all": 18,
+   "pm_all": 41
+  },
+  "mutual_top|3": {
+   "tp": 4,
+   "pm": 5,
+   "nb": 1248,
+   "dice": 0.6747474747474748,
+   "n_both": 121,
+   "absent_cells": 0,
+   "n_absent": 32,
+   "tp_all": 4,
+   "pm_all": 5
+  },
+  "mutual_top+veto|2": {
+   "tp": 18,
+   "pm": 34,
+   "nb": 1340,
+   "dice": 2.6303897856529437,
+   "n_both": 123,
+   "absent_cells": 3,
+   "n_absent": 20,
+   "tp_all": 18,
+   "pm_all": 37
+  },
+  "mutual_top+veto|3": {
+   "tp": 4,
+   "pm": 4,
+   "nb": 1248,
+   "dice": 0.6747474747474748,
+   "n_both": 121,
+   "absent_cells": 0,
+   "n_absent": 32,
+   "tp_all": 4,
+   "pm_all": 4
+  },
+  "nn|1": {
+   "tp": 13241,
+   "pm": 14608,
+   "nb": 14883,
+   "dice": 212.2593867405495,
+   "n_both": 251,
+   "absent_cells": 70,
+   "n_absent": 32,
+   "tp_all": 13252,
+   "pm_all": 14745
+  },
+  "nn|4": {
+   "tp": 2101,
+   "pm": 2355,
+   "nb": 2262,
+   "dice": 104.56453135881037,
+   "n_both": 117,
+   "absent_cells": 53,
+   "n_absent": 24,
+   "tp_all": 2110,
+   "pm_all": 2424
+  },
+  "nn+veto|1": {
+   "tp": 13241,
+   "pm": 13241,
+   "nb": 14883,
+   "dice": 227.34812498168966,
+   "n_both": 251,
+   "absent_cells": 0,
+   "n_absent": 32,
+   "tp_all": 13252,
+   "pm_all": 13252
+  },
+  "nn+veto|4": {
+   "tp": 2101,
+   "pm": 2101,
+   "nb": 2262,
+   "dice": 112.22755203887502,
+   "n_both": 117,
+   "absent_cells": 0,
+   "n_absent": 24,
+   "tp_all": 2110,
+   "pm_all": 2110
+  },
+  "ratio|1": {
+   "tp": 5552,
+   "pm": 6230,
+   "nb": 14883,
+   "dice": 120.83048847452693,
+   "n_both": 251,
+   "absent_cells": 30,
+   "n_absent": 32,
+   "tp_all": 5559,
+   "pm_all": 6290
+  },
+  "ratio|4": {
+   "tp": 1032,
+   "pm": 1136,
+   "nb": 2262,
+   "dice": 68.49406121712262,
+   "n_both": 117,
+   "absent_cells": 10,
+   "n_absent": 24,
+   "tp_all": 1033,
+   "pm_all": 1151
+  },
+  "ratio+veto|1": {
+   "tp": 5552,
+   "pm": 5552,
+   "nb": 14883,
+   "dice": 126.48270360894324,
+   "n_both": 251,
+   "absent_cells": 0,
+   "n_absent": 32,
+   "tp_all": 5559,
+   "pm_all": 5559
+  },
+  "ratio+veto|4": {
+   "tp": 1032,
+   "pm": 1032,
+   "nb": 2262,
+   "dice": 71.36667441710011,
+   "n_both": 117,
+   "absent_cells": 0,
+   "n_absent": 24,
+   "tp_all": 1033,
+   "pm_all": 1033
+  },
+  "mutual|1": {
+   "tp": 2372,
+   "pm": 2736,
+   "nb": 14883,
+   "dice": 67.56925463253984,
+   "n_both": 251,
+   "absent_cells": 23,
+   "n_absent": 32,
+   "tp_all": 2377,
+   "pm_all": 2776
+  },
+  "mutual|4": {
+   "tp": 315,
+   "pm": 364,
+   "nb": 2262,
+   "dice": 29.849297857639982,
+   "n_both": 117,
+   "absent_cells": 15,
+   "n_absent": 24,
+   "tp_all": 320,
+   "pm_all": 387
+  },
+  "mutual+veto|1": {
+   "tp": 2372,
+   "pm": 2372,
+   "nb": 14883,
+   "dice": 69.98624704372051,
+   "n_both": 251,
+   "absent_cells": 0,
+   "n_absent": 32,
+   "tp_all": 2377,
+   "pm_all": 2377
+  },
+  "mutual+veto|4": {
+   "tp": 315,
+   "pm": 315,
+   "nb": 2262,
+   "dice": 30.625574842221862,
+   "n_both": 117,
+   "absent_cells": 0,
+   "n_absent": 24,
+   "tp_all": 320,
+   "pm_all": 320
+  },
+  "mutual_top|1": {
+   "tp": 782,
+   "pm": 827,
+   "nb": 14883,
+   "dice": 23.562676214214953,
+   "n_both": 251,
+   "absent_cells": 1,
+   "n_absent": 32,
+   "tp_all": 784,
+   "pm_all": 831
+  },
+  "mutual_top|4": {
+   "tp": 264,
+   "pm": 264,
+   "nb": 2262,
+   "dice": 26.256623755989377,
+   "n_both": 117,
+   "absent_cells": 1,
+   "n_absent": 24,
+   "tp_all": 267,
+   "pm_all": 268
+  },
+  "mutual_top+veto|1": {
+   "tp": 782,
+   "pm": 782,
+   "nb": 14883,
+   "dice": 23.80657192909737,
+   "n_both": 251,
+   "absent_cells": 0,
+   "n_absent": 32,
+   "tp_all": 784,
+   "pm_all": 784
+  },
+  "mutual_top+veto|4": {
+   "tp": 264,
+   "pm": 264,
+   "nb": 2262,
+   "dice": 26.256623755989377,
+   "n_both": 117,
+   "absent_cells": 0,
+   "n_absent": 24,
+   "tp_all": 267,
+   "pm_all": 267
+  }
+ }
+}
