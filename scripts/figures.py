@@ -32,7 +32,10 @@ from readout_crr import build, ckpt_path  # noqa: E402
 RK, LIVER = 2, 1
 ARMS = [("B00", "Baseline (ALP)"), ("P02-s500", "Spectral PCM"), ("C05", "CRR as printed"),
         ("C02", "Static query refinement")]
-COL = {"tp": (0.17, 0.63, 0.17), "fp": (0.84, 0.15, 0.16), "fn": (0.12, 0.47, 0.71)}
+# Okabe-Ito (colour-blind safe): correct blue, false positive vermillion, missed reddish purple
+COL = {"tp": (0.0, 0.447, 0.698), "fp": (0.835, 0.369, 0.0), "fn": (0.8, 0.475, 0.655)}
+LIVER_C, RK_C = (0.94, 0.89, 0.26), (0.34, 0.71, 0.91)
+BOX = {"fc": "k", "alpha": 0.55, "pad": 1, "ec": "none"}
 plt.rcParams.update({"font.size": 7, "font.family": "serif", "axes.linewidth": 0.4})
 
 
@@ -67,14 +70,28 @@ def gray(img):
     return np.clip((img - lo) / max(hi - lo, 1e-6), 0, 1)
 
 
-def overlay(ax, img, pred, gt, liver):
+def overlay(ax, img, pred, gt, liver, box, label_only=False):
+    y0, y1, x0, x1 = box
     rgb = np.repeat(gray(img)[..., None], 3, -1)
-    for name, m in (("tp", pred & gt), ("fp", pred & ~gt), ("fn", ~pred & gt)):
-        rgb[m] = 0.35 * rgb[m] + 0.65 * np.array(COL[name])
-    ax.imshow(rgb, interpolation="nearest")
-    if liver.any():
-        ax.contour(liver, levels=[0.5], colors=[(1.0, 0.85, 0.2)], linewidths=0.5)
+    if not label_only:
+        for name, m in (("tp", pred & gt), ("fp", pred & ~gt), ("fn", ~pred & gt)):
+            rgb[m] = 0.3 * rgb[m] + 0.7 * np.array(COL[name])
+    ax.imshow(rgb[y0:y1, x0:x1], interpolation="nearest")
+    if liver[y0:y1, x0:x1].any():
+        ax.contour(liver[y0:y1, x0:x1], levels=[0.5], colors=[LIVER_C], linewidths=0.6)
+    if label_only and gt[y0:y1, x0:x1].any():
+        ax.contour(gt[y0:y1, x0:x1], levels=[0.5], colors=[RK_C], linewidths=0.8)
     ax.set_xticks([]), ax.set_yticks([])
+
+
+def crop_box(lab, zs, pad=16):
+    """Bounding box of the liver and right-kidney labels on the patient's shown slices, padded."""
+    m = np.zeros(lab.shape[1:], bool)
+    for z in zs:
+        m |= (lab[z] == RK) | (lab[z] == LIVER)
+    ys, xs = np.nonzero(m)
+    H, W = m.shape
+    return (max(0, ys.min() - pad), min(H, ys.max() + pad + 1), max(0, xs.min() - pad), min(W, xs.max() + pad + 1))
 
 
 def fig01(a):
@@ -85,36 +102,37 @@ def fig01(a):
             preds[(arm, q)] = np.load(os.path.join(a.runs, f"fold{f}", arm, "ep2", "predictions.npz"))[f"q{q}_o{RK}"]
     dice = {(arm, q): next(r["dice"] for r in rows(a.runs, arm, f) if r["query"] == q and r["organ"] == RK)
             for arm, _ in ARMS for q, f, _ in pats}
-    fig, axes = plt.subplots(4, 1 + len(ARMS), figsize=(7.0, 5.9))
+    fig, axes = plt.subplots(4, 1 + len(ARMS), figsize=(7.0, 5.2))
     record = {"median_B00_dice": med, "patients": []}
     r = 0
     for q, f, pmd in pats:
         scan = read_patient(a.raw, q)
         img, lab = scan.image, scan.label
         mid, empty = pick_slices(lab)
+        box = crop_box(lab, (mid, empty))
         record["patients"].append({"query": q, "fold": f, "b00_patient_mean_dice": pmd, "kidney_slice": mid,
-                                   "kidney_free_slice": empty})
+                                   "kidney_free_slice": empty, "crop": [int(b) for b in box]})
         for z, tag in ((mid, "kidney slice"), (empty, "no kidney")):
             gt, liver = lab[z] == RK, lab[z] == LIVER
             ax = axes[r, 0]
-            overlay(ax, img[z], np.zeros_like(gt), gt, liver)
+            overlay(ax, img[z], np.zeros_like(gt), gt, liver, box, label_only=True)
             ax.set_ylabel(f"Patient {q}\n{tag}", fontsize=7)
             for c, (arm, title) in enumerate(ARMS, 1):
                 p = preds[(arm, q)][z].astype(bool)
                 if p.shape != gt.shape:
                     raise ValueError(f"prediction grid {p.shape} != label grid {gt.shape}")
-                overlay(axes[r, c], img[z], p, gt, liver)
+                overlay(axes[r, c], img[z], p, gt, liver, box)
                 if z == mid:
-                    axes[r, c].text(3, 12, f"Dice {100 * dice[(arm, q)]:.1f}", color="w", fontsize=6,
-                                    bbox={"fc": "k", "alpha": 0.5, "pad": 1, "lw": 0})
+                    axes[r, c].text(0.02, 0.97, f"Dice {100 * dice[(arm, q)]:.1f}%", color="w", fontsize=6,
+                                    transform=axes[r, c].transAxes, va="top", bbox=BOX)
             r += 1
     axes[0, 0].set_title("Image, label", fontsize=7)
     for c, (_, title) in enumerate(ARMS, 1):
         axes[0, c].set_title(title, fontsize=7)
     handles = [plt.Rectangle((0, 0), 1, 1, color=COL[k]) for k in ("tp", "fp", "fn")]
-    handles.append(plt.Line2D([0], [0], color=(1.0, 0.85, 0.2), lw=1))
-    fig.legend(handles, ["Correct (kidney)", "False positive", "Missed", "Liver (label)"], loc="lower center",
-               ncol=4, frameon=False, fontsize=7)
+    handles += [plt.Line2D([0], [0], color=RK_C, lw=1), plt.Line2D([0], [0], color=LIVER_C, lw=1)]
+    fig.legend(handles, ["Correct kidney", "False positive", "Missed kidney", "Right kidney (label)",
+                         "Liver (label)"], loc="lower center", ncol=5, frameon=False, fontsize=7)
     fig.subplots_adjust(left=0.06, right=0.995, top=0.965, bottom=0.05, wspace=0.03, hspace=0.04)
     fig.savefig(os.path.join(a.out, "fig_masks.pdf"))
     return record
@@ -150,17 +168,26 @@ def fig02(a, first):
     rk = qs["label"][zq] == RK
     liver = qs["label"][zq] == LIVER
     out = {}
-    fig, axes = plt.subplots(2, 6, figsize=(7.0, 2.6),
-                             gridspec_kw={"width_ratios": [1, 1, 1, 1, 0.9, 0.9]})
+    fig, axes = plt.subplots(2, 5, figsize=(7.0, 2.75), gridspec_kw={"width_ratios": [1, 1, 1, 1, 0.95]})
+    sel, _ = PCM.select_support(torch.from_numpy((sup["label"][zs] == RK).astype(np.float32)), "occupancy_pos")
+    sel = sel.reshape(PCM.GRID, PCM.GRID).numpy()
+    cell = sup["image"].shape[-1] // PCM.GRID
     for r, arm in enumerate(("B00", "P02-s500")):
         parts, tel = pcm_parts(arm, a, fold, sup, zs, qs, zq, dev)
         U = parts["U"]
         shares = []
         ax = axes[r, 0]
-        ax.imshow(gray(sup["image"][zs]), cmap="gray")
-        ax.contour(sup["label"][zs] == RK, levels=[0.5], colors=["c"], linewidths=0.6)
-        ax.set_xticks([]), ax.set_yticks([])
-        ax.set_ylabel("Baseline features" if arm == "B00" else "After PCM training", fontsize=7)
+        if r == 0:
+            ax.imshow(gray(sup["image"][zs]), cmap="gray")
+            ax.contour(sup["label"][zs] == RK, levels=[0.5], colors=[RK_C], linewidths=0.6)
+            for (i, j) in zip(*np.nonzero(sel)):
+                ax.add_patch(plt.Rectangle((j * cell - 0.5, i * cell - 0.5), cell, cell, fill=False,
+                                           ec=COL["fp"], lw=0.35))
+            ax.set_title("Support, selected cells", fontsize=7)
+            ax.set_xticks([]), ax.set_yticks([])
+        else:
+            ax.axis("off")
+        axes[r, 1].set_ylabel("Baseline features" if arm == "B00" else "After PCM training", fontsize=7)
         for i in range(3):
             m = up((U[:, i] ** 2).reshape(PCM.GRID, PCM.GRID)).numpy()
             tot = float(m.sum())
@@ -169,26 +196,23 @@ def fig02(a, first):
             ax = axes[r, 1 + i]
             ax.imshow(gray(qs["image"][zq]), cmap="gray")
             ax.imshow(m / m.max(), cmap="magma", alpha=0.6)
-            ax.contour(rk, levels=[0.5], colors=["c"], linewidths=0.6)
-            ax.contour(liver, levels=[0.5], colors=[(1.0, 0.85, 0.2)], linewidths=0.5)
+            ax.contour(rk, levels=[0.5], colors=[RK_C], linewidths=0.6)
+            ax.contour(liver, levels=[0.5], colors=[LIVER_C], linewidths=0.6)
             ax.set_xticks([]), ax.set_yticks([])
-            ax.text(3, 250, f"kidney {100 * sk:.0f}%  liver {100 * sl:.0f}%", color="w", fontsize=5.5,
-                    bbox={"fc": "k", "alpha": 0.5, "pad": 1, "lw": 0})
-        for c, (key, title) in ((4, ("R", "Target R")), (5, ("W", "Plan W"))):
-            M = parts[key].numpy()
-            ax = axes[r, c]
-            ax.imshow(M, cmap="viridis")
-            ax.set_xticks([]), ax.set_yticks([])
-            if r == 0:
-                ax.set_title(title, fontsize=7)
+            ax.text(0.02, 0.03, f"kidney {100 * sk:.1f}%  liver {100 * sl:.1f}%", color="w", fontsize=6,
+                    transform=ax.transAxes, bbox=BOX)
         R = parts["R"].numpy()
+        ax = axes[r, 4]
+        ax.imshow(R, cmap="viridis")
+        ax.set_xticks([]), ax.set_yticks([])
+        ax.set_xlabel("query prototype", fontsize=6), ax.set_ylabel("support prototype", fontsize=6)
         off = float(np.abs(R - np.diag(np.diag(R))).max())
         out[arm] = {"modes": shares, "R_offdiag_max_abs": off, "R_diag_mean": float(np.diag(R).mean()),
                     "pcm_k": tel["pcm_k"], "pcm_Ns": tel["pcm_Ns"]}
-    axes[0, 0].set_title("Support (right kidney)", fontsize=7)
+    axes[0, 4].set_title("Target $\\mathbf{R}$", fontsize=7)
     for i in range(3):
-        axes[0, 1 + i].set_title(f"Query, mode {i + 1} ($U_{i + 1}^2$)", fontsize=7)
-    fig.subplots_adjust(left=0.05, right=0.995, top=0.9, bottom=0.02, wspace=0.04, hspace=0.06)
+        axes[0, 1 + i].set_title(f"Query, mode {i + 1} ($\\mathbf{{U}}_{i + 1}^2$)", fontsize=7)
+    fig.subplots_adjust(left=0.03, right=0.995, top=0.9, bottom=0.06, wspace=0.05, hspace=0.06)
     fig.savefig(os.path.join(a.out, "fig_pcm.pdf"))
     return {"fold": fold, "support": fd["support"], "support_slice": zs, "query": q, "query_slice": zq, **out}
 
