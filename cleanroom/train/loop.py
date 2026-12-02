@@ -161,6 +161,7 @@ class Trainer:
         for g in opt.param_groups:
             g["lr"] = lr_at(step)
         ctx = EpisodeContext(ep, step, self.fold, arm["id"], sw)
+        ctx.extra["preps"] = self.preps
         model.train_forward(mf.materialize(ep, self.preps, self.regions), ctx)
         l_base = model.base_loss(ctx)
         params = [p for p in model.parameters() if p.requires_grad]
@@ -235,6 +236,7 @@ class Trainer:
             if len(norms) == CALIB_EPISODES:
                 break
             ctx = EpisodeContext(ep, ep["id"], self.fold, arm["id"], sw)
+            ctx.extra["preps"] = self.preps
             model.train_forward(mf.materialize(ep, self.preps, self.regions), ctx)
             l_aux = arm_registry.hooks.AUX[term["name"]](ctx, term.get("params", {}))
             if l_aux is None:

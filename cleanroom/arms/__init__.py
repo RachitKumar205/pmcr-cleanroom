@@ -49,7 +49,7 @@ DEFAULTS = {
 }
 
 BUILTIN_CE = ("plain", "ssl_weighted", "divided_by_classes", "fg_weighted", "focal")
-_FAMILIES = ("baseline", "pcm", "crr", "geometry")
+_FAMILIES = ("baseline", "pcm", "crr", "geometry", "xpatient")
 
 
 def _table():
