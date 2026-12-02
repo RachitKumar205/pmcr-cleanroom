@@ -205,7 +205,9 @@ def fig02(a, first):
         ax = axes[r, 4]
         ax.imshow(R, cmap="viridis")
         ax.set_xticks([]), ax.set_yticks([])
-        ax.set_xlabel("query prototype", fontsize=6), ax.set_ylabel("support prototype", fontsize=6)
+        ax.set_ylabel("support prototype", fontsize=6)
+        if r == 1:
+            ax.set_xlabel("query prototype", fontsize=6)
         off = float(np.abs(R - np.diag(np.diag(R))).max())
         out[arm] = {"modes": shares, "R_offdiag_max_abs": off, "R_diag_mean": float(np.diag(R).mean()),
                     "pcm_k": tel["pcm_k"], "pcm_Ns": tel["pcm_Ns"]}
