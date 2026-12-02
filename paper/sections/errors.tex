@@ -14,7 +14,23 @@ false positives lie, on or off kidney slices, using the CPU readouts of Section~
 Across the five folds only 11 fall inside the labelled left kidney. On fold~0 there are 4, and the
 second author's audit of their own fold-0 model also found 4. Pooled over folds, about 70\% fall inside
 the labelled liver, which lies next to the right kidney, and the rest are unlabelled background. The
-liver share varies widely by fold, from 14\% to 82\%.
+liver share varies widely by fold, from 14\% to 82\%. On the kidney-free slices of the two median
+patients (Fig.~\ref{fig:masks}), the false positives lie mostly along or behind the liver. On patient
+31's kidney-free slice, spectral PCM marks parts of the liver, and on its kidney slice it misses almost
+the whole kidney.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_masks.pdf}
+\caption{Right-kidney predictions at the EP2 threshold. The patients are the two whose baseline Dice is
+closest to the median, chosen by a rule fixed before rendering. Both are from fold~3, so they share one
+support patient and one trained model per method. Rows show the middle slice containing the kidney and the
+adjacent kidney-free slice with more liver, cropped to the liver and kidney. Dice is for the whole volume.
+Spectral PCM is an ALP model trained with the PCM loss. PMCR combines PCM with CRR as printed, but our
+controlled study trained the two halves separately, so they appear in separate columns. Images: CHAOS,
+CC BY-NC-SA 4.0.}
+\label{fig:masks}
+\end{figure*}
 
 This error is invisible to the chunked protocol of SSL-ALPNet, which PMCR adopts, because that protocol
 predicts only on slices that the query label marks as containing the organ. We confirmed this in our own

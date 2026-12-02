@@ -37,6 +37,27 @@ refined similarities towards a diagonal that the features define themselves. Lab
 shows, but this one is the same whether or not the two images match. If that is the problem, a reference with its columns rolled out of place should do no
 worse than the real one once the gradient through the reference is removed.
 
+Fig.~\ref{fig:pcm} shows this on one episode, chosen by a rule fixed before rendering. It illustrates
+the derivation on a single case. With the baseline's features, the leading query modes spread over the
+kidney, the liver and other structures. The first puts 12\% of its weight inside the right kidney, which
+covers 1.5\% of the slice, and 17\% inside the liver. The target $\mathbf{R}$ is still diagonal, with
+off-diagonal entries of about $10^{-6}$, which is floating-point round-off. In this episode, after PCM
+training, none of the three leading modes puts even 1\% of its weight on the kidney. The first two sit on
+background at the edge of the body and of the image, and the third puts 80\% on the liver.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_pcm.pdf}
+\caption{What PCM pairs on one right-kidney episode: fold~3, support patient 36, query patient 32 (the
+first patient of Fig.~\ref{fig:masks}). Left: the support slice with the 8$\times$8 cells PCM selects.
+Columns 2--4: the query map $\mathbf{U}_m^2$ of the three leading paired SVD modes over the query image,
+each scaled to its own maximum. The right kidney (blue) and liver (yellow) are outlined, with the share
+of each map's weight inside them. The kidney covers 1.5\% of the slice and the liver 2.9\%. Right: the
+target $\mathbf{R}$, diagonal by construction. Top: baseline features. Bottom: the spectral PCM model.
+Query labels are used only for the outlines and shares. Images: CHAOS, CC BY-NC-SA 4.0.}
+\label{fig:pcm}
+\end{figure*}
+
 \subsection{What PCM does to training}
 The first implementation logged every run, which let us watch PCM during training. Across 74 runs with
 PCM, the median $\mathcal{L}_{be}$ fell from 0.43 at iteration 500 to 0.034 by iteration 2{,}000 and to
