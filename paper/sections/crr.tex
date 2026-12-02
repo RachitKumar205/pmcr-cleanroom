@@ -25,6 +25,67 @@ under the trained refinement kept most of the gain ($+4.28\ci{+1.82}{+7.21}$). D
 nothing ($+0.07$), but added to the support-and-query refinement it moved the unseen kidney from
 $+0.51$ to $+3.62$, which agrees with the Dice ablation in the paper.
 
+\subsection{What the Refinement Changes}
+\label{sec:crr-mech}
+
+The static kernel had fewer unseen-kidney false positives than the baseline in all 19 patients, but
+lower recall in 18 of them. Its Dice gain could therefore mean better separation of kidney from
+background, or simply fewer kidney predictions. We checked this after the main results were in, with two
+inference-only readouts whose readings we wrote down before running them. Both are post hoc and
+exploratory. They ran on CPU, whose voxel counts differ from the GPU evaluation by 0.04\% in total, so
+their Dice differences can differ from Table~\ref{tab:crr} in the second decimal.
+
+The first readout keeps each voxel's foreground--background margin as well as its sign. Averaged over
+patients, the AUC for kidney against background was 0.9866 for the baseline, 0.9868 for the gated
+version and 0.9866 for the static kernel (Table~\ref{tab:fp01}), so neither refinement ranked kidney
+voxels better. At the usual threshold the static kernel cut false positives by a quarter on slices
+without the kidney and by a third on slices with it. When we lowered its threshold until its recall
+matched the baseline's, it had slightly more false positives than the baseline on both. Per patient,
+neither difference was distinguishable from zero.
+
+A higher baseline threshold closes most of the gap. At 0.45, where the baseline's recall matches the
+static kernel's, its unseen-kidney Dice rose from 37.8 to 41.3. The static kernel's advantage then fell
+from $+4.12$ to $+0.64\ci{-1.87}{+3.15}$, and the gated version's from $+5.20$ to $+1.71$. That
+threshold was set with query labels, so it serves only as a diagnostic. On the unseen kidney, then, the
+refinement seems mostly to move the operating point towards fewer predictions. This probably helps
+because most of the baseline's errors on this organ are false positives. On the seen organs the AUC did
+rise, from 0.985 to 0.989--0.990, but false positives at matched recall did not fall and Dice showed no
+clear change.
+
+The second readout masks the taps of the trained $3\times3$ kernel at inference. Keeping only the
+centre tap, which amounts to a $1\times1$ residual, lost almost all of the static kernel's gain
+($-4.37\ci{-7.24}{-1.77}$ against its full kernel), as did keeping only the bias or switching the
+refinement off. Keeping only the eight neighbour taps lost almost nothing ($-0.35\ci{-0.82}{+0.07}$),
+and the gated kernel showed the same pattern. This suggests that the shift needs spatial context mixed
+into the query features before prototype scoring. A masked kernel is not a kernel trained that way, and
+whether a trained $1\times1$ residual could learn the same shift is untested.
+
+\begin{table}[t]
+\centering
+\caption{Post hoc readouts on the unseen right kidney (19 patients, CPU). Top: FP in thousands of
+voxels on slices without / with the kidney, pooled, at the usual threshold and at the baseline's
+recall; AUC averaged over patients. Bottom: kernel taps kept at inference, Dice change against the same
+checkpoint's full kernel.}
+\label{tab:fp01}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+ & Baseline & Gated & Static \\
+\midrule
+Recall, threshold 0 & 0.638 & 0.541 & 0.533 \\
+FP absent / present & 350 / 172 & 246 / 117 & 258 / 113 \\
+AUC, kidney vs.\ background & 0.9866 & 0.9868 & 0.9866 \\
+FP at baseline recall & 350 / 172 & 343 / 176 & 374 / 181 \\
+\midrule
+Centre tap only & & $-3.84$ & $-4.37$ \\
+Neighbour taps only & & $-0.22$ & $-0.35$ \\
+Bias only & & $-4.47$ & $-4.87$ \\
+Refinement off & & $-4.61$ & $-4.97$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{table}[t]
 \centering
 \caption{Refinement variants against the baseline, and readouts at the trained query-refinement

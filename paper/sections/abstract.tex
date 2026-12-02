@@ -14,7 +14,7 @@ second, controlled implementation with mismatched-target (sham) controls, the sp
 lowered unseen-organ Dice by 10.1 points, and once the reference was detached from the gradient it did
 no better than its sham. Refining only the query features with a residual convolution, a variant of CRR
 that we added, raised unseen-kidney Dice by 5.2 points, and a static kernel without the graph reproduced
-about four fifths of that gain and was positive in every fold. Most of the baseline's false positives on the unseen kidney lie on slices
+about four fifths of that gain and was positive in every fold. Post hoc readouts suggest this gain comes mostly from more conservative predictions, since neither refinement ranked kidney voxels better than the baseline. Most of the baseline's false positives on the unseen kidney lie on slices
 that do not contain it, and the chunked protocol used by SSL-ALPNet and PMCR does not score those slices.
 \end{abstract}
 
