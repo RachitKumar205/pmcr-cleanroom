@@ -64,3 +64,18 @@ PCM uses no query label, and the query mask enters nothing shown except the outl
 - Images are rendered on the training host.
 - Only the final figure files are copied off.
 - CHAOS (CC BY-NC-SA 4.0) is credited in each caption.
+
+## Rendering amendment (2026-12-02, after the first render and an internal review; selection unchanged)
+
+Patients, slices, episode and arms are unchanged. Presentation only:
+
+- **Colours** now follow Okabe–Ito, which is colour-blind safe: correct is blue, false positive is
+  vermillion and missed is reddish purple. The right-kidney label is drawn as a cyan outline.
+- **FIG01 crop.** Each patient's panels are cropped to the bounding box of the liver and right-kidney
+  labels on that patient's two slices, padded by 16 pixels. This is a fixed rule, based on labels only.
+- **FIG02.**
+  - The plan W column is dropped. The text does not use it, and in the baseline row it would come from
+    untrained PCM heads.
+  - The support panel is shown once, with its selected 8×8 cells marked.
+  - Shares are printed to one decimal.
+  - Each map and R are scaled to their own range, which the caption states.
