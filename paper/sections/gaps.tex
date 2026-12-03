@@ -1,7 +1,7 @@
-\section{PMCR and What It Leaves Unspecified}
+\section{The PMCR Method and Its Specification}
 \label{sec:pmcr}
 
-Let $\mathbf{X}_s\in\mathbb{R}^{N_s\times D}$ hold the support foreground features and
+Reproducing PMCR first requires fixing what the paper computes and what it leaves unspecified. Let $\mathbf{X}_s\in\mathbb{R}^{N_s\times D}$ hold the support foreground features and
 $\mathbf{X}_q\in\mathbb{R}^{N_q\times D}$ the query features. PCM takes the SVD
 $\mathbf{A}=\mathbf{X}_q\mathbf{X}_s^{\top}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^{\top}$ and forms $k$
 paired prototypes $\mathbf{P}_s=\mathbf{V}_k^{\top}\mathbf{X}_s$ and $\mathbf{P}_q=\mathbf{U}_k^{\top}
@@ -16,29 +16,29 @@ whose output replaces the features (Eqs.~10--14). Fig.~\ref{fig:method} shows bo
 parts. The total loss adds $0.5\,\mathcal{L}_{be}$ and a Dice loss \cite{milletari2016vnet} to the
 cross-entropy.
 
-\emph{The idea behind it.} PMCR's case for PCM starts from a real difficulty. With one support image,
-matching individual support and query pixels is unreliable, because the same organ varies in
-appearance, shape and intensity between patients and spurious pixel matches follow. The paper proposes
-to match a few prototypes instead. The SVD of the support--query affinity is meant to pick out the
-directions the two images share, attention is meant to enrich these prototypes with context and close
-the gap between the two images, and optimal transport replaces a plain dot product so that prototype
-pairs are weighted by a globally optimised plan. The loss against the reference is meant to keep the
-refined prototypes representative, so that the foreground the two images share varies little between
-them. CRR rests on a different argument. Base and novel organs are related in a semantic space that does
-not depend on how many novel examples there are, so a graph over support centroids and a memory of
-base-class centroids should give the novel organ useful context. The paper's evidence for PCM is an
-ablation in which it adds between 1.15 and 4.28 points on top of CRR across datasets and settings, a
-comparison in which SVD prototypes beat masked-average ones (87.37 against 84.76), and qualitative
-t-SNE plots and attention maps. The ablation does not separate the loss from the attention or the
-transport step, and no variance is reported.
+\emph{Stated motivation.} PMCR argues that matching individual support and query pixels is unreliable
+with one support image, because an organ varies in appearance, shape and intensity between patients.
+It proposes to match a few prototypes, to enrich them with attention, and to weight the pairs with an
+optimal-transport plan. The loss against the reference is said to keep the refined prototypes
+representative. CRR rests on a different argument. Base and novel organs are said to be related in a
+semantic space, so a graph over support centroids and a memory of base-class centroids should give the
+novel organ useful context.
 
-To implement this we had to make several choices, listed in Table~\ref{tab:gaps}. The transport marginals
-and the sizes inside CRR are simply not given. Two other points are specified but unusual. The transport
-objective adds the entropy term, whereas entropic transport \cite{cuturi2013sinkhorn,peyre2019cot}
-subtracts it. As printed the objective is concave and Sinkhorn does not solve it, so we assumed the sign
-is a typo. The cross-entropy is also divided by the number of classes, which halves it for binary
-segmentation. No code was released with the paper, so we could not check our reading against the
-authors' own.
+\emph{Analysis of the computation.} None of PCM's steps does what is claimed for it. First, the prototypes are projections of the features onto the singular vectors of $\mathbf{A}$, the matrix of pixel matches that the argument began by distrusting. An SVD re-expresses that matrix in another basis, and truncating it adds nothing. If the pixel matches are wrong, its
+leading modes are the largest wrong structure in them. Second, $\mathbf{X}_q$ holds the whole query
+image, so a query prototype is whatever in the query correlates with the support organ. That includes every false positive, and nothing restricts a query prototype to the organ. Third, the
+reference is $\boldsymbol{\Sigma}_k$ for any two images (Section~\ref{sec:pcm}), so it has the same diagonal form for a correct pair and a wrong one. Fourth, the loss regresses the plan-weighted similarity of the refined prototypes onto the similarity of the unrefined ones. Its target is prototype $m$ paired with prototype $m$ and with nothing else, which the unrefined prototypes satisfy before any refinement. The refinement is trained to preserve a pairing it was handed. Fifth, the unrefined modes are already paired one to one by index, so the pairing that the transport plan is trained towards is known before the plan is computed. Sixth, the reference is a function of the features being trained, with no stop-gradient, so the encoder can lower the loss by moving the reference itself. Seventh, the paper tests none of this. Its
+evidence is an ablation in which PCM adds 1.15 to 4.28 points on top of CRR, a comparison in which SVD
+prototypes beat masked-average ones (87.37 against 84.76), and t-SNE plots. The ablation has no
+variance, no control target and a baseline row taken from another paper.
+
+\emph{Unspecified details.} The transport objective adds the entropy term, where
+entropic transport \cite{cuturi2013sinkhorn,peyre2019cot} subtracts it. As printed it is concave, and
+Sinkhorn does not solve it. The transport marginals are not given, and neither are the sizes inside
+CRR. The plan has unit mass, so its product with the similarities is on a different scale from the raw
+singular values it is regressed onto. The cross-entropy is divided by the number of classes, which
+halves it for binary segmentation. No code was released. Table~\ref{tab:gaps} lists the choices we
+made and the test that varies each.
 
 \begin{table}[t]
 \centering

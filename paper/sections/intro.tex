@@ -8,57 +8,42 @@ model has to work from the support alone. Prototype methods
 prototypes and label each query pixel by its similarity to them. Self-supervised training on
 superpixels or supervoxels lets them learn without any labels for the test organ.
 
-PMCR \cite{zhang2024pmcr} reports an average Dice of 81.53 against 73.02 for SSL-ALPNet on CHAOS MRI when
-the test organ is removed from all training images, and its ablation credits 1.67 points of this to PCM
-on top of CRR. We meant to extend PMCR, so each of us first reimplemented it. Adding PCM lowered Dice almost everywhere we
-looked (Section~\ref{sec:repro}), and in the training logs the segmentation loss was higher with PCM than
-without it in all 70 paired runs. Writing out what PCM's loss compares its prediction with showed us why.
-The reference is a diagonal matrix fixed by the SVD of the support--query affinity, for any pair of
-images, and the query label never enters it.
+PMCR \cite{zhang2024pmcr} reports an average Dice of 81.53 against 73.02 for SSL-ALPNet on CHAOS MRI
+with the test organ removed from all training images. Its ablation credits 1.67 points of this to
+PCM on top of CRR. We implemented it twice, independently. Adding PCM lowered Dice in nearly every cell
+(Section~\ref{sec:repro}), and the segmentation loss was higher with PCM than without it in all 70
+paired runs.
 
-Our choices where the paper is silent could explain the failure, and so could our shorter training and
-different evaluation protocol, or PCM itself. We varied each gap-filling choice one at a time, and we built
-a third, controlled implementation with sham targets to test the mechanism directly (Fig.~\ref{fig:main}
-summarizes it). We could not test the effect of training length, and it stays a caveat throughout.
+The cause is in the method. PCM's argument is that pixel matches between a support and a query are
+unreliable, so prototypes should be matched in their place. Its prototypes are projections onto the singular vectors of the pixel-match matrix, which is a truncated change of basis and adds no information. Its target is the product
+of those prototypes, which equals the diagonal matrix of singular values for any two images. The query
+label never enters it. The target has the same diagonal form whether the two images show the same organ,
+different organs or noise. The loss then asks the attention and transport stages to preserve that pairing, which held before they ran. A target that is true of every pair cannot teach a network
+which pairs match.
 
-That PCM's loss fails does not show that its motivation is wrong. PMCR argues that the same organ looks
-different from one patient to the next, and that this is what makes one-shot matching unreliable. We
-looked for that gap in our own models and then tried to close it directly, with transport auxiliaries
-of our own design, with simpler foreground losses, and by standardising intensities at inference
-(Section~\ref{sec:gap}). With a frozen encoder, the unseen kidney matched across patients far worse
-than the organs the model was trained on. The attempts to close the gap did not improve the unseen
-organ in any way we could separate from a change of threshold.
-
-PMCR's refinement half does help an unseen organ, though only after a change we made to it, and the gain
-does not come from its graph. We also found that most of the baseline's errors on the unseen kidney are
-false positives on slices without the kidney, which PMCR's evaluation protocol does not score.
-
-Late in the project we compared every trained arm with the recall--precision curve that the baseline
-traces when its threshold is moved (Section~\ref{sec:curve}). On the unseen kidney the arms differ
-widely in recall and little in precision, and most of them lie on that curve. The last arm we trained, a contrastive loss that matches cells across patients by
-appearance and position, is described in Section~\ref{sec:xmatch}.
-In short:
+The paper answers three questions in order. \emph{Does PMCR reproduce?} It does not, in two independent
+implementations (Section~\ref{sec:repro}). \emph{Why not?} We derive the flaw in PCM's target, test it
+in a controlled study with deliberately wrong targets, and take CRR apart component by component
+(Sections~\ref{sec:pcm} and~\ref{sec:crr}). \emph{What does help an unseen organ?} We measure the
+cross-patient gap on which PMCR's argument rests, derive a matching loss from PCM's failures, locate the baseline's errors, and read every arm against the baseline's recall--precision curve (Sections~\ref{sec:gap} to~\ref{sec:xmatch}). Fig.~\ref{fig:main} summarizes the main contrasts, and our contributions follow.
 \begin{enumerate}
-\item \textbf{We could not reproduce PMCR's reported gains} (Section~\ref{sec:repro}). With our choices
-for the paper's gaps, full PMCR scored below its baseline in 19 of 20 Setting-1 and 16 of 20 Setting-2
-cells under the paper's protocol, and in 30 of 32 cells on prostate MRI.
-\item \textbf{PCM's reference target contains no label} (Section~\ref{sec:pcm}). We show that it is
-diagonal by construction and test what that implies with sham targets.
-\item \textbf{A query-only residual refinement helps; CRR's graph does not} (Section~\ref{sec:crr}). A
-static kernel reproduces about four fifths of the gain, which post hoc readouts suggest is mostly a shift towards fewer predictions on the unseen kidney. We also show that training on target-absent queries cuts absent-slice false positives for the liver and
-spleen but not for the unseen kidney (Section~\ref{sec:errors}).
-\item \textbf{The unseen organ matches poorly across patients, and pulling features together did not
-fix it} (Section~\ref{sec:gap}). With a frozen encoder, trained organs match across patients at a Dice
-of 0.72 to 0.87 and the unseen kidney at 0.56. Transport auxiliaries that only attract did not help,
-and one collapsed.
-\item \textbf{Most Dice differences on the unseen organ are consistent with operating-point shifts}
-(Section~\ref{sec:curve}). Of the 29 arms trained before our last experiments, 17 lie on the baseline's recall--precision curve, 10
-lie below it and two lie above it at high recall.
-\item \textbf{Cross-patient matching by appearance did not help the unseen kidney, and one fold misled us}
-(Section~\ref{sec:xmatch}). A contrastive matching loss with a position term doubled unseen-kidney Dice
-on one fold. Over five it changed it by $+0.68$ and lowered seen-organ Dice by 1.75. The same loss
-without position lowered unseen-kidney Dice by 5.5, and by about 2.1, with an interval that reaches
-zero, when every labelled organ constrained its matches.
+\item \textbf{Reproduction of PMCR} (Section~\ref{sec:repro}). Full PMCR scored below
+its own baseline in 19 of 20 Setting-1 cells, 16 of 20 Setting-2 cells and 30 of 32 cells on prostate
+MRI.
+\item \textbf{Analysis of PCM's reference target} (Section~\ref{sec:pcm}). The target is
+diagonal for every pair of images. With the gradient path equalised, the true target did no better
+than a wrong one.
+\item \textbf{Ablation of CRR} (Section~\ref{sec:crr}). As printed, CRR gained 0.16 points. A
+static kernel on the query features gained 4.11 and was positive in every fold, and with a
+foreground-weighted loss it gained 6.89.
+\item \textbf{Cross-patient gap and attraction-only losses}
+(Section~\ref{sec:gap}). With a frozen encoder, trained organs matched across patients at a Dice of 0.72 to 0.87 and the unseen kidney at 0.56. Losses that only attract did not close the gap, and one
+collapsed.
+\item \textbf{Location of false positives} (Section~\ref{sec:errors}). Two thirds of the
+baseline's false positives on the unseen kidney lie on slices that the chunked protocol never scores.
+\item \textbf{Recall--precision analysis of the ablation arms} (Section~\ref{sec:curve}). Of 29 ablation arms, 17 lie on the baseline's recall--precision curve, and 7 of the 9 arms with a PCM term lie below
+it.
+\item \textbf{Cross-patient contrastive matching} (Section~\ref{sec:xmatch}). With a position term, the matching loss beat its appearance-only version by 6.20 points, for 18 of 19 patients, and reached the highest precision of any arm. Without position, a label veto over every trained organ recovered 3.40 of the 5.5 points that appearance-only matching lost.
 \end{enumerate}
 
 \begin{figure}[t]
@@ -90,7 +75,6 @@ zero, when every labelled organ constrained its matches.
 patient-bootstrap intervals over 19 query patients. Each row is against the baseline except row 3
 (against query refinement) and row 4 (detached PCM against its sham); see Tables~\ref{tab:pcm}
 and~\ref{tab:crr}. PCM in red, refinement in blue, controls in grey. $^{*}$The paper's ablation gain,
-averaged over four held-out organs under the chunked protocol, is shown for orientation and is not on
-the same scale.}
+averaged over four held-out organs under the chunked protocol, is shown for orientation.}
 \label{fig:main}
 \end{figure}

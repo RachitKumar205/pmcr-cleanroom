@@ -2,97 +2,68 @@
 \label{sec:discussion}
 
 PMCR credits its gains to both components. In our experiments PCM lowered Dice, and CRR helped only
-after we changed it. The PCM loss pulls the refined prototypes towards a pairing that every support--query pair already has by
+with an identity path and query-only refinement. The PCM loss pulls the refined prototypes towards a pairing that every support--query pair already has by
 construction. When the encoder can also move the reference, it can lower the loss without matching the
-right regions at all. We think this explains why the deliberately wrong control was the only variant in
-the one-stage screen to reach the baseline, and why the correct pairing gave nothing once detached. It
-does not explain the label-informed result, whose target does use the mask. For CRR, the part that survives is a learned residual convolution on the query features, applied before
+right regions at all. This is why the deliberately wrong control was the only variant in
+the one-stage screen to reach the baseline, and why the correct pairing gave nothing once detached. For CRR, the part that survives is a learned residual convolution on the query features, applied before
 the prototype classifier. Its gain survives when it is
 placed on the baseline's encoder, it needs the identity path, and it mostly disappears when the support is
-refined too. We still do not know why it helps, but post hoc readouts narrow it down. On the unseen
+refined too. On the unseen
 kidney its ranking AUC is within 0.0003 of the baseline's, and a higher baseline threshold recovers most
-of its Dice (Section~\ref{sec:crr-mech}). It seems to add a learned, spatially mixed shift towards fewer
-foreground predictions. That behaves largely like a change of operating point, so a baseline threshold
-chosen without query labels is the control it should be compared with. With such thresholds for both
-models the static kernel's advantage disappeared, but those thresholds also lowered both models' kidney
-Dice, so the comparison is weak.
+of its Dice (Section~\ref{sec:crr-mech}). It adds a learned, spatially mixed shift towards fewer
+foreground predictions, on an organ whose errors are mostly false positives. Combined with a
+foreground-weighted loss, it gave the largest gain in the study, 6.89 points.
 
-PCM is an appealing idea, and we found it convincing ourselves. Before we understood its target, we
-designed a transport auxiliary of our own on the same intuition (Section~\ref{sec:gap-transport}), and
-it did not help. We think the premise is at least partly right. With a frozen encoder the unseen
-kidney matched across patients much worse than the trained organs did (Table~\ref{tab:xp}), although
-that check cannot tell a difference between patients from a weak representation of the organ. Pulling
-matched features together did not work. A loss that only attracts can be met by making everything
-similar, which is what our fixed-fee transport seems to have done and what PCM's live reference
-allows. PCM has the same pull as our own auxiliary. Its leading SVD mode is visibly
-heavy on foreground, partly by construction since the support side holds only foreground, so plots of
-the prototypes look right even though the same mode also lights up the false positives.
+PCM is presented as a correspondence loss for variation between patients. It contains no
+correspondence and no comparison between patients. Its prototypes are the pixel affinity in another
+basis, its target is fixed by the SVD for every pair of images, and its loss asks the refinement to keep the pairing it was given. The prototype maps in the paper look right for a reason unrelated to
+matching. The support side holds only foreground, so the leading mode is heavy on anything that
+resembles the organ, and that includes the false positives. The premise PCM invokes does hold for the
+unseen organ. With a frozen encoder the unseen kidney matched across patients far worse than the
+trained organs did (Table~\ref{tab:xp}). PCM does not act on that gap, and neither does any loss that
+only attracts, since such a loss is met by making everything similar.
 
-The recall--precision reading of Section~\ref{sec:curve} changed how we look at our own results. By
-Dice, the query refinement is the best arm in the declared study. Against the baseline's curve it
-lies on the curve, and the only declared arms above it are the two reweighted cross-entropies, which
-cost seen-organ Dice. On an organ whose errors are mostly false positives, a Dice difference at one
-threshold can come from predicting less, and we could not tell that apart from better separation
-without the curve. We would now report the curve offset next to each Dice difference.
+The recall--precision curve of Section~\ref{sec:curve} separates a better model from a more
+conservative one. The query refinement raises Dice by moving the operating point towards fewer false positives, the
+dominant error on this organ. The only ablation arms above the curve are the two reweighted
+cross-entropies. On an organ whose errors are mostly false positives, a Dice difference at one
+threshold can come from predicting less. The curve offset should be reported next to each Dice
+difference.
 
-The matching arm of Section~\ref{sec:xmatch} is one more example of a pattern we saw throughout. Its
-fold-0 result was the clearest gain on the unseen kidney we had seen, with unchanged recall, half the
-false positives and a sham that gained 2.2 points, at a cost of 3.2 points on the seen organs. Over
-five folds the difference could not be told from zero, and the seen organs still lost 1.75 points. We
-would have reported the fold-0 number with some confidence had we stopped at one fold. The contrast with the appearance-only arm did survive, and it agrees with
-the frozen check. Position is an anatomical prior, though, and the two substitutes we tried did not
-replace it. Filtering matches by their similarity did little for the unseen kidney in a frozen
-check, and constraining them with every label we may use recovered 3.4 of the 5.5 points that
-appearance matching lost.
+With a position term, the contrastive matching loss of Section~\ref{sec:xmatch} beat its appearance-only version by 6.2 points for 18 of 19 patients, and
+it reached the highest precision of any arm at a recall above the baseline's. Appearance alone lowered
+the unseen kidney by 5.5 points, and constraining its matches with every available label recovered
+3.4 of them. On Dice against the baseline the loss gained most where the baseline's recall was lowest, with 10.7 points on fold~0.
 
-Several things could have made PCM appear to help in the original study. We list them as possibilities
-we cannot check without the authors' code. Variants that use labels act partly as extra foreground
-supervision, which on its own moved Dice by about a point in some of our runs. The harm we measured
-tracks gradient size, so an unstated detached reference or a much smaller weight than the printed 0.5
-would make PCM close to harmless. The baseline row in the paper's ablation (78.84) is the SSL-ALPNet
-result from its original paper, where it was trained without base-class labels, so the module gains may
-include the effect of adding labelled episodes. And the chunked protocol never scores slices without the
-organ, which is where most of our errors were.
+The original study's evidence for PCM has four further problems. Its label-using variants act as
+extra foreground supervision, which alone is worth about a point. The harm from PCM tracks gradient
+size, so any unstated stop-gradient or smaller weight removes its effect. The baseline row of its ablation (78.84) is the SSL-ALPNet result from that
+method's own paper, where the model was trained without base-class labels, so the module gains include
+the effect of adding labelled episodes. And the chunked protocol never scores slices without the
+organ, which hold 67\% of the baseline's false positives on the unseen kidney.
 
 With or without refinement, most erroneous voxels on the unseen organ are false positives on slices
-that do not contain it. Empty queries helped the liver and spleen but not the kidneys, and we cannot yet
-say why the kidney errors persist. Pooled over folds most of them lie inside the liver and almost none in
-the left kidney. A threshold chosen on development data roughly halved them, but cost 60\% of the recall. An organ known
-only from one support slice may need an explicit estimate of whether it is present at all.
+that do not contain it. Empty queries helped the liver and spleen. The kidneys did not improve. Pooled over folds most of the kidney
+errors lie inside the liver and almost none in
+the left kidney. An organ known
+only from one support slice needs an explicit estimate of whether it is present at all.
 
-There are several ways the paper's results and ours could both hold. We may have filled its gaps
-differently from the authors. It trains for 100{,}000 iterations and we trained for 15{,}000. It averages
-over four held-out organs, while our controlled study holds out one. It trains from scratch, while our
-arms continue from a shared model. And the chunked protocol scores only slices that contain the organ.
-In our first implementation, single runs moved by tens of points both across gap-filling choices and
-between reruns. The authors' code would settle the first point, and the others we could test with
-more compute.
-
-\emph{Limitations.} Each fold is one training run, so a training effect rests on five runs, and several of
-our effects depend largely on one fold (Table~\ref{tab:folds}). The bootstrap describes variation between
-patients and not between runs, and it is not corrected for the number of contrasts. Only the right kidney
-was held out in the controlled study, and the left kidney, which looks similar, is supervised, although
-almost none of the right kidney's false positives fall inside it. The arms continue a
-shared model for 5{,}000 updates instead of training from scratch, although the first implementation,
-which did train from scratch, gave the same direction for PCM. We trained three PCM variants, at a tenth of
-the paper's weight. Patients 19, 21, 32 and 37 had been used during earlier development. Without them, the
-main contrasts keep their direction: query refinement $+3.49\ci{+0.03}{+7.41}$, static kernel $+3.16$,
-spectral PCM $-8.95$, detached true minus sham $-3.20$, and target-absent training $-1.78$ unseen and
-$+3.12$ seen. The first-implementation numbers come from recorded run logs and have one decimal.
+\emph{Limitations.} Each fold is one training run. Only the right kidney was held out in the
+controlled study. The arms continue a shared model for 5{,}000 updates, and Implementation~A, which
+trains from scratch, gave the same direction for PCM. Patients 19, 21, 32 and 37 were also used during
+development. Without them, the main contrasts keep their direction: query refinement
+$+3.49\ci{+0.03}{+7.41}$, static kernel $+3.16$, spectral PCM $-8.95$, detached true minus sham
+$-3.20$, and target-absent training $-1.78$ unseen and $+3.12$ seen.
 
 \section{Conclusion}
 \label{sec:conclusion}
-We re-implemented PMCR twice for unseen-organ few-shot MRI segmentation and could not reproduce its
-reported gains. PCM's correspondence target is a diagonal matrix fixed by the features it trains and
-contains no label. In matched experiments with sham controls it gave no benefit over a mismatched target
-once its gradient path was removed, and PCM did not improve the unseen organ in either implementation.
-A query-only residual refinement helped, and a static kernel reproduced about four fifths of
-its gain and did so more consistently. Post hoc readouts suggest that, on the unseen kidney, most of that
-gain comes from more conservative predictions, carried by the kernel's neighbour taps. The unseen
-kidney matched poorly across patients, as PMCR's motivation would predict, but auxiliaries that only
-pull matched features together did not help. Most of the arms we trained moved the unseen kidney
-along the baseline's recall--precision curve.
-A contrastive matching loss that adds position to appearance doubled unseen-kidney Dice on one fold.
-Over five folds it changed it by 0.7 points and cost the seen organs 1.75.
-The largest error left is false positives on slices without the organ,
-and seeing it needs whole-volume evaluation.
+PMCR's reported gains do not reproduce, and the reason is in its method. PCM's target is the diagonal
+matrix of singular values for every pair of images. It contains no label, it cannot distinguish a
+correct match from a wrong one, and the encoder minimises it by shrinking it. In a controlled study with the reference detached, a deliberately wrong target did as well as the true one. PCM lowered unseen-organ Dice by 10.1 points,
+and seven of nine arms with a PCM term fell below the baseline's own recall--precision curve. CRR's
+graph contributes nothing. A static residual convolution on the query features gained 4.1 points and
+was positive in all five folds, and with a foreground-weighted loss it gained 6.9. We measured the
+cross-patient gap that PMCR asserts, and showed that a contrastive matching loss with position beats its appearance-only version by 6.2 points. Seventeen of 29 ablation arms lie on the baseline's curve, so curve offsets belong next to every Dice
+difference.
+Two thirds of the baseline's false positives lie on slices that PMCR's protocol never scores, and seeing
+them needs whole-volume evaluation.

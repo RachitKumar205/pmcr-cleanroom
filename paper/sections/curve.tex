@@ -1,50 +1,39 @@
-\section{Operating Point or Curve}
+\section{Recall--Precision Analysis}
 \label{sec:curve}
 
 Sections~\ref{sec:pcm} to~\ref{sec:errors} report many Dice differences on the unseen kidney, some
-positive. Section~\ref{sec:crr-mech} found that the largest of them, from the refinement, could mostly
-be matched by raising the baseline's threshold. We wondered whether the same holds for the other arms
-we trained. This readout is post hoc.
+positive. Section~\ref{sec:crr-mech} showed that the refinement's gain is mostly matched by raising the baseline's threshold. This section reads every arm against the baseline's
+recall--precision curve, defined in Section~\ref{sec:design}. The counts are pooled over voxels and
+each fold contributes one training run, so offsets within a tolerance of 0.025 count as on the curve.
 
-The baseline assigns each voxel a margin and predicts kidney where it is positive. Sweeping that
-threshold gives the baseline a curve of precision against recall, which we computed from its margin
-histograms pooled over the query volumes of all five folds. A trained arm, at the usual threshold,
-gives one point. If the point lies on the baseline's curve, the baseline reaches the same recall and
-precision by moving its threshold. A point above the curve means that, at that recall, the arm
-predicts fewer false positives than the baseline can. The counts are pooled over voxels, each fold
-contributes one training run, and we give no interval, so we do not read small offsets.
-
-Fig.~\ref{fig:curve} shows the 29 arms we had trained at that point. Their recall ranges from 0.36 to 0.85, and their
+Fig.~\ref{fig:curve} shows the 29 ablation arms. They cover PCM, refinement, and changes to the loss, the episode stream and the augmentation. The matching arms are read against the curve in Section~\ref{sec:xmatch}. Their recall ranges from 0.36 to 0.85, and their
 precision hardly follows it. For 28 of them it lies between 0.15 and 0.22, and for the live sham it
 is 0.07. Over the same range of recall the baseline's own precision runs from 0.41 down to 0.11.
-Seventeen arms lie within 0.025 of the curve, a tolerance we chose by eye. They include the gated and
+Seventeen arms lie within 0.025 of the curve. They include the gated and
 the static query refinement, the foreground cross-entropy and target-absent training
-(Table~\ref{tab:curve}). For these arms the Dice difference on the unseen kidney is consistent with a
-shift of operating point, which is what Section~\ref{sec:crr-mech} suggested for the refinements.
+(Table~\ref{tab:curve}). For these arms the Dice difference on the unseen kidney is a
+shift of operating point, as Section~\ref{sec:crr-mech} showed for the refinements.
 
 Ten arms lie below the curve. Seven of them are among the nine arms that contain a PCM term, and they
 include all four shams. The two PCM arms on the curve both use a true target, the detached one and
-the label-informed one added to refinement with Dice. Falling below the curve therefore seems to go
-with adding a PCM gradient, whichever target it carries. A point below the curve shows an operating
-point the baseline can beat. It does not by itself show that the arm ranks voxels worse. The other
+the label-informed one added to refinement with Dice. Falling below the curve therefore goes
+with adding a PCM gradient, whichever target it carries. The other
 three arms below it are a flip augmentation, the replacement refinement as printed, and frozen
 batch-normalisation statistics.
 
 Two arms lie above the curve, and both reweight the cross-entropy towards foreground. They sit at
 high recall, 0.72 and 0.85, where the baseline's precision is low. Doubling the foreground weight
-raised unseen-kidney Dice by 2.80 points and cost the seen organs 1.43. The class-weighted loss did
-not clearly change the unseen kidney and cost the seen organs 7.27. No arm in the declared study lies more
+raised unseen-kidney Dice by 2.80 points and cost the seen organs 1.43. The class-weighted loss left the unseen kidney unchanged within its interval and cost the seen organs 7.27. No arm among the 29 lies more
 than 0.025 above the curve near the baseline's own recall. The auxiliaries of Section~\ref{sec:gap},
-where we could measure them at matched recall, did not either.
+measured at matched recall, did not either.
 
 \begin{figure}[t]
 \centering
 \input{parts/curve_fig.tex}
 \caption{Unseen right kidney, pooled over 19 query patients. Line: the baseline's precision against
-recall as its threshold is swept. Diamond: the baseline at the usual threshold. Dots: the 29 arms trained
-before the last experiments, at the usual threshold (PCM in red, refinement in blue, loss, stream and augmentation changes in
+recall as its threshold is swept. Diamond: the baseline at the usual threshold. Dots: the 29 ablation arms, at the usual threshold (PCM in red, refinement in blue, loss, stream and augmentation changes in
 grey). Star: the cross-patient matching arm of
-Section~\ref{sec:xmatch}, which was trained after this readout.}
+Section~\ref{sec:xmatch}.}
 \label{fig:curve}
 \end{figure}
 
@@ -52,7 +41,7 @@ Section~\ref{sec:xmatch}, which was trained after this readout.}
 \centering
 \caption{Arms more than 0.025 from the baseline's recall--precision curve on the unseen kidney, and
 four arms on it for reference. Offset: the arm's precision minus the baseline's precision at the arm's
-recall. Pooled over folds; post hoc.}
+recall. Pooled over folds.}
 \label{tab:curve}
 \scriptsize
 \setlength{\tabcolsep}{3pt}

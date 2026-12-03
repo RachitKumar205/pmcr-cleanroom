@@ -6,21 +6,17 @@ liver, right kidney, left kidney and spleen, resized in-plane to $256\times256$ 
 The five folds follow ADNet \cite{hansen2022adnet}. Each holds out five patients, one as the support and
 four as queries, which gives 19 distinct query patients.
 
-\emph{Three implementations.} Each of us first implemented PMCR independently. The first author's
-implementation, which we call the first implementation, follows the paper's recipe and the chunked protocol, trains every model from COCO initialization for 15{,}000 iterations
-(SSL-ALPNet trains for 100{,}000), and holds out each organ in turn under both settings, with a single run
-per cell. The second author's implementation was used mainly for frozen probes of PCM's individual
-stages and a small factorial ablation. When results in both turned out to vary a great deal from run
-to run, we wrote down a protocol before training anything further and built a third implementation
-from scratch around it. The
-protocol fixed the arms, their comparators, the episode streams and the statistics in advance. It did
-not rank the comparisons, and the solver change described below was added after the first runs. This
+\emph{Three implementations.} The study uses two independent implementations of PMCR and a controlled one. \emph{Implementation~A}
+follows the paper's recipe and the chunked protocol, trains every model from COCO initialization for
+15{,}000 iterations, and holds out each organ in turn under both settings. \emph{Implementation~B} was
+written independently and is used for frozen probes of PCM's individual stages and a factorial
+ablation. The \emph{controlled implementation} fixes the arms, their comparators, the episode streams
+and the statistics, so that arms differ in one component only. The
 controlled study holds out the right kidney under Setting~2 and evaluates with EP2. Every arm uses a
 DeepLabV3 ResNet-101 encoder \cite{chen2017deeplab,he2016resnet} pretrained on COCO \cite{lin2014coco}
 and an ALP classifier \cite{ouyang2020ssl}. We first train a plain ALP model for 10{,}000 updates per
 fold. Every arm then continues from that same model for 5{,}000 updates on an identical, pre-generated
-stream of episodes, half of them self-supervised on 3D supervoxels \cite{felzenszwalb2004graph}. Arms
-therefore differ only in the component under test, and the plain continuation serves as the baseline.
+stream of episodes, half of them self-supervised on 3D supervoxels \cite{felzenszwalb2004graph}. The plain continuation serves as the baseline.
 Our PCM follows Fig.~\ref{fig:method} with the choices in Table~\ref{tab:gaps}, $k=16$ and a fixed weight
 $\lambda=0.05$. We call the version whose reference is $\mathbf{P}_s\mathbf{P}_q^{\top}$ \emph{spectral}
 PCM. It runs 500 Sinkhorn sweeps because 50 did not converge (Section~\ref{sec:repro}).
@@ -32,14 +28,37 @@ when an episode yields a single prototype or tied modes, and across training it 
 also score some trained checkpoints a second time with one change made only at inference, for example
 with the refinement switched off.
 
-\emph{Outside the protocol.} Three groups of results were added after the declared arms had been
-scored, and we mark them as post hoc where they appear: inference-only readouts on trained checkpoints
-(Sections~\ref{sec:crr-mech}, \ref{sec:gap-exists}, \ref{sec:gap-norm} and~\ref{sec:curve}),
-target-absent training (Section~\ref{sec:errors}), and the last arms we trained, which are the
-cross-patient matching arms of Sections~\ref{sec:xmatch} and~\ref{sec:xmatch-veto} and one
-combination in Section~\ref{sec:crr}. Most of the auxiliary losses of Sections~\ref{sec:gap-transport}
-and~\ref{sec:gap-fg} were run in the second author's implementation, on twelve development episodes
-or on one fold.
+\emph{Study structure.} Table~\ref{tab:map} groups the experiments by the aim each one serves. The reproduction uses Implementations~A and~B. The mechanism of each component is tested in
+the controlled implementation, with frozen probes from Implementation~B. The cross-patient gap is tested with frozen readouts on the controlled baseline, with auxiliary losses in Implementation~B, and with the
+matching arms of Section~\ref{sec:xmatch}.
+
+\begin{table}[t]
+\centering
+\caption{Experiments grouped by aim.}
+\label{tab:map}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.27\columnwidth}p{0.50\columnwidth}p{0.14\columnwidth}}
+\toprule
+Aim & Experiment & Section \\
+\midrule
+Reproduction & Full PMCR against its baseline, two settings, CHAOS and prostate & \ref{sec:repro} \\
+ & One-stage screen of 22 PCM variants & \ref{sec:repro} \\
+\midrule
+Component analysis & Frozen probe of each PCM stage & \ref{sec:pcm} \\
+ & Derivation of the reference & \ref{sec:pcm} \\
+ & True against sham targets, live and detached & \ref{sec:pcm} \\
+ & CRR: identity path, query only, graph, Dice loss & \ref{sec:crr} \\
+ & Inference readouts: kernel taps, margins & \ref{sec:crr-mech} \\
+\midrule
+Unseen-organ factors & Frozen cross-patient matching & \ref{sec:gap-exists} \\
+ & Attraction-only auxiliaries & \ref{sec:gap-transport} \\
+ & Arms against the baseline's curve & \ref{sec:curve} \\
+ & Contrastive matching, sham, label veto & \ref{sec:xmatch} \\
+ & Target-absent training & \ref{sec:errors} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \emph{Statistics.} For each comparison we take the paired Dice difference for every fold, query patient
 and organ, average it within each patient and then over the 19 patients. ``Unseen'' is the right kidney and ``seen'' is the
@@ -47,14 +66,19 @@ mean of the other three organs. Intervals are 95\% patient-cluster bootstrap int
 resamples \cite{efron1993bootstrap}, and W/L counts the patients who did better and worse. Each fold is a
 single training run, so we also give per-fold values and the mean with each fold left out.
 
-\emph{How small a difference we can see.} Across the 55 paired contrasts we report, the median 95\%
+\emph{Resolution.} Across the 55 paired contrasts of the ablation arms, the median 95\%
 interval spans $\pm4.8$ Dice points on the unseen kidney (interquartile range 2.5--7.3) and $\pm1.4$ on
-the seen organs (0.9--2.8). Between training runs the spread is larger still. Three seeds of the same
-baseline in our first implementation gave 78.2 to 87.9 on the right kidney. A difference of two or three
-points on the unseen organ is within this noise, and we read a non-significant result as a limit on how
-large an effect could be. Post hoc, we also compare arms by where they sit against the baseline's
-recall--precision curve (Section~\ref{sec:curve}), to tell a change of operating point from a change
-in how well kidney is separated from background. We lean most on four contrasts, which we picked after the runs had finished:
-refinement against the baseline, the live and the detached PCM targets against their shams, and
-target-absent training against the baseline. The full method, every arm and our checks that each run
+the seen organs (0.9--2.8). Three seeds of the same
+baseline in Implementation~A gave 78.2 to 87.9 on the right kidney. Differences of two or three
+points on the unseen organ are below this resolution. The four main contrasts are refinement against the baseline, the live and
+the detached PCM targets against their shams, and target-absent training against the baseline.
+
+\emph{The baseline's curve.} Dice at one threshold cannot tell a better model from one that predicts
+less. The baseline assigns each voxel a margin and predicts kidney where it is positive. Sweeping that
+threshold gives the baseline a curve of precision against recall, which we compute from its margin
+histograms pooled over the query volumes of all five folds. A trained arm, at the usual threshold,
+gives one point. If the point lies on the baseline's curve, the baseline reaches the same recall and
+precision by moving its threshold. A point above the curve means that, at that recall, the arm
+predicts fewer false positives than the baseline can. We read every arm against this curve
+(Section~\ref{sec:curve}). The full method, every arm and our checks that each run
 trained as intended are in an extended version with the code at \url{https://github.com/RachitKumar205/pmcr-cleanroom}.

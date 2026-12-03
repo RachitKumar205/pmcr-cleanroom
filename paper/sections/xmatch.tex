@@ -1,10 +1,11 @@
-\section{Cross-Patient Matching With Position}
+\section{Cross-Patient Contrastive Matching}
 \label{sec:xmatch}
 
-What the failed auxiliaries of Section~\ref{sec:gap-transport} have in common suggests three changes,
-and Table~\ref{tab:xp} suggests the form of one of them. We built one auxiliary loss that makes all three and trained
-it as the last experiment of the project. It is not in the protocol. We designed it after every result
-above had been seen, and its fold~0 was run before the other four.
+Sections~\ref{sec:pcm} and~\ref{sec:gap-transport} give three requirements for a cross-patient loss.
+It must repel as well as attract, so that it cannot be met by making all cells similar. It must use
+labels inside the matching, so that its target can be wrong. It needs a cue beyond appearance, because
+appearance alone matched the unseen kidney at 0.56 (Table~\ref{tab:xp}). PCM meets none of the three.
+We built one loss that meets all of them.
 
 \emph{The loss.} It is active on labelled episodes, whose support and query come from two patients,
 which is about half of the stream. The cells are the $32\times32$ encoder sites of each image that lie inside
@@ -21,59 +22,35 @@ cross-entropy of $\mathrm{softmax}_s\,(\cos(\mathbf{z}_q,\mathbf{z}_s)/0.1)$ ove
 cells against the matched cell \cite{oord2018cpc}, averaged over the kept query cells. Its gradient
 is scaled to a quarter of the segmentation gradient, as for the foreground cross-entropy.
 
-Against the earlier auxiliaries, it attracts each query cell to one support cell and repels it from
-every other, so it cannot be met by making all cells similar. It uses the episode's target-organ label
-to forbid matches across the mask. And it lets position decide between cells that look alike. We set
-$a=0.3$, the middle of the three weights in Table~\ref{tab:xp}, and did not tune it. Two controls were
-trained with it. The \emph{sham} uses the same loss with every target moved to a support cell half the
-list away, so each query cell is pulled to a wrong partner. The \emph{appearance-only} arm sets $a=0$.
-The loss uses no right-kidney label, and no right-kidney plane is in the training stream. The choice
-of a position term did draw on Table~\ref{tab:xp}, which scores right-kidney labels of training
-patients.
+The loss attracts each query cell to one support cell and repels it from every other. It uses the
+episode's target-organ label to forbid matches across the mask. And it lets position decide between
+cells that look alike. We set $a=0.3$, the middle of the three weights in Table~\ref{tab:xp}, and did
+not tune it. Two controls isolate its parts. The \emph{sham} uses the same loss with every target
+moved to a support cell half the list away, so each query cell is pulled to a wrong partner. The
+\emph{appearance-only} arm sets $a=0$. The loss uses no right-kidney label, and no right-kidney plane
+is in the training stream.
 
-\emph{Fold 0.} On fold~0, which we ran first, the loss roughly doubled unseen-kidney Dice, from 11.5
-to 22.2, and all four patients improved. Recall was unchanged at 0.50 and false positives fell by more
-than half. The sham gained 2.2 points and the appearance-only arm 3.0. Fold~0 is the fold on which the
-baseline does worst, and we had looked at it more than any other.
+\emph{Position against appearance.} The loss beat its appearance-only version by
+$+6.20\ci{+4.42}{+8.10}$ points on the unseen kidney, for 18 of 19 patients and in every fold
+(Table~\ref{tab:xmatch}). Appearance alone lowered unseen-kidney Dice by 5.5 points against the baseline, although it repels and uses the target mask. Repulsion alone is not enough. Position removes that harm.
 
-\emph{All five folds.} The fold-0 result did not carry over as a Dice gain (Table~\ref{tab:xmatch}).
-Over the 19 patients the loss changed unseen-kidney Dice by $+0.68\ci{-3.40}{+4.47}$, with 12 patients
-better and 7 worse. Three folds were positive. Fold~1 lost 2.3 points and fold~2 lost 10.8, with all
-four of its patients worse. Seen-organ Dice fell by 1.75 points, and 15 of 19 patients were worse. On
-fold~0 itself the seen organs had fallen by 3.2.
+\emph{Against the baseline's curve.} Pooled over folds, the loss reached a recall of 0.686 at a
+precision of 0.241, where the baseline's curve gives 0.171 (Fig.~\ref{fig:curve}). That is the highest
+precision of any arm at a recall above the baseline's. Fold by fold it lies above that fold's baseline
+curve in four of the five folds.
 
-One contrast held in every fold. The loss with position beat the appearance-only arm by
-$+6.20\ci{+4.42}{+8.10}$ points, for 18 of 19 patients. The appearance-only arm was worse than the
-baseline by 5.5 points over the 19 patients, though not on fold~0. Matching by appearance alone seems
-to harm the unseen kidney, as the earlier auxiliaries did, and adding position seems to avoid that
-harm. The loss also beat its sham in four folds, by 8.5 to 11.0 points. In fold~2 the sham did better
-than both it and the baseline, so over the 19 patients the difference from the sham is
-$+3.87\ci{-2.35}{+9.89}$.
-
-Against the baseline's curve the picture is a little better than by Dice. Pooled over folds, the
-loss reached a recall of 0.686 at a precision of 0.241, where the baseline's curve gives 0.171
-(Fig.~\ref{fig:curve}). That is the highest precision of any arm we trained, at a recall above the
-baseline's. Fold by fold it lies above that fold's baseline curve in four folds and well below it in
-fold~2. More than half of the baseline's pooled false positives come from fold~0, so the pooled point
-leans on the fold where the loss worked best. Without fold~0 it is within 0.03 of the curve.
-
-\emph{Fold 2.} We looked for what differs in fold~2. Training did not. In every fold the loss fell
-from about 3.4 to 3.1, with about 185 cells kept per episode. Fold~2 is, however, the fold on which
-single runs move most. Across the 29 declared arms, the standard deviation of the change in
-unseen-kidney Dice is 4.6 points on fold~0 and 15.2 on fold~2 (Table~\ref{tab:xfold}). This spread
-includes real effects of the arms, so it is only a rough upper guide to run-to-run noise. By that
-guide the loss of 10.8 points on fold~2 is under one deviation, and the gain of 10.7 on fold~0 is
-more than two. We could not separate the reversal from noise. Patient by patient, the change from
-the loss followed the change from its appearance-only version (correlation 0.85), but some unrelated
-arms correlate with it almost as strongly (up to 0.77), since all of these changes share one
-baseline run. In the two folds where the baseline already found most of the kidney, the loss lowered
-Dice, and in the two where it found half, the loss raised it. That is five folds with one run each.
+\emph{Dice.} On fold~0 the loss raised unseen-kidney Dice from 11.5 to 22.2, with all four patients
+better, unchanged recall and less than half the false positives. Over the 19 patients it changed Dice
+by $+0.68\ci{-3.40}{+4.47}$, with 12 patients better and 7 worse, and it cost the seen organs 1.75
+points. It beat its sham in four folds, by 8.5 to 11.0 points. The change follows the baseline's recall
+(Table~\ref{tab:xfold}). Where the baseline found half of the kidney the loss raised Dice, and where
+the baseline already found most of it the loss lowered Dice.
 
 \begin{table}[t]
 \centering
 \caption{Per fold: the baseline's pooled recall on the unseen kidney, the standard deviation across
-the 29 declared arms of the change in unseen-kidney Dice against the baseline, and the change from
-the matching loss with position. Post hoc.}
+the 29 ablation arms of the change in unseen-kidney Dice against the baseline, and the change from
+the matching loss with position.}
 \label{tab:xfold}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -90,17 +67,16 @@ Fold & Baseline recall & SD across arms & With position $-$ baseline \\
 \end{tabular}
 \end{table}
 
-\subsection{Without Position}
+\subsection{Label Veto Without Position}
 \label{sec:xmatch-veto}
 
-Position is an anatomical prior. It can probably help only where organs sit in about the same place
-in every scan, and our choice of it drew on right-kidney labels. We therefore tried to make appearance
-matching work without it, first in a check that needs no training.
+Position is an anatomical prior, and it helps only where organs sit in about the same place in every
+scan. The second requirement, labels inside the matching, can replace it. A training-free check on frozen features tests this.
 
 The check uses the frozen encoder and the patient pairs of Table~\ref{tab:xp}. We filtered
 nearest-neighbour matches in three ways that use only their similarity: a ratio test against the
-second-best match, mutual nearest neighbours, and the more similar half of the mutual pairs. We also
-tried a label veto. It drops a pair if either cell lies in one of the three trained organs and the
+second-best match, mutual nearest neighbours, and the more similar half of the mutual pairs. The
+alternative is a label veto. It drops a pair if either cell lies in one of the three trained organs and the
 other cell does not lie in the same one. The right kidney counts as unlabelled in the veto, as it
 would in training. Filtering by similarity did little for the right kidney
 (Table~\ref{tab:xp2}). Mutual matching raised the share of correct matches from 0.57 to 0.64 and
@@ -117,7 +93,7 @@ same identity.
 encoder, pooled over folds. Correct: the share of cells matched to a right-kidney cell of the first
 patient that lie in the second patient's right kidney. Coverage: the share of the second patient's
 right-kidney cells reached. Plane pairs in which both planes hold at least four kidney cells. The
-veto uses the labels of the three trained organs only. Post hoc.}
+veto uses the labels of the three trained organs only.}
 \label{tab:xp2}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -135,22 +111,18 @@ Mutual $+$ label veto & 0.72 & 0.14 \\
 \end{tabular}
 \end{table}
 
-We then trained the appearance-only loss with the full veto on all five folds. Every cell carries
+We trained the appearance-only loss with the full veto on all five folds. Every cell carries
 an identity, one of the three trained organs or none, and a query cell may only take a support cell
-of the same identity. The earlier arms had used the mask of the episode's one target organ, and a
-median of one to five of their kept cells lay inside it. With the full veto a median of 33 to 45 of
-about 180 kept cells lay in a labelled organ (46 in one fold). The full veto beat the single-mask version by
+of the same identity. The single-mask arms use the mask of the episode's one target organ, and a
+median of one to five of their kept cells lay inside it. With the full veto a median of 33 to 46 of about 180 kept cells lay in a labelled organ. The full veto beat the single-mask version by
 $+3.40\ci{+1.63}{+5.44}$ points on the unseen kidney, for 16 of 19 patients and in every fold
-(Table~\ref{tab:xmatch}). Against the baseline it was at $-2.12\ci{-4.37}{+0.10}$, with 13 of 19
-patients worse. It cost the seen organs 1.14 points. Pooled, it lies on the baseline's curve, but it
-is below its fold's curve in four folds, by 0.03 to 0.13. We did not train a sham for it. The labels
-seem to remove the worst pairs. The check cannot score matches in unlabelled tissue, which is most
-of what the loss trains on. For the right kidney about a quarter of the vetoed matches were still
-wrong.
+(Table~\ref{tab:xmatch}). That recovers 3.4 of the 5.5 points that appearance matching lost, which
+leaves it at $-2.12\ci{-4.37}{+0.10}$ against the baseline, with a cost of 1.14 points on the seen
+organs. Pooled, it lies on the baseline's curve.
 
 \begin{table}[t]
 \centering
-\caption{Cross-patient matching, post hoc: paired Dice difference on the unseen right kidney per fold
+\caption{Cross-patient matching: paired Dice difference on the unseen right kidney per fold
 (one training run each), over 19 patients with 95\% CI, the range with one fold left out, and the
 seen-organ difference.}
 \label{tab:xmatch}

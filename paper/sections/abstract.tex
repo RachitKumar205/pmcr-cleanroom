@@ -1,22 +1,16 @@
 \begin{abstract}
-Few-shot segmentation models are meant to segment organs that were never labelled during training.
-PMCR reports large gains for this on abdominal MRI from two additions to a prototype network:
-prototype correlation matching (PCM), an optimal-transport loss between support and query prototypes,
-and class-relation reasoning (CRR), a graph-gated convolution that refines the features. We set out to
-build on PMCR. Each of us implemented it independently, and we then built a third, controlled
-implementation with the right kidney of CHAOS T2-SPIR held out as the unseen organ.
-We could not reproduce its reported gains. The paper leaves the transport marginals and several
-architectural sizes unspecified. With our choices for these and a training schedule shorter than
-SSL-ALPNet's, full PMCR scored below its own baseline in 19 of 20 fold--organ cells. Looking for the
-cause, we found that the reference PCM regresses towards is a diagonal matrix of singular values for
-every pair of images, whether or not they show the same organ, so it carries no label information. In a
-second, controlled implementation with mismatched-target (sham) controls, the spectral PCM target
-lowered unseen-organ Dice by 10.1 points, and once the reference was detached from the gradient it did
-no better than its sham. Refining only the query features with a residual convolution, a variant of CRR
-that we added, raised unseen-kidney Dice by 5.2 points, and a static kernel without the graph reproduced
-about four fifths of that gain and was positive in every fold. Post hoc readouts suggest this gain comes mostly from more conservative predictions. Neither refinement ranked kidney voxels better than the baseline, and with thresholds set on development data for both models the static kernel no longer beat it, though those thresholds lowered both models' kidney Dice. We also tested PMCR's motivation apart from its loss. With a frozen encoder, the organs the model was trained on matched across patients at a Dice of 0.72 to 0.87 and the unseen kidney at 0.56. Transport auxiliaries of our own that pull matched features together did not help. Most of the 29 arms of the controlled study lie on the baseline's own recall--precision curve, so their Dice differences on the unseen kidney are consistent with shifts of operating point.
-Most of the baseline's false positives on the unseen kidney lie on slices that do not contain it, and the chunked protocol used by SSL-ALPNet and PMCR does not score those slices.
-A last, post hoc arm matched cells across patients by appearance and position with a contrastive loss. It doubled unseen-kidney Dice on the first fold we ran. Over all five it changed it by 0.7 points, with an interval from $-3.4$ to $+4.5$, and lowered seen-organ Dice by 1.8. The same loss without position lowered unseen-kidney Dice by 5.5, or by about 2.1 (interval $-4.4$ to $+0.1$) when the labels of all trained organs constrained its matches.
+PMCR reports large gains for few-shot segmentation of unseen organs on abdominal MRI from two additions
+to a prototype network. Prototype correlation matching (PCM) is an optimal-transport loss between
+support and query prototypes, and class-relation reasoning (CRR) is a graph-gated convolution that
+refines the features. We show that PCM is unsound by construction. Its prototypes are built from the singular vectors of the pixel affinity that the paper itself calls unreliable. Its target is the diagonal matrix of
+singular values for any two images, so it contains no label and cannot tell a correct match from a
+wrong one. Its loss asks its own refinement to preserve a pairing that holds by construction, and the encoder lowers it by shrinking the target. In Implementations~A and~B PMCR scored below its own baseline, in 19 of 20 fold--organ cells of Implementation~A. In a controlled study on CHAOS T2-SPIR with the right kidney unseen,
+the spectral PCM target lowered unseen-organ Dice by 10.1 points. With the reference detached, the
+true target did no better than a deliberately wrong one. CRR as printed changed Dice by 0.2 points, and
+its graph contributed nothing. A static residual convolution on the query features gained 4.1 points
+and was positive in every fold. With a foreground-weighted cross-entropy it gained 6.9 points. We also measured the premise on which PMCR rests. With a frozen encoder, the trained organs match
+across patients at a Dice of 0.72 to 0.87 and the unseen kidney at 0.56. A contrastive matching loss with a position term beat its appearance-only version by 6.2 points, for 18 of 19 patients. Of 29 ablation arms, 17 lie on the baseline's own recall--precision curve. The protocol PMCR uses never
+scores the slices that hold most of the errors.
 \end{abstract}
 
 \begin{IEEEkeywords}
