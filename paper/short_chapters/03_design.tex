@@ -1,0 +1,33 @@
+\chapter{Study Design}
+\label{sec:design}
+
+\section{Data and Protocols}
+We use the 20 T2-SPIR scans of the CHAOS MRI training set \cite{kavur2021chaos}, labelled for liver,
+right kidney, left kidney and spleen. The five folds follow ADNet \cite{hansen2022adnet}, which gives 19
+distinct query patients.  Training episodes are either labelled, for a \emph{seen} organ, or self-supervised on a supervoxel. In
+\emph{Setting~1} the unseen organ may still appear in training images, and in \emph{Setting~2} every
+training slice containing it is removed. The \emph{chunked} protocol that PMCR adopts predicts only on query slices that the query's own label marks as containing the organ. EP2
+\cite{hansen2022adnet} scores the whole 3D volume, so it counts false positives on slices without the
+organ.
+
+\section{Implementations and Controls}
+The study uses two independent implementations of PMCR and a controlled one. \emph{Implementation~A}
+follows the paper's recipe and the chunked protocol, and holds out each organ in turn under both
+settings. \emph{Implementation~B} was written independently and is used for frozen probes of PCM's stages, a factorial ablation and auxiliary losses. The \emph{controlled implementation} holds out the right kidney under Setting~2 and evaluates
+with EP2. Every arm uses a DeepLabV3 ResNet-101 encoder \cite{chen2017deeplab} and an ALP classifier. A plain model is trained for 10{,}000 updates per fold, and every arm continues from
+it for 5{,}000 updates on an identical, pre-generated stream of episodes.  The plain continuation is the baseline. PCM uses $k=16$ and a weight of 0.05. The code and the result files for every arm are at
+\url{https://github.com/RachitKumar205/pmcr-cleanroom}.
+
+A \emph{sham} PCM is the true one with its reference columns rolled by one, so each prototype is
+pulled towards another prototype's reference. A \emph{detached} PCM blocks the gradient through the
+reference. 
+
+\section{Statistics and the Baseline's Curve}
+For each comparison we average the paired Dice difference within each patient and then over the 19
+patients. ``Unseen'' is the right kidney and ``seen'' is the mean of the other three organs. Intervals
+are 95\% patient-cluster bootstrap intervals with 10{,}000 resamples \cite{efron1993bootstrap}. The median interval spans $\pm4.8$ Dice points on the
+unseen kidney and $\pm1.4$ on the seen organs.
+
+Dice at one threshold cannot tell a better model from one that predicts less. Sweeping the baseline's
+decision threshold gives it a curve of precision against recall, pooled over the query volumes of all
+five folds. A trained arm gives one point. A point on the curve is reached by the baseline with a different threshold, and a point above it is not. Offsets within 0.025 count as on the curve.

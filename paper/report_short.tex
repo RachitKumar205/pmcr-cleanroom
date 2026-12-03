@@ -1,0 +1,194 @@
+\documentclass[11pt,a4paper,oneside]{report}
+% Layout follows the department's sample report: 11 pt, 1.5 line spacing, 16.7 cm text width.
+\usepackage[a4paper,left=2.15cm,right=2.15cm,top=2.54cm,bottom=2.54cm,footskip=1.2cm]{geometry}
+\linespread{1.5}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\renewcommand\citepunct{], [}
+\renewcommand\citedash{]--[}
+\usepackage{rotating}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.geometric}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newcommand{\ci}[2]{\,[#1,\,#2]}
+% Scale a box down to the line width only when it is wider.
+\newsavebox{\fitboxbox}
+\newcommand{\fitbox}[1]{\sbox{\fitboxbox}{#1}%
+  \ifdim\wd\fitboxbox>\linewidth \resizebox{\linewidth}{!}{\usebox{\fitboxbox}}\else\usebox{\fitboxbox}\fi}
+% Scale a figure to a share of the line width.
+\newcommand{\figbox}[2]{\resizebox{#1\linewidth}{!}{#2}}
+\renewcommand{\bibname}{References}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\pagestyle{plain}
+\emergencystretch=3em
+% Let floats share pages with text.
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.9}\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.85}\setcounter{topnumber}{3}\setcounter{bottomnumber}{3}\setcounter{totalnumber}{5}
+\setlength{\textfloatsep}{12pt plus 2pt minus 4pt}\setlength{\intextsep}{10pt plus 2pt minus 4pt}
+% Front-matter page with a small centred bold title, as in the sample.
+\newcommand{\fronttitle}[1]{\begin{center}\large\bfseries #1\end{center}\vspace{0.6cm}}
+
+\newcommand{\reporttitle}{Prototype Correlation Matching Is Not Correspondence}
+\newcommand{\supervisor}{Dr.\ Saurabh Janardan Shigwan}
+\newcommand{\supervisordesignation}{Assistant Professor, Department of Computer Science and Engineering}
+
+\begin{document}
+
+% ---------------------------------------------------------------- cover
+\begin{titlepage}
+\centering
+\linespread{1.0}\selectfont
+\vspace*{0.2cm}
+{\fontsize{24.88}{24}\selectfont \reporttitle\par}
+\vspace{1.0cm}
+{\normalsize Project Report Submitted in Partial Fulfilment of the Requirements for the Degree of\par}
+\vspace{1.55cm}
+{\LARGE\bfseries Bachelor of Technology\par}
+\vspace{0.4cm}
+{\small\itshape in\par}
+\vspace{0.3cm}
+{\LARGE\bfseries Computer Science and Engineering\par}
+\vspace{1.6cm}
+{\Large\itshape Submitted by\par}
+\vspace{0.65cm}
+{\Large Name of the Student1: Rachit Kumar (Roll No.\ 2310110234)\par}
+\vspace{0.3cm}
+{\Large Name of the Student2: Ayan Pande (Roll No.\ 2310110074)\par}
+\vspace{0.75cm}
+{\LARGE\bfseries\itshape Under the Supervision of\par}
+\vspace{0.5cm}
+{\Large\bfseries \supervisor\par}
+\vspace{0.2cm}
+{\Large\bfseries \supervisordesignation\par}
+\vspace{1.5cm}
+\includegraphics[width=7.5cm]{figs/snu_logo.jpg}\par
+\vspace{1.0cm}
+{\normalsize\bfseries Shiv Nadar University, Delhi NCR\par}
+\vspace{0.55cm}
+{\normalsize\bfseries Department of Computer Science and Engineering\par}
+\vspace{0.5cm}
+{\normalsize December, 2026\par}
+\end{titlepage}
+
+\setcounter{page}{2}
+
+% ---------------------------------------------------------------- declaration
+\thispagestyle{empty}
+\fronttitle{Declaration}
+We declare that this written submission represents our ideas in our own words and where others' ideas
+or words have been included, we have adequately cited and referenced the original sources. We also
+declare that we have adhered to all principles of academic honesty and integrity and have not
+misrepresented or fabricated or falsified any idea/data/fact/source in our submission. We understand
+that any violation of the above will be cause for disciplinary action by the University and can also
+evoke penal action from the sources which have thus not been properly cited or from whom proper
+permission has not been taken when needed.
+
+\vspace{0.6cm}
+\noindent\textbf{Name of the Student:} \underline{RACHIT KUMAR}
+
+\vspace{1.0cm}
+\noindent\textbf{Signature and Date:} \rule{5cm}{0.4pt}
+
+\vspace{1.4cm}
+\noindent\textbf{Name of the Student:} \underline{AYAN PANDE}
+
+\vspace{1.0cm}
+\noindent\textbf{Signature and Date:} \rule{5cm}{0.4pt}
+\clearpage
+
+% ---------------------------------------------------------------- acknowledgement
+\chapter*{Acknowledgement}
+We would like to express our gratitude to \textbf{\supervisor} for supervising this project and for the
+feedback that shaped its direction.
+
+We are also thankful to the \textbf{Department of Computer Science and Engineering at Shiv Nadar
+University} for its support throughout the project.
+
+We thank the organisers of the CHAOS challenge for making the abdominal MRI data available.
+
+\vspace{0.8cm}
+\noindent Regards,\\
+\textbf{Rachit Kumar}\\
+\textbf{Ayan Pande}
+\clearpage
+\pagenumbering{roman}
+
+% ---------------------------------------------------------------- contents and lists
+{\linespread{1.1}\selectfont\tableofcontents}
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+\phantomsection\addcontentsline{toc}{chapter}{List of Figures}
+{\let\clearpage\relax \vspace{-1.2cm}\listoffigures}
+
+\chapter*{List of Symbols and Abbreviations}
+\addcontentsline{toc}{chapter}{List of Symbols and Abbreviations}
+{\linespread{0.98}\selectfont\small
+\noindent\begin{tabular}{@{}p{3.2cm}p{12.5cm}@{}}
+ALP & Adaptive local prototype pooling, the classifier of SSL-ALPNet \\
+AUC & Area under the receiver operating characteristic curve \\
+CHAOS & Combined Healthy Abdominal Organ Segmentation data set \\
+CI & 95\% patient-cluster bootstrap confidence interval \\
+CRR & Class-relation reasoning, the refinement module of PMCR \\
+EP2 & Whole-volume evaluation protocol with one support slice \\
+FG & Foreground \\
+MRI & Magnetic resonance imaging \\
+NN & Nearest-neighbour matching \\
+OT & Optimal transport \\
+PCM & Prototype correlation matching, the auxiliary loss of PMCR \\
+PMCR & The method under study, PCM combined with CRR \\
+SSL-ALPNet & Self-supervised few-shot segmentation network with ALP, the baseline \\
+SVD & Singular value decomposition \\
+T2-SPIR & T2-weighted spectral presaturation with inversion recovery \\
+\end{tabular}
+
+\medskip
+\noindent\begin{tabular}{@{}p{3.2cm}p{12.5cm}@{}}
+$\mathbf{X}_s$, $\mathbf{X}_q$ & Support foreground features and query features \\
+$\mathbf{A}$ & Support--query affinity $\mathbf{X}_q\mathbf{X}_s^{\top}$ \\
+$N_s$, $N_q$, $D$ & Number of support and query features, and feature dimension \\
+$\mathbf{U}$, $\boldsymbol{\Sigma}$, $\mathbf{V}$ & Factors of the SVD of $\mathbf{A}$ \\
+$\mathbf{U}_k$, $\mathbf{V}_k$, $\boldsymbol{\Sigma}_k$ & The same factors truncated to the $k$ leading modes \\
+$\mathbf{P}_s$, $\mathbf{P}_q$ & Support and query prototypes \\
+$\mathbf{R}$ & PCM's reference, $\mathbf{P}_s\mathbf{P}_q^{\top}$ \\
+$\mathbf{M}_b$ & Similarity of the refined prototypes \\
+$\mathbf{T}^*$ & Transport plan \\
+$\mathcal{L}_{be}$ & PCM loss \\
+$k$ & Number of prototypes \\
+$\mathbf{z}_q$, $\mathbf{z}_s$ & Features of a query cell and a support cell \\
+$\mathbf{r}_q$, $\mathbf{r}_s$ & Positions of the two cells in their body bounding boxes \\
+$c(q,s)$ & Matching cost between a query cell and a support cell \\
+$a$ & Weight of the position term in the matching cost \\
+\end{tabular}
+}
+
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{Abstract}
+\fronttitle{Abstract}
+\noindent \input{report_chapters/00_abstract.tex}
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} few-shot segmentation, prototype learning, optimal transport,
+reproducibility, abdominal MRI.
+
+\vspace{0.3cm}
+\noindent\textbf{Code:} \url{https://github.com/RachitKumar205/pmcr-cleanroom}
+
+\clearpage
+\pagenumbering{arabic}
+
+\input{short_chapters/01_intro.tex}
+\input{short_chapters/02_related.tex}
+\input{short_chapters/03_design.tex}
+\input{short_chapters/04_analysis.tex}
+\input{short_chapters/05_factors.tex}
+\input{short_chapters/06_conclusion.tex}
+\input{short_chapters/07_future.tex}
+\input{short_chapters/99_refs.tex}
+
+\end{document}

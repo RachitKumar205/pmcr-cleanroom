@@ -1,0 +1,152 @@
+\chapter{Analysis of PMCR}
+\label{sec:analysis}
+
+\section{Reproduction}
+\label{sec:repro}
+In Implementation~A, full PMCR scored below its own baseline in 19 of 20 Setting-1 cells and in 16 of
+20 Setting-2 cells (Table~\ref{tab:repro}). On the prostate MRI benchmark that PMCR reports, it scored
+below its baseline in 30 of 32 fold--structure cells (22.1 against 43.8).  Implementation~B agreed. In a factorial on fold~0 of the right kidney,
+adding PCM to CRR with Dice took Dice from 87.12 to 8.72. The paper reports $+2.12$ and $+1.67$ points for PCM on top of CRR in Settings~1 and~2.
+
+A one-stage screen varied a single PCM choice per run. Of 22
+variants on fold~0, one reached the baseline's 83.9 on the right kidney, at 86.8. It was the control
+whose reference is detached from the gradient and shifted, so that each prototype is pulled towards
+the wrong partner. 
+
+\begin{table}[htbp]
+\centering
+\caption[Reproduction of PMCR in Implementation A]{Implementation~A, chunked protocol, 15{,}000
+iterations: mean Dice (\%) over five folds.}
+\label{tab:repro}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Method & Liver & R kid. & L kid. & Spleen & Mean \\
+\midrule
+\multicolumn{6}{l}{\emph{Setting 1}}\\
+Baseline (SSL-ALPNet recipe) & 74.7 & 77.6 & 64.2 & 62.1 & 69.7 \\
+PMCR & 67.7 & 32.5 & 38.4 & 42.2 & 45.2 \\
+CRR + Dice (no PCM) & 77.0 & 80.5 & 67.8 & 66.5 & 72.9 \\
+\emph{Reported: PMCR} & \emph{89.82} & \emph{84.04} & \emph{83.27} & \emph{92.33} & \emph{87.37} \\
+\midrule
+\multicolumn{6}{l}{\emph{Setting 2}}\\
+Baseline (SSL-ALPNet recipe) & 60.9 & 59.5 & 56.8 & 52.9 & 57.5 \\
+PMCR & 51.5 & 43.5 & 49.5 & 46.5 & 47.8 \\
+\emph{Reported: PMCR} & \emph{75.49} & \emph{84.11} & \emph{78.89} & \emph{87.64} & \emph{81.53} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The Reference Target}
+\label{sec:reference}
+With the notation of
+Section~\ref{sec:pmcr},
+\begin{equation}
+\mathbf{R}=\mathbf{P}_s\mathbf{P}_q^{\top}
+=\mathbf{V}_k^{\top}\mathbf{A}^{\top}\mathbf{U}_k
+=\mathbf{V}_k^{\top}\mathbf{V}\boldsymbol{\Sigma}\mathbf{U}^{\top}\mathbf{U}_k
+=\boldsymbol{\Sigma}_k .
+\label{eq:diag}
+\end{equation}
+This follows from the orthogonality of singular vectors alone, and the cosine form we use is diagonal as well. The reference pairs support prototype
+$m$ with query prototype $m$ and with nothing else, and it does so for any two images. A query with no
+kidney in it produces a reference of the same form, and the query mask never enters the calculation.  This predicts that a reference with its columns rolled out of place does no worse than the
+real one once the gradient through the reference is removed.
+
+Fig.~\ref{fig:pcm} shows this on one episode, chosen by a fixed rule. With the baseline's features the
+leading query modes spread over the kidney, the liver and other structures, and the target is diagonal
+all the same.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_pcm.pdf}
+\caption[What PCM pairs on one right-kidney episode]{What PCM pairs on one right-kidney episode: fold~3, support patient 36, query patient 32 (the
+first patient of Fig.~\ref{fig:masks}). Left: the support slice with the 8$\times$8 cells PCM selects.
+Columns 2--4: the query map $\mathbf{U}_m^2$ of the three leading paired SVD modes over the query image,
+each scaled to its own maximum. The right kidney (blue) and liver (yellow) are outlined, with the share
+of each map's weight inside them. The kidney covers 1.5\% of the slice and the liver 2.9\%. Right: the
+target $\mathbf{R}$, diagonal by construction. Top: baseline features. Bottom: the spectral PCM model.
+Query labels are used only for the outlines and shares. Images: CHAOS, CC BY-NC-SA 4.0.}
+\label{fig:pcm}
+\end{figure}
+
+Frozen probes in Implementation~B checked the other stages. The leading SVD mode was enriched 5.29
+times on true positives and 4.19 times on the baseline's false positives, so it does not isolate the
+organ.   A transport plan
+built from the marginals alone, ignoring the cost, gave the same AUC as Sinkhorn (0.70044 against 0.70043).
+
+\section{Training Dynamics and Sham Controls}
+\label{sec:pcm-sham}
+Across 74 runs of Implementation~A with PCM, the median $\mathcal{L}_{be}$ fell from 0.43 to 0.034 by iteration 2{,}000, so the network meets the target quickly. In all 70 matched pairs the final segmentation loss was still higher with PCM.  PCM supplied 50 to 70\% of the encoder gradient early in training, with a cosine near zero to the segmentation gradient. With the reference live, its diagonal shrank from 0.42 to
+about 0.02 within 4{,}000 iterations, while a detached reference stayed near 0.70. PCM is a large
+gradient unrelated to the task, which the encoder satisfies by shrinking its own reference.
+
+
+The controlled study tests the prediction of Section~\ref{sec:reference} (Table~\ref{tab:pcm}). With
+the gradient flowing through the reference, as in the paper, spectral PCM lowered unseen-kidney Dice by
+10.14 points and seen-organ Dice by 25.97. The true target beat its sham there by 12.47 points, but
+the sham's loss was about twenty times larger at the same weight, so that gap reflects gradient size.
+With the reference detached, both arms have the same gradient path and the true target's advantage
+disappeared ($-5.92$, with an interval that spans zero, and $+3.94$ without fold~2). A target that weights each query mode by its
+overlap with the query mask did no better than its own sham either, and added to the query refinement of Section~\ref{sec:crr} it lowered unseen-kidney Dice by 11.17 points. PCM fails with a live reference, with a detached one,
+and with a target built from labels.
+
+\begin{table}[!htb]
+\centering
+\caption[PCM against sham targets in the controlled study]{PCM in the controlled study. Paired Dice
+difference (points) with 95\% CI over 19 patients.}
+\label{tab:pcm}
+\small
+\begin{tabular}{lll}
+\toprule
+Contrast & Unseen & Seen \\
+\midrule
+Spectral, live $-$ baseline & $-10.14\ci{-17.38}{-3.21}$ & $-25.97\ci{-29.91}{-22.39}$ \\
+Live: true $-$ sham & $+12.47\ci{+6.24}{+19.26}$ & $-4.18\ci{-8.07}{-0.66}$ \\
+Detached: true $-$ sham & $-5.92\ci{-15.89}{+2.91}$ & $-4.57\ci{-7.66}{-1.96}$ \\
+Detached true $-$ baseline & $-3.04\ci{-7.26}{+0.83}$ & $-4.18\ci{-5.91}{-2.62}$ \\
+Detached sham $-$ baseline & $+2.88\ci{-3.28}{+9.88}$ & $+0.38\ci{-0.94}{+2.09}$ \\
+Label-informed $-$ its sham & $-1.02\ci{-5.18}{+2.50}$ & $+1.48\ci{-0.32}{+3.31}$ \\
+Label-informed $-$ baseline & $+1.00\ci{-6.59}{+9.12}$ & $-0.92\ci{-1.87}{-0.04}$ \\
+Query refin.\ + label-informed $-$ query refin. & $-11.17\ci{-19.34}{-3.98}$ & $-1.18\ci{-2.65}{+0.20}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Class-Relation Reasoning}
+\label{sec:crr}
+CRR as printed replaces the query features with the output of its graph-gated convolution. That
+version changed unseen-kidney Dice by $+0.16$ (Table~\ref{tab:crr}). Keeping an identity path and
+refining only the query raised it by $+5.21$, with 14 of 19 patients better and no loss on the seen organs.
+
+\begin{table}[!htb]
+\centering
+\caption[Refinement variants against the baseline]{Refinement variants against the baseline. Paired
+Dice difference with 95\% CI over 19 patients.}
+\label{tab:crr}
+\small
+\begin{tabular}{lll}
+\toprule
+Variant & Unseen & Seen \\
+\midrule
+CRR as printed (replacement, query) & $+0.16\ci{-3.77}{+4.13}$ & $-0.43\ci{-1.95}{+1.27}$ \\
+Residual, support and query, gated & $+0.51\ci{-1.64}{+2.60}$ & $+0.59\ci{-0.26}{+1.58}$ \\
+Residual, query only, gated & $+5.21\ci{+1.73}{+8.91}$ & $+0.52\ci{-0.30}{+1.39}$ \\
+Residual, query only, static kernel & $+4.11\ci{+1.23}{+6.92}$ & $+0.23\ci{-0.38}{+0.78}$ \\
+Static kernel with foreground $\times2$ loss & $+6.89\ci{+1.81}{+12.29}$ & $-0.95\ci{-1.89}{+0.02}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+CRR's graph contributes nothing. A static kernel trained from the same starting point, with no graph
+at all, gained $+4.11$ over the baseline for 17 of 19 patients. It was positive in all five folds. At the trained gated checkpoint,
+swapping in a uniform gate or masking the class memory changed Dice by less than 0.01 points. 
+
+The AUC for kidney against background was 0.9866 for both the baseline and the static kernel, so the kernel does not rank kidney voxels better. Raising the baseline's threshold until its recall matched the static kernel's
+lifted its Dice from 37.8 to 41.3, and the kernel's advantage fell to $+0.64$.  The gain is a learned shift of operating point towards fewer
+predictions, on an organ whose errors are mostly false positives.
+
+The static kernel can be combined with a cross-entropy whose foreground pixels are weighted by two. That arm gained $+6.89\ci{+1.81}{+12.29}$ over the baseline, with a gain in every fold. This is the largest unseen-organ gain in the study.
+

@@ -1,0 +1,21 @@
+\chapter{Scope for Future Work}
+\label{sec:future}
+
+
+
+\emph{Further held-out organs and seeds.} The controlled study holds out the right kidney and trains
+one run per fold. Repeating it with the liver, the left kidney and the spleen held out, and with three
+seeds per fold, gives run-to-run intervals for every contrast.
+
+\emph{An explicit presence estimate.} Two thirds of the baseline's false positives on the unseen
+kidney lie on slices without the organ, and target-absent training removes absent-slice false positives only for the liver and the spleen. A slice-level estimate of whether the organ is present, computed from the support and
+applied before the prototype classifier, addresses that error directly.
+
+\emph{Label veto combined with position.} The matching loss was trained with position and a
+single-organ mask, and with a full label veto and no position. Each gained over appearance-only
+matching. The two constraints act on different cues, and the arm that combines them is the arm to
+train, together with a sham for the full veto.
+
+\emph{Adaptation on the query volume.} The gap measured in Section~\ref{sec:gap} is between patients.
+Self-supervised adaptation of the encoder on the unlabelled query volume at test time targets that gap
+without any label of the unseen organ.

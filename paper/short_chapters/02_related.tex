@@ -1,0 +1,78 @@
+\chapter{Related Work}
+\label{sec:related}
+
+\section{Prototype Few-Shot Segmentation}
+PANet \cite{wang2019panet} labels query pixels by cosine similarity to masked-average prototypes.
+SSL-ALPNet \cite{ouyang2020ssl,ouyang2022ssl} adds local prototypes from windows that lie almost
+entirely in one class (ALP) and trains on superpixel pseudo-labels. ADNet
+\cite{hansen2022adnet,hansen2023adnetpp} uses 3D supervoxels and a single foreground prototype with a
+learned threshold. Other methods add query-informed prototypes \cite{shen2023qnet}, support--query
+cross-attention \cite{lin2023catnet,zhu2023rpt} or multiple descriptors \cite{cheng2024gmrd}. Optimal
+transport has been used to match local features in few-shot classification \cite{zhang2020deepemd},
+and PMCR \cite{zhang2024pmcr} brought it to segmentation as an auxiliary loss.
+
+\section{Re-Evaluation Studies}
+When training and evaluation are matched, reported gains have often shrunk, in metric learning
+\cite{musgrave2020reality}, reinforcement learning \cite{henderson2018rl} and 3D medical segmentation
+\cite{isensee2024revisited}. Seed variance can be as large as the differences being reported
+\cite{bouthillier2021variance}, evaluation choices can change conclusions
+\cite{maierhein2018rankings,varoquaux2022pitfalls}, and gains are often credited to the wrong
+component \cite{lipton2018troubling}. We check the last two directly and fix the first by design.
+
+\section{The PMCR Method}
+\label{sec:pmcr}
+Let $\mathbf{X}_s\in\mathbb{R}^{N_s\times D}$ hold the support foreground features and
+$\mathbf{X}_q\in\mathbb{R}^{N_q\times D}$ the query features. PCM takes the SVD
+$\mathbf{A}=\mathbf{X}_q\mathbf{X}_s^{\top}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^{\top}$ and forms $k$
+paired prototypes $\mathbf{P}_s=\mathbf{V}_k^{\top}\mathbf{X}_s$ and
+$\mathbf{P}_q=\mathbf{U}_k^{\top}\mathbf{X}_q$. It refines them with attention and computes their similarity $\mathbf{M}_b$. It then solves an entropic transport problem \cite{cuturi2013sinkhorn} for a plan $\mathbf{T}^*$ and penalizes $\mathcal{L}_{be}=\|\mathbf{M}_b\odot\mathbf{T}^*-\mathbf{R}\|_F^2$
+against the reference $\mathbf{R}=\mathbf{P}_s\mathbf{P}_q^{\top}$ built from the initial prototypes.
+CRR clusters the support features into centroids and keeps a memory of centroids for each seen class. A graph over these and a set of learned query descriptors gates the taps of a $3\times3$ convolution whose output replaces the features (Fig.~\ref{fig:method}). The total loss adds $0.5\,\mathcal{L}_{be}$ and a Dice loss
+\cite{milletari2016vnet} to the cross-entropy.
+
+PMCR argues that matching individual support and query pixels is unreliable with one support image,
+because an organ varies in appearance between patients. None of PCM's steps does what is claimed for
+it. The prototypes are projections onto the singular vectors of $\mathbf{A}$, the matrix of pixel
+matches that the argument began by distrusting. $\mathbf{X}_q$ holds the whole query image, so nothing
+restricts a query prototype to the organ. The reference has the same diagonal form for a correct pair and a wrong one (Section~\ref{sec:reference}), so the refinement is trained to preserve a pairing it was handed. The unrefined modes are already paired one to one by
+index, so the pairing that the transport plan is trained towards is known before the plan is computed.
+The reference is also a function of the features being trained, with no stop-gradient, so the encoder
+can lower the loss by moving the reference itself. The paper's evidence is an ablation with no
+variance, no control target and a baseline row taken from another paper.
+
+The printed method cannot be implemented as written. The transport objective adds the entropy term
+where entropic transport subtracts it, the transport marginals and the sizes inside CRR are not given,
+and no code was released. We used standard entropic transport with cosine similarities, and tested each printed choice that Sinkhorn can solve in a separate run.
+
+\begin{figure}[htbp]
+\centering
+\figbox{1.0}{\begin{tikzpicture}[font=\footnotesize, box/.style={draw, rounded corners=2pt, align=center, minimum height=0.75cm, inner sep=3pt},
+  arr/.style={-{Stealth[length=1.6mm]}, thick}, ours/.style={draw=blue!70!black, very thick}]
+\node[box] (sup) at (0,1.2) {Support slice\\+ mask};
+\node[box] (qry) at (0,-1.2) {Query slice};
+\node[box] (enc) at (2.5,0) {Shared encoder\\(DeepLabV3)};
+\node[box] (xs) at (5,1.2) {$\mathbf{X}_s$ (support FG)};
+\node[box] (xq) at (5,-1.2) {$\mathbf{X}_q$};
+\node[box] (svd) at (8,1.9) {SVD of $\mathbf{X}_q\mathbf{X}_s^{\top}$\\paired prototypes};
+\node[box] (att) at (11,1.9) {Attention\\(Eqs.~3--5)};
+\node[box] (ot) at (13.9,1.9) {Sinkhorn plan\\$\mathbf{M}_b\odot\mathbf{T}^*$};
+\node[box, draw=red!70!black, very thick] (ref) at (11,0.55) {Reference $\mathbf{R}=\boldsymbol{\Sigma}_k$\\(diagonal, no label)};
+\node[box] (lbe) at (13.9,0.55) {$\mathcal{L}_{be}$};
+\node[box] (crr) at (8,-1.2) {Graph-gated conv\\(CRR, Eqs.~10--14)};
+\node[box, ours] (res) at (11,-1.2) {$+$ identity path\\query only (ours)};
+\node[box] (alp) at (13.9,-1.2) {ALP classifier with\\support prototypes};
+\draw[arr] (sup) -- (enc); \draw[arr] (qry) -- (enc);
+\draw[arr] (enc) -- (xs); \draw[arr] (enc) -- (xq);
+\draw[arr] (xs) -- (svd); \draw[arr] (xq) -- (svd);
+\draw[arr] (svd) -- (att); \draw[arr] (att) -- (ot); \draw[arr] (ot) -- (lbe);
+\draw[arr] (svd.south) |- (ref); \draw[arr] (ref) -- (lbe);
+\draw[arr] (xq) -- (crr); \draw[arr] (crr) -- (res); \draw[arr] (res) -- (alp);
+\node[font=\scriptsize, gray] at (8,3.0) {PCM: training-only auxiliary loss};
+\node[font=\scriptsize, gray] at (8,-2.2) {CRR: changes the features used for prediction};
+\end{tikzpicture}}
+\caption[The two components of PMCR]{PMCR's two components. PCM (top) is a training-only loss whose
+reference (red) is the diagonal matrix of singular values for every support--query pair. CRR (bottom)
+gates a convolution with a graph. Our variant (blue) adds an identity path and refines only the
+query.}
+\label{fig:method}
+\end{figure}

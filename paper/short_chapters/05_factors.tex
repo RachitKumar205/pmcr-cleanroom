@@ -1,0 +1,119 @@
+\chapter{Factors Affecting the Unseen Organ}
+\label{sec:factors}
+
+\section{The Cross-Patient Gap}
+\label{sec:gap}
+PMCR's case for PCM rests on the claim that an organ looks different from one patient to the next. The paper never measures this. We measured it with the baseline's encoder frozen and no label in the matching. The right kidney is labelled in the training patients, although Setting-2 training never showed those planes. For 30 ordered pairs of training patients per fold, each cell of one patient's $32\times32$ feature grid took its most similar cell in the other patient. The cells matched into an organ formed a pseudo-mask that we scored against the label. The three trained organs
+matched across patients at a Dice of 0.72 to 0.87, and the unseen right kidney at 0.56
+(Table~\ref{tab:xp}). The premise holds for the unseen organ. Adding a position term raised the kidney to 0.61.
+
+\begin{table}[htbp]
+\centering
+\caption[Frozen cross-patient matching with the baseline encoder]{Frozen cross-patient matching with
+the baseline encoder: pseudo-mask Dice on the second patient, pooled over folds. NN is the nearest
+neighbour and OT is balanced entropic transport. $^{*}$Never a training target.}
+\label{tab:xp}
+\small
+\begin{tabular}{llcccc}
+\toprule
+Cost & Match & Liver & R kid.$^{*}$ & L kid. & Spleen \\
+\midrule
+Appearance & NN & 0.820 & 0.558 & 0.724 & 0.872 \\
+Appearance & OT & 0.735 & 0.393 & 0.720 & 0.708 \\
+Appearance $+\,0.1\,\times$ position & NN & 0.817 & 0.607 & 0.738 & 0.873 \\
+
+Position & NN & 0.594 & 0.391 & 0.471 & 0.352 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Losses that pull matched features together did not close the gap. In Implementation~B, on its own scale, a transport auxiliary with an abstain bin, which PCM lacks, collapsed on held-out patients in Setting~2, to 32.62 against 60.02. 
+The loss fails for the reason PCM fails. It only attracts, and it carries no label inside the matching, so it is met by shrinking all distances. Auxiliaries without transport give at most a point. A cross-entropy on the query foreground changed unseen-kidney Dice by
+$+1.19\ci{-0.26}{+2.70}$. 
+
+\section{Location of the Errors}
+\label{sec:errors}
+Of the baseline's 522{,}402 false-positive voxels on the right kidney, 350{,}456 (67\%) lie on the 380 query slices with no right kidney, which is 59\% of all its errors on that organ.  About 70\% of the false positives fall inside the labelled liver. The chunked protocol predicts only on slices that the query label
+marks as containing the organ, so the largest source of error on the unseen organ is never counted
+under it. On the kidney-free slices of the two median patients (Fig.~\ref{fig:masks}), the false positives lie mostly along or behind the liver.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_masks.pdf}
+\caption[Right-kidney predictions for two median patients]{Right-kidney predictions at the EP2 threshold. The patients are the two whose baseline Dice is
+closest to the median, chosen by a fixed rule. Both are from fold~3, so they share one
+support patient and one trained model per method. Rows show the middle slice containing the kidney and the
+adjacent kidney-free slice with more liver, cropped to the liver and kidney. Dice is for the whole volume.
+Spectral PCM is an ALP model trained with the PCM loss. PMCR combines PCM with CRR as printed, but our
+controlled study trained the two halves separately, so they appear in separate columns. Images: CHAOS,
+CC BY-NC-SA 4.0.}
+\label{fig:masks}
+\end{figure}
+
+Training on target-absent queries is the direct fix. This arm replaced the query of 10\% of labelled episodes with a slice outside the organ's span and trained it against an empty mask. 
+Seen-organ Dice rose by $+3.76\ci{+2.10}{+5.47}$, and false positives on slices without the organ fell
+by 68\% for the liver and 53\% for the spleen. The kidneys did not improve. On the unseen right kidney
+Dice changed by $-1.42\ci{-3.15}{+0.40}$.
+
+\section{Recall--Precision Analysis}
+\label{sec:curve}
+Fig.~\ref{fig:curve} places the 29 ablation arms against the baseline's curve. 
+Seventeen arms lie within 0.025 of the curve, including the gated and the static refinement, the
+foreground cross-entropy and target-absent training. For these arms the Dice difference on the unseen
+kidney is a shift of operating point. Ten arms lie below the curve. Seven of them are among the nine
+arms that contain a PCM term, and they include all four shams. Two arms lie above it, and both
+reweight the cross-entropy towards foreground. 
+
+\begin{figure}[htbp]
+\centering
+\figbox{0.62}{\input{parts/curve_fig.tex}}
+\caption[Ablation arms against the baseline's recall--precision curve]{Unseen right kidney, pooled
+over 19 query patients. Line: the baseline's precision against recall as its threshold is swept.
+Diamond: the baseline at the usual threshold. Dots: the 29 ablation arms (PCM in red, refinement in
+blue, other changes in grey). Star: the cross-patient matching arm of Section~\ref{sec:xmatch}.}
+\label{fig:curve}
+\end{figure}
+
+\section{Cross-Patient Contrastive Matching}
+\label{sec:xmatch}
+The results above give three requirements for a cross-patient loss. It must repel as well as attract,
+so that it cannot be met by making all cells similar. It must use labels inside the matching, so that
+its target can be wrong. It needs a cue beyond appearance, because appearance alone matched the unseen kidney at 0.56 (Table~\ref{tab:xp}). PCM meets none of the three.
+
+
+The loss is active on labelled episodes, whose support and query come from two patients. On detached
+features, every query cell inside the body takes the support cell with the lowest cost
+\begin{equation}
+c(q,s)=1-\cos(\mathbf{z}_q,\mathbf{z}_s)+a\,\frac{\|\mathbf{r}_q-\mathbf{r}_s\|^2}{0.15^2},
+\end{equation}
+where $\mathbf{r}$ is the centre of a cell in its own image's body bounding box and $a=0.3$. A query cell inside the episode's organ mask may only take a support cell inside the support mask, and a cell outside may only take one outside. The cheaper half of the matches is kept. The loss is the cross-entropy of $\mathrm{softmax}_s\,(\cos(\mathbf{z}_q,\mathbf{z}_s)/0.1)$ over all support body cells against the matched cell \cite{oord2018cpc}, so it attracts each query cell to one support cell and repels it from every other. It uses no right-kidney label, and no right-kidney plane is in the training stream. A \emph{sham} moves every target to a support cell half the list away, and an \emph{appearance-only} arm sets $a=0$. 
+
+With position, the loss beat its appearance-only version by $+6.20\ci{+4.42}{+8.10}$ points on the
+unseen kidney, for 18 of 19 patients and in every fold (Table~\ref{tab:xmatch}). Appearance alone
+lowered unseen-kidney Dice by 5.5 points against the baseline, although it repels and uses the target
+mask. Pooled over folds, the loss reached a recall of 0.686 at a precision of 0.241, where the
+baseline's curve gives 0.171. That is the highest precision of any arm, at a recall above the baseline's. Over the 19 patients it changed Dice by $+0.68$ against the baseline.
+
+\begin{table}[!htb]
+\centering
+\caption[Cross-patient matching]{Cross-patient matching: paired Dice difference with 95\% CI over 19
+patients.}
+\label{tab:xmatch}
+\small
+\begin{tabular}{lll}
+\toprule
+Contrast & Unseen & Seen \\
+\midrule
+With position $-$ appearance only & $+6.20\ci{+4.42}{+8.10}$ & $-0.35\ci{-1.06}{+0.35}$ \\
+With position $-$ sham & $+3.87\ci{-2.35}{+9.89}$ & $-0.98\ci{-2.05}{+0.11}$ \\
+With position $-$ baseline & $+0.68\ci{-3.40}{+4.47}$ & $-1.75\ci{-2.63}{-0.95}$ \\
+Appearance only $-$ baseline & $-5.52\ci{-9.14}{-2.17}$ & $-1.40\ci{-2.15}{-0.61}$ \\
+Full label veto $-$ appearance only & $+3.40\ci{+1.63}{+5.44}$ & $+0.26\ci{-0.28}{+0.80}$ \\
+Full label veto $-$ baseline & $-2.12\ci{-4.37}{+0.10}$ & $-1.14\ci{-2.04}{-0.28}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A label veto recovers part of what position gives. Every cell is given the identity of one of the three trained organs or none, and matches are allowed only within an identity. With this veto the appearance-only loss gained
+$+3.40\ci{+1.63}{+5.44}$ points, for 16 of 19 patients and in every fold. That recovers 3.4 of the 5.5 points that appearance matching lost.
+
