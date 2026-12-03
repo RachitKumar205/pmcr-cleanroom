@@ -1,0 +1,33 @@
+\chapter{Scope for Future Work}
+\label{sec:future}
+
+Five extensions follow directly from the results of this study.
+
+\section{Further Held-Out Organs and Seeds}
+The controlled study holds out the right kidney and trains one run per fold. Repeating it with the
+liver, the left kidney and the spleen held out, and with three seeds per fold, gives run-to-run
+intervals for every contrast. Fold~2 is the first target, since it carries the largest gains of the
+refinement arms (Table~\ref{tab:folds}).
+
+\section{An Explicit Presence Estimate}
+Two thirds of the baseline's false positives on the unseen kidney lie on slices without the organ, and
+target-absent training removes them only for the liver and the spleen (Chapter~\ref{sec:errors}). A
+slice-level estimate of whether the organ is present, computed from the support and applied before
+the prototype classifier, addresses that error directly. Whole-volume evaluation already scores it.
+
+\section{Label Veto Combined With Position}
+The matching loss was trained with position and a single-organ mask, and with a full label veto and
+no position (Chapter~\ref{sec:xmatch}). Each gained over appearance-only matching. The two
+constraints act on different cues, and the arm that combines them is the arm to train, together with
+a sham for the full veto.
+
+\section{Adaptation on the Query Volume}
+The gap measured in Chapter~\ref{sec:gap} is between patients.
+Self-supervised adaptation of the encoder on the unlabelled query volume at test time targets that
+gap without any label of the unseen organ. The supervoxel episodes used in training apply to the
+query volume unchanged.
+
+\section{Full-Length Training and Reference Code}
+Training Implementation~A on the full schedule of SSL-ALPNet \cite{ouyang2020ssl} under the chunked
+protocol places it on the schedule of the published numbers. A released reference implementation of PMCR would fix the
+transport marginals and the sizes inside CRR that Table~\ref{tab:gaps} lists as unspecified.

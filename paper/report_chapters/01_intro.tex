@@ -1,0 +1,81 @@
+\chapter{Introduction}
+\label{sec:intro}
+
+
+Few-shot segmentation labels a target organ in a \emph{query} image using one labelled
+\emph{support} image. We study the hardest case, where the organ was never labelled during training and the
+model has to work from the support alone. Prototype methods
+\cite{wang2019panet,ouyang2020ssl,hansen2022adnet} summarize the support into foreground and background
+prototypes and label each query pixel by its similarity to them. Self-supervised training on
+superpixels or supervoxels lets them learn without any labels for the test organ.
+
+PMCR \cite{zhang2024pmcr} reports an average Dice of 81.53 against 73.02 for SSL-ALPNet on CHAOS MRI
+with the test organ removed from all training images. Its ablation credits 1.67 points of this to
+PCM on top of CRR. We implemented it twice, independently. Adding PCM lowered Dice in nearly every cell
+(Chapter~\ref{sec:repro}), and the segmentation loss was higher with PCM than without it in all 70
+paired runs.
+
+The cause is in the method. PCM's argument is that pixel matches between a support and a query are
+unreliable, so prototypes should be matched in their place. Its prototypes are projections onto the singular vectors of the pixel-match matrix, which is a truncated change of basis and adds no information. Its target is the product
+of those prototypes, which equals the diagonal matrix of singular values for any two images. The query
+label never enters it. The target has the same diagonal form whether the two images show the same organ,
+different organs or noise. The loss then asks the attention and transport stages to preserve that pairing, which held before they ran. A target that is true of every pair cannot teach a network
+which pairs match.
+
+This report answers three questions in order. \emph{Does PMCR reproduce?} It does not, in two independent
+implementations (Chapter~\ref{sec:repro}). \emph{Why not?} We derive the flaw in PCM's target, test it
+in a controlled study with deliberately wrong targets, and take CRR apart component by component
+(Chapters~\ref{sec:pcm} and~\ref{sec:crr}). \emph{What does help an unseen organ?} We measure the
+cross-patient gap on which PMCR's argument rests, derive a matching loss from PCM's failures, locate the baseline's errors, and read every arm against the baseline's recall--precision curve (Chapters~\ref{sec:gap} to~\ref{sec:xmatch}). Fig.~\ref{fig:main} summarizes the main contrasts, and our contributions follow.
+\begin{enumerate}
+\item \textbf{Reproduction of PMCR} (Chapter~\ref{sec:repro}). Full PMCR scored below
+its own baseline in 19 of 20 Setting-1 cells, 16 of 20 Setting-2 cells and 30 of 32 cells on prostate
+MRI.
+\item \textbf{Analysis of PCM's reference target} (Chapter~\ref{sec:pcm}). The target is
+diagonal for every pair of images. With the gradient path equalised, the true target did no better
+than a wrong one.
+\item \textbf{Ablation of CRR} (Chapter~\ref{sec:crr}). As printed, CRR gained 0.16 points. A
+static kernel on the query features gained 4.11 and was positive in every fold, and with a
+foreground-weighted loss it gained 6.89.
+\item \textbf{Cross-patient gap and attraction-only losses}
+(Chapter~\ref{sec:gap}). With a frozen encoder, trained organs matched across patients at a Dice of 0.72 to 0.87 and the unseen kidney at 0.56. Losses that only attract did not close the gap, and one
+collapsed.
+\item \textbf{Location of false positives} (Chapter~\ref{sec:errors}). Two thirds of the
+baseline's false positives on the unseen kidney lie on slices that the chunked protocol never scores.
+\item \textbf{Recall--precision analysis of the ablation arms} (Chapter~\ref{sec:curve}). Of 29 ablation arms, 17 lie on the baseline's recall--precision curve, and 7 of the 9 arms with a PCM term lie below
+it.
+\item \textbf{Cross-patient contrastive matching} (Chapter~\ref{sec:xmatch}). With a position term, the matching loss beat its appearance-only version by 6.20 points, for 18 of 19 patients, and reached the highest precision of any arm. Without position, a label veto over every trained organ recovered 3.40 of the 5.5 points that appearance-only matching lost.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\figbox{0.85}{\begin{tikzpicture}[x=0.165cm,y=0.40cm,font=\footnotesize]
+\draw[gray!60] (0,0.5) -- (0,-11.5);
+\foreach \x in {-20,-15,-10,-5,5,10}{\draw[gray!25] (\x,0.5) -- (\x,-11.5);}
+\foreach \x in {-20,-10,0,10}{\node[below] at (\x,-11.5) {$\x$};}
+\node[below] at (-5,-12.4) {unseen right-kidney Dice difference (points)};
+\foreach \i/\lab/\m/\lo/\hi/\c in {
+1/{PCM, spectral}/-10.14/-17.38/-3.21/red!70!black,
+2/{PCM, label-informed}/1.00/-6.59/9.12/red!70!black,
+3/{PCM added to query refin.}/-11.17/-19.34/-3.98/red!70!black,
+4/{Detached true $-$ sham}/-5.92/-15.89/2.91/red!70!black,
+5/{Query residual refin.}/5.21/1.73/8.91/blue!70!black,
+6/{Static-kernel refin.}/4.11/1.23/6.92/blue!70!black,
+7/{Replacement refin. (printed)}/0.16/-3.77/4.13/blue!70!black,
+8/{Support+query refin.}/0.51/-1.64/2.60/blue!70!black,
+9/{FG cross-entropy}/1.19/-0.26/2.70/gray,
+10/{Target-absent training}/-1.42/-3.15/0.40/gray}{
+  \draw[\c, line width=0.8pt] (\lo,-\i) -- (\hi,-\i);
+  \fill[\c] (\m,-\i) circle (2.2pt);
+  \node[left, font=\scriptsize] at (-20.5,-\i) {\lab};
+}
+\draw[black] (1.67,-11) node[diamond,draw,inner sep=1.4pt,fill=white] {};
+\node[left, font=\scriptsize] at (-20.5,-11) {PMCR reported: PCM on CRR$^{*}$};
+\end{tikzpicture}}
+\caption[Main comparisons from the controlled study]{Main comparisons from the controlled study: paired differences in unseen-organ Dice with 95\%
+patient-bootstrap intervals over 19 query patients. Each row is against the baseline except row 3
+(against query refinement) and row 4 (detached PCM against its sham); see Tables~\ref{tab:pcm}
+and~\ref{tab:crr}. PCM in red, refinement in blue, controls in grey. $^{*}$The paper's ablation gain,
+averaged over four held-out organs under the chunked protocol, is shown for orientation.}
+\label{fig:main}
+\end{figure}

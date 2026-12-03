@@ -1,0 +1,50 @@
+\chapter{Discussion}
+\label{sec:discussion}
+
+PMCR credits its gains to both components. In our experiments PCM lowered Dice, and CRR helped only
+with an identity path and query-only refinement. The PCM loss pulls the refined prototypes towards a pairing that every support--query pair already has by
+construction. When the encoder can also move the reference, it can lower the loss without matching the
+right regions at all. This is why the deliberately wrong control was the only variant in
+the one-stage screen to reach the baseline, and why the correct pairing gave nothing once detached. For CRR, the part that survives is a learned residual convolution on the query features, applied before
+the prototype classifier. Its gain survives when it is
+placed on the baseline's encoder, it needs the identity path, and it mostly disappears when the support is
+refined too. On the unseen
+kidney its ranking AUC is within 0.0003 of the baseline's, and a higher baseline threshold recovers most
+of its Dice (Section~\ref{sec:crr-mech}). It adds a learned, spatially mixed shift towards fewer
+foreground predictions, on an organ whose errors are mostly false positives. Combined with a
+foreground-weighted loss, it gave the largest gain in the study, 6.89 points.
+
+PCM is presented as a correspondence loss for variation between patients. It contains no
+correspondence and no comparison between patients. Its prototypes are the pixel affinity in another
+basis, its target is fixed by the SVD for every pair of images, and its loss asks the refinement to keep the pairing it was given. The prototype maps in the paper look right for a reason unrelated to
+matching. The support side holds only foreground, so the leading mode is heavy on anything that
+resembles the organ, and that includes the false positives. The premise PCM invokes does hold for the
+unseen organ. With a frozen encoder the unseen kidney matched across patients far worse than the
+trained organs did (Table~\ref{tab:xp}). PCM does not act on that gap, and neither does any loss that
+only attracts, since such a loss is met by making everything similar.
+
+The recall--precision curve of Chapter~\ref{sec:curve} separates a better model from a more
+conservative one. The query refinement raises Dice by moving the operating point towards fewer false positives, the
+dominant error on this organ. The only ablation arms above the curve are the two reweighted
+cross-entropies. On an organ whose errors are mostly false positives, a Dice difference at one
+threshold can come from predicting less. The curve offset should be reported next to each Dice
+difference.
+
+With a position term, the contrastive matching loss of Chapter~\ref{sec:xmatch} beat its appearance-only version by 6.2 points for 18 of 19 patients, and
+it reached the highest precision of any arm at a recall above the baseline's. Appearance alone lowered
+the unseen kidney by 5.5 points, and constraining its matches with every available label recovered
+3.4 of them. On Dice against the baseline the loss gained most where the baseline's recall was lowest, with 10.7 points on fold~0.
+
+The original study's evidence for PCM has four further problems. Its label-using variants act as
+extra foreground supervision, which alone is worth about a point. The harm from PCM tracks gradient
+size, so any unstated stop-gradient or smaller weight removes its effect. The baseline row of its ablation (78.84) is the SSL-ALPNet result from that
+method's own paper, where the model was trained without base-class labels, so the module gains include
+the effect of adding labelled episodes. And the chunked protocol never scores slices without the
+organ, which hold 67\% of the baseline's false positives on the unseen kidney.
+
+With or without refinement, most erroneous voxels on the unseen organ are false positives on slices
+that do not contain it. Empty queries helped the liver and spleen. The kidneys did not improve. Pooled over folds most of the kidney
+errors lie inside the liver and almost none in
+the left kidney. An organ known
+only from one support slice needs an explicit estimate of whether it is present at all.
+

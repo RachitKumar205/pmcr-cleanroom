@@ -1,0 +1,181 @@
+\chapter{Cross-Patient Gap and Auxiliary Losses}
+\label{sec:gap}
+
+
+PMCR's case for PCM rests on one empirical claim. The same organ looks different from one patient to
+the next, and one-shot matching is unreliable as a result. The paper never measures this. It gives no
+cross-patient similarity, no matching accuracy and no comparison of trained with unseen organs. We
+measure it here, and test whether closing the gap directly helps the unseen organ. Several of the
+auxiliary losses in this chapter were trained in Implementation~B, on its own splits and protocol, so
+their Dice values are not on the scale of the controlled study (Table~\ref{tab:aux}).
+
+\section{Measurement of the Gap}
+\label{sec:gap-exists}
+
+In Implementation~B, on 24 slices from four training patients, the nearest cell of the same organ in
+another patient was less similar (cosine 0.788) than the nearest one in the same patient (0.853).
+That measurement is on organs the model had been trained to segment.
+
+We measured the unseen organ directly, with the baseline's encoder frozen. For 30 ordered pairs of
+training patients per fold, we took every second plane of patient $A$ and the plane of patient $B$ at
+the same relative height. Each cell of $B$'s $32\times32$ feature grid inside the body took its most
+similar cell of $A$. The cells of $B$ whose match fell inside an organ of $A$ form a pseudo-mask for
+that organ, which we scored against $B$'s label. No label enters the matching. The right kidney can be
+scored this way because it is present and labelled in the training patients, although Setting-2
+training never showed the encoder those planes.
+
+By appearance alone, the three trained organs matched across patients at a Dice of 0.72 to 0.87
+(Table~\ref{tab:xp}). The right kidney matched far worse, at 0.56, and between 0.49 and 0.65 in the
+individual folds. The support's appearance is therefore a poor guide to the query's kidney, which is the premise PMCR
+states. Adding the
+squared distance between cell positions, measured in each patient's own body bounding box, raised the
+right kidney to 0.61 at the smallest weight and left the trained organs about where they were.
+Position alone did worse than appearance for every organ. With the appearance cost, balanced optimal
+transport with uniform masses was no better than the nearest neighbour for any organ, and on the right
+kidney it was much worse.
+
+\begin{table}[htbp]
+\centering
+\caption[Frozen cross-patient matching with the baseline encoder]{Frozen cross-patient matching with the baseline encoder: pseudo-mask Dice on the second
+patient, averaged over plane pairs in which both planes hold at least four cells of the organ
+(1{,}223 for the liver, 621, 614 and 570 for the others), pooled over the five folds' training
+patients. NN is the nearest neighbour and OT is balanced entropic transport. The position weight
+multiplies the squared offset divided by $0.15^2$.}
+\label{tab:xp}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llcccc}
+\toprule
+Cost & Match & Liver & R kid.$^{*}$ & L kid. & Spleen \\
+\midrule
+Appearance & NN & 0.820 & 0.558 & 0.724 & 0.872 \\
+Appearance & OT & 0.735 & 0.393 & 0.720 & 0.708 \\
+Appearance $+\,0.1\,\times$ position & NN & 0.817 & 0.607 & 0.738 & 0.873 \\
+Appearance $+\,0.3\,\times$ position & NN & 0.798 & 0.584 & 0.741 & 0.854 \\
+Appearance $+\,0.3\,\times$ position & OT & 0.702 & 0.575 & 0.697 & 0.685 \\
+Appearance $+\,1.0\,\times$ position & NN & 0.760 & 0.534 & 0.698 & 0.790 \\
+Position & NN & 0.594 & 0.391 & 0.471 & 0.352 \\
+\bottomrule
+\multicolumn{6}{l}{\scriptsize $^{*}$Never a training target, and its planes are removed from training.}\\
+\end{tabular}
+\end{table}
+
+Two probes in Implementation~B place the difference on the background side. Taking the background prototypes from the query's own patient raised Dice by 3.76 points, and
+taking them from another patient lowered it by 1.52, in the same direction for all seven patients
+tested. A gamma of 0.7 applied to the query gave 26\% more false positives at matched recall on all
+four patients, and a gamma of 1.3 gave fewer. A
+change in appearance between patients leaves query background that the support's background prototypes
+do not cover. That produces false positives, which are most of the error on the unseen kidney
+(Chapter~\ref{sec:errors}).
+
+\section{Cross-Patient Attraction Losses}
+\label{sec:gap-transport}
+
+To test whether attraction across patients can work at all, we built a cross-patient attraction
+loss with an abstain bin. Standard training never asks the encoder to match unlabelled tissue across patients.
+The loss pairs feature cells of two patients and pulls matched cells together. It lets dissimilar
+cells decline a match through an abstain bin, whose fee is set from the cosine measured above. PCM has
+no such bin.
+
+In Implementation~A, a normalised version gained 0.23 points over plain continued training,
+while 2{,}000 extra iterations of plain training gained 1.10. In Implementation~B
+the fixed-fee version lost about two points on development episodes, and on held-out patients in
+Setting~2 it collapsed, to 32.62 against 60.02 (Table~\ref{tab:aux}). During that run the share of
+mass that was shipped and not abstained rose from 90.8\% to 98.3\%, and the mean cost of a shipped
+match fell from 0.076 to 0.018. The encoder lowered the loss by making every cell cheap
+to match with every other.
+
+A frozen readout showed what the plan had been matching. Only 0.15\% of the shipped mass crossed
+between foreground and background, and 97.9\% of it went from background to background. Variants that
+signed the matches by the mask, or kept only foreground, scored the same as the plain one. A census of
+the training pairs also showed that 1{,}325 of 2{,}517 cross-patient pairs had different target organs,
+so matching foreground with foreground would have paired different organs in about half of them. A
+further variant aligned only pairs with the same target organ, by their mean features or by transport.
+Both gave unseen-kidney Dice slightly below the baseline, with more
+false positives at the baseline's recall.
+
+These losses fail for the reasons PCM fails. They only attract, and such a loss is met by shrinking all distances, which is what PCM's live reference does. They
+carry no label, or use it only to choose the pairs. They also match on appearance alone, which
+matched the unseen kidney poorly in Table~\ref{tab:xp}.
+
+\begin{table}[htbp]
+\centering
+\caption[Auxiliary losses in Implementation B]{Auxiliary losses in Implementation~B, against the control named in the last
+column. Mean Dice. The first block is twelve Setting-1 development episodes on trained organs after
+400 updates, and the others are single-fold results on the unseen right kidney unless stated. These values are on Implementation~B's scale.}
+\label{tab:aux}
+\small
+\setlength{\tabcolsep}{5pt}
+\fitbox{\begin{tabular}{lcl}
+\toprule
+Auxiliary & Dice & Control \\
+\midrule
+Transport, fixed fee & 75.95 & 77.88, continuation \\
+Transport, two other variants & 77.54, 77.67 & 77.88, continuation \\
+Foreground cross-entropy (FG CE) & 78.99 & 77.88, continuation \\
+Nearest-support coverage, three variants & 78.33--78.53 & 79.00, FG CE \\
+\midrule
+Transport, fixed fee, Setting~2 held-out patients & 32.62 & 60.02, continuation \\
+Same-organ alignment, mean / transport & 13.43 / 13.21 & 13.62, baseline \\
+Gamma consistency & 13.71 & 17.91, its sham \\
+Class-subspace scoring & 12.0 & 13.95, baseline \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Foreground Supervision and Other Auxiliaries}
+\label{sec:gap-fg}
+
+Auxiliaries that do not involve transport give at most a point. The simplest adds a cross-entropy on the
+query foreground alone. In the controlled study it changed unseen-kidney Dice by
+$+1.19\ci{-0.26}{+2.70}$. In Implementation~B it gained about a point on the
+development episodes, nearly half of it from one episode, and the gain was smaller in longer runs. At an
+equal number of false positives its recall was only 0.20 to 0.27 percentage points higher, so it
+moves the decision towards foreground. A centroid auxiliary was about a tenth of a point
+better than the foreground cross-entropy once
+the two gradients were matched in size. Losses that pull each query foreground cell towards its
+nearest support cell did reduce that distance. They reduced the margin to the background as well, and
+none beat the foreground cross-entropy. A consistency loss between two gamma-shifted views lost to
+its own sham on the unseen kidney, although it beat the sham on the left kidney. Scoring with a class
+subspace in place of prototypes lowered unseen-kidney Dice, and a learned gate for kidney-free slices
+removed 3.9\% of their false positives.
+
+\section{Intensity and Feature Standardisation at Inference}
+\label{sec:gap-norm}
+
+Part of the difference between patients could be a difference in scan intensity, which can be removed
+before the encoder sees the image. We tested this on the frozen baseline with no training, for all five
+folds (Table~\ref{tab:norm}). Mapping the query's intensities onto the support's lowered
+unseen-kidney Dice, whether we matched the whole histogram, the histogram inside the body, or eleven
+percentile landmarks \cite{nyul2000standardizing}. Subtracting each volume's mean feature lowered it too. Centring moved the support's kidney prototype away from distant tissue, whose mean cosine
+with it fell from 0.27 to $-0.09$. It left kidney and liver cells as close to each other as before,
+about 0.09 apart, and the liver is where most of the false positives are.
+
+One variant raised Dice. Mapping both the support and the query onto landmarks averaged over the
+fold's training patients gained 2.28 points on the unseen kidney, with 11 of 19 patients better, an
+interval whose lower end is at zero, and no change on the seen organs. Its recall fell from 0.638 to
+0.574. At that recall its precision was 0.199, against 0.208 for the unmodified baseline, so by the
+reading of Chapter~\ref{sec:curve} this gain is a change of operating point.
+
+\begin{table}[htbp]
+\centering
+\caption[Intensity and feature standardisation at inference]{Intensity and feature standardisation at inference on the frozen baseline (no training).
+Paired Dice difference against the unmodified baseline with 95\% CI over 19 patients, and pooled recall
+on the unseen kidney.}
+\label{tab:norm}
+\small
+\setlength{\tabcolsep}{5pt}
+\fitbox{\begin{tabular}{lllc}
+\toprule
+Transform & Unseen & Seen & Recall \\
+\midrule
+None & & & 0.638 \\
+Histogram, query $\to$ support, whole volume & $-3.99\ci{-7.86}{-0.13}$ & $-3.45\ci{-5.75}{-1.39}$ & 0.591 \\
+Histogram, query $\to$ support, body only & $-3.17\ci{-6.91}{+0.35}$ & $-1.81\ci{-3.57}{-0.23}$ & 0.612 \\
+Landmarks, query $\to$ support & $-2.73\ci{-5.77}{-0.03}$ & $-1.61\ci{-3.32}{-0.11}$ & 0.618 \\
+Landmarks, both $\to$ training mean & $+2.28\ci{+0.01}{+4.68}$ & $-0.05\ci{-0.80}{+0.67}$ & 0.574 \\
+Feature centring per volume & $-2.80\ci{-6.10}{+0.40}$ & $-6.89\ci{-11.39}{-3.21}$ & 0.595 \\
+Whole-volume histogram $+$ centring & $-7.73\ci{-14.06}{-2.31}$ & $-11.65\ci{-16.56}{-6.97}$ & 0.538 \\
+\bottomrule
+\end{tabular}}
+\end{table}

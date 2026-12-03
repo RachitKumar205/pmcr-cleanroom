@@ -1,0 +1,12 @@
+PMCR reports large gains for few-shot segmentation of unseen organs on abdominal MRI from two additions
+to a prototype network. Prototype correlation matching (PCM) is an optimal-transport loss between
+support and query prototypes, and class-relation reasoning (CRR) is a graph-gated convolution that
+refines the features. We show that PCM is unsound by construction. Its prototypes are built from the singular vectors of the pixel affinity that the paper itself calls unreliable. Its target is the diagonal matrix of
+singular values for any two images, so it contains no label and cannot tell a correct match from a
+wrong one. Its loss asks its own refinement to preserve a pairing that holds by construction, and the encoder lowers it by shrinking the target. In Implementations~A and~B PMCR scored below its own baseline, in 19 of 20 fold--organ cells of Implementation~A. In a controlled study on CHAOS T2-SPIR with the right kidney unseen,
+the spectral PCM target lowered unseen-organ Dice by 10.1 points. With the reference detached, the
+true target did no better than a deliberately wrong one. CRR as printed changed Dice by 0.2 points, and
+its graph contributed nothing. A static residual convolution on the query features gained 4.1 points
+and was positive in every fold. With a foreground-weighted cross-entropy it gained 6.9 points. We also measured the premise on which PMCR rests. With a frozen encoder, the trained organs match
+across patients at a Dice of 0.72 to 0.87 and the unseen kidney at 0.56. A contrastive matching loss with a position term beat its appearance-only version by 6.2 points, for 18 of 19 patients. Of 29 ablation arms, 17 lie on the baseline's own recall--precision curve. The protocol PMCR uses never
+scores the slices that hold most of the errors.

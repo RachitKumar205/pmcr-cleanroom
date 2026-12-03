@@ -1,0 +1,89 @@
+\chapter{False Positives and Target-Absent Slices}
+\label{sec:errors}
+
+
+What helps an unseen organ depends on where its errors lie. In Implementation~B, 72\% of the one-shot false
+positives on the right kidney fell on slices that do not contain it, and none of its 15{,}000
+fold-0 training episodes had a query without its target. The controlled study shows the same pattern. Of its
+522{,}402 false-positive voxels on the right kidney, 350{,}456 (67\%) are on the 380 query slices with no
+right kidney, and 341 of those slices have at least one (Table~\ref{tab:b13}). Counting false negatives
+too, these voxels are 59\% of all its errors on that organ. Slices that do contain the kidney still carry
+171{,}946 false positives, more than its 120{,}247 true positives. Our training stream also never contains
+an empty query, so the model is never asked to predict an empty mask. We measured where all of the baseline's right-kidney
+false positives lie, on or off kidney slices, using the CPU readouts of Section~\ref{sec:crr-mech}.
+Across the five folds only 11 fall inside the labelled left kidney. On fold~0 there are 4, and an
+audit of Implementation~B's fold-0 model also found 4. Pooled over folds, about 70\% fall inside
+the labelled liver, which lies next to the right kidney, and the rest are unlabelled background. The
+liver share varies widely by fold, from 14\% to 82\%. On the kidney-free slices of the two median
+patients (Fig.~\ref{fig:masks}), the false positives lie mostly along or behind the liver. On patient
+31's kidney-free slice, spectral PCM marks parts of the liver, and on its kidney slice it misses almost
+the whole kidney.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_masks.pdf}
+\caption[Right-kidney predictions for two median patients]{Right-kidney predictions at the EP2 threshold. The patients are the two whose baseline Dice is
+closest to the median, chosen by a fixed rule. Both are from fold~3, so they share one
+support patient and one trained model per method. Rows show the middle slice containing the kidney and the
+adjacent kidney-free slice with more liver, cropped to the liver and kidney. Dice is for the whole volume.
+Spectral PCM is an ALP model trained with the PCM loss. PMCR combines PCM with CRR as printed, but our
+controlled study trained the two halves separately, so they appear in separate columns. Images: CHAOS,
+CC BY-NC-SA 4.0.}
+\label{fig:masks}
+\end{figure}
+
+This error is invisible to the chunked protocol of SSL-ALPNet, which PMCR adopts, because that protocol
+predicts only on slices that the query label marks as containing the organ. Implementation~A's chunked evaluation confirms this. The largest source of error we measured on the unseen organ would therefore not be
+counted, and results reported under the chunked protocol say nothing about whether a model can tell that
+an organ is absent.
+
+The direct fix is to show the model some empty queries. This arm replaced the query of a nominal 10\% of labelled episodes (1{,}235 in
+all) with a slice from outside the organ's first-to-last span and trained it against an empty mask.
+Seen-organ Dice rose by $+3.76\ci{+2.10}{+5.47}$, with 16 of 19 patients better. False positives on slices
+without the organ fell by 68\% for the liver and 53\% for the spleen, with recall unchanged
+(Fig.~\ref{fig:b13}). The left kidney did not improve ($-1.09$), and its absent-slice false positives
+barely moved. On the unseen right kidney, Dice changed by $-1.42\ci{-3.15}{+0.40}$ and absent-slice false
+positives rose by 10\%. The negatives all came from outside each organ's span.
+
+\begin{table}[htbp]
+\centering
+\caption[False positives with and without target-absent training]{False positives (FP) on query slices without / with the organ, absent slices with any FP, pooled
+recall, and patient-averaged Dice, for the baseline and target-absent training, pooled over folds.}
+\label{tab:b13}
+\setlength{\tabcolsep}{5pt}
+\small
+\begin{tabular}{llrrrcc}
+\toprule
+Organ & Arm & FP absent & FP present & Slices w/ FP & Recall & Dice \\
+\midrule
+Liver & base & 223{,}131 & 262{,}888 & 197/223 & 0.806 & 75.7 \\
+      & absent-trained & 70{,}937 & 188{,}926 & 139/223 & 0.799 & 80.4 \\
+Spleen & base & 122{,}488 & 69{,}862 & 289/390 & 0.836 & 63.8 \\
+       & absent-trained & 57{,}673 & 70{,}610 & 210/390 & 0.841 & 71.5 \\
+L.\ kidney & base & 82{,}915 & 83{,}559 & 256/364 & 0.806 & 62.6 \\
+           & absent-trained & 83{,}070 & 88{,}936 & 232/364 & 0.816 & 61.5 \\
+\midrule
+R.\ kidney & base & 350{,}456 & 171{,}946 & 341/380 & 0.638 & 37.8 \\
+(unseen)   & absent-trained & 385{,}535 & 208{,}078 & 344/380 & 0.688 & 36.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\figbox{0.85}{\begin{tikzpicture}[x=1.55cm,y=0.0095cm,font=\footnotesize]
+\draw[gray!60] (0.3,0) -- (4.7,0);
+\foreach \y in {100,200,300,400}{\draw[gray!25] (0.3,\y) -- (4.7,\y); \node[left] at (0.3,\y) {\y k};}
+\node[left] at (0.3,0) {0};
+\foreach \i/\org/\a/\b in {1/Liver/223.1/70.9, 2/Spleen/122.5/57.7, 3/L.\ kidney/82.9/83.1, 4/R.\ kidney$^{*}$/350.5/385.5}{
+  \fill[gray!55] (\i-0.3,0) rectangle (\i-0.02,\a);
+  \fill[blue!65!black] (\i+0.02,0) rectangle (\i+0.3,\b);
+  \node[below] at (\i,0) {\org};
+}
+\fill[gray!55] (0.5,470) rectangle (0.65,495); \node[right] at (0.65,482) {baseline};
+\fill[blue!65!black] (1.8,470) rectangle (1.95,495); \node[right] at (1.95,482) {target-absent training};
+\end{tikzpicture}}
+\caption[False positives on slices without the organ]{False-positive voxels on query slices that do not contain the organ, pooled over folds.
+$^{*}$Unseen organ.}
+\label{fig:b13}
+\end{figure}

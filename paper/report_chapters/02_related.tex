@@ -1,0 +1,24 @@
+\chapter{Related Work}
+\label{sec:related}
+
+
+\section{Prototype Few-Shot Segmentation}
+PANet \cite{wang2019panet} labels query pixels by cosine
+similarity to masked-average prototypes. SSL-ALPNet \cite{ouyang2020ssl,ouyang2022ssl} adds local
+prototypes from windows that lie almost entirely in one class (ALP) and trains on superpixel
+pseudo-labels. ADNet \cite{hansen2022adnet,hansen2023adnetpp} uses 3D supervoxels and a single foreground
+prototype with a learned threshold. Later methods add query-informed prototypes \cite{shen2023qnet},
+support--query cross-attention \cite{lin2023catnet,zhu2023rpt} or multiple descriptors
+\cite{cheng2024gmrd}. Optimal transport has been used to match local features in few-shot classification
+\cite{zhang2020deepemd}; PMCR \cite{zhang2024pmcr} brought it to segmentation as an auxiliary loss.
+
+\section{Re-Evaluation Studies}
+When training and evaluation are matched, reported gains have often
+shrunk, in metric learning \cite{musgrave2020reality}, language modelling \cite{melis2018state},
+reinforcement learning \cite{henderson2018rl} and 3D medical segmentation \cite{isensee2024revisited}.
+Seed variance can be as large as the differences being reported
+\cite{bouthillier2021variance,henderson2018rl}. Evaluation choices can change conclusions
+\cite{recht2019imagenet,maierhein2018rankings,varoquaux2022pitfalls}, and gains are often credited to
+the wrong component \cite{lipton2018troubling}. Of these failure modes, we check three directly: run-to-run
+variance, the evaluation protocol, and which component a gain should be credited to.
+

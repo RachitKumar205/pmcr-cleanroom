@@ -1,0 +1,22 @@
+\chapter{Summary and Conclusions}
+\label{sec:conclusion}
+
+PMCR's reported gains do not reproduce, and the reason is in its method. PCM's target is the diagonal
+matrix of singular values for every pair of images. It contains no label, it cannot distinguish a
+correct match from a wrong one, and the encoder minimises it by shrinking it. In a controlled study with the reference detached, a deliberately wrong target did as well as the true one. PCM lowered unseen-organ Dice by 10.1 points,
+and seven of nine arms with a PCM term fell below the baseline's own recall--precision curve. CRR's
+graph contributes nothing. A static residual convolution on the query features gained 4.1 points and
+was positive in all five folds, and with a foreground-weighted loss it gained 6.9. We measured the
+cross-patient gap that PMCR asserts, and showed that a contrastive matching loss with position beats its appearance-only version by 6.2 points. Seventeen of 29 ablation arms lie on the baseline's curve, so curve offsets belong next to every Dice
+difference.
+Two thirds of the baseline's false positives lie on slices that PMCR's protocol never scores, and seeing
+them needs whole-volume evaluation.
+
+\section{Limitations}
+Each fold is one training run. Only the right kidney was held out in the
+controlled study. The arms continue a shared model for 5{,}000 updates, and Implementation~A, which
+trains from scratch, gave the same direction for PCM. Patients 19, 21, 32 and 37 were also used during
+development. Without them, the main contrasts keep their direction: query refinement
+$+3.49\ci{+0.03}{+7.41}$, static kernel $+3.16$, spectral PCM $-8.95$, detached true minus sham
+$-3.20$, and target-absent training $-1.78$ unseen and $+3.12$ seen.
+

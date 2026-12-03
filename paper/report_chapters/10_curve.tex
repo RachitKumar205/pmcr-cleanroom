@@ -1,0 +1,74 @@
+\chapter{Recall--Precision Analysis}
+\label{sec:curve}
+
+
+Chapters~\ref{sec:pcm} to~\ref{sec:errors} report many Dice differences on the unseen kidney, some
+positive. Section~\ref{sec:crr-mech} showed that the refinement's gain is mostly matched by raising the baseline's threshold. This chapter reads every arm against the baseline's
+recall--precision curve, defined in Chapter~\ref{sec:design}. The counts are pooled over voxels and
+each fold contributes one training run, so offsets within a tolerance of 0.025 count as on the curve.
+
+Fig.~\ref{fig:curve} shows the 29 ablation arms. They cover PCM, refinement, and changes to the loss, the episode stream and the augmentation. The matching arms are read against the curve in Chapter~\ref{sec:xmatch}. Their recall ranges from 0.36 to 0.85, and their
+precision hardly follows it. For 28 of them it lies between 0.15 and 0.22, and for the live sham it
+is 0.07. Over the same range of recall the baseline's own precision runs from 0.41 down to 0.11.
+Seventeen arms lie within 0.025 of the curve. They include the gated and
+the static query refinement, the foreground cross-entropy and target-absent training
+(Table~\ref{tab:curve}). For these arms the Dice difference on the unseen kidney is a
+shift of operating point, as Section~\ref{sec:crr-mech} showed for the refinements.
+
+Ten arms lie below the curve. Seven of them are among the nine arms that contain a PCM term, and they
+include all four shams. The two PCM arms on the curve both use a true target, the detached one and
+the label-informed one added to refinement with Dice. Falling below the curve therefore goes
+with adding a PCM gradient, whichever target it carries. The other
+three arms below it are a flip augmentation, the replacement refinement as printed, and frozen
+batch-normalisation statistics.
+
+Two arms lie above the curve, and both reweight the cross-entropy towards foreground. They sit at
+high recall, 0.72 and 0.85, where the baseline's precision is low. Doubling the foreground weight
+raised unseen-kidney Dice by 2.80 points and cost the seen organs 1.43. The class-weighted loss left the unseen kidney unchanged within its interval and cost the seen organs 7.27. No arm among the 29 lies more
+than 0.025 above the curve near the baseline's own recall. The auxiliaries of Chapter~\ref{sec:gap},
+measured at matched recall, did not either.
+
+\begin{figure}[htbp]
+\centering
+\figbox{0.85}{\input{parts/curve_fig.tex}}
+\caption[Ablation arms against the baseline's recall--precision curve]{Unseen right kidney, pooled over 19 query patients. Line: the baseline's precision against
+recall as its threshold is swept. Diamond: the baseline at the usual threshold. Dots: the 29 ablation arms, at the usual threshold (PCM in red, refinement in blue, loss, stream and augmentation changes in
+grey). Star: the cross-patient matching arm of
+Chapter~\ref{sec:xmatch}.}
+\label{fig:curve}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption[Arms off the baseline's recall--precision curve]{Arms more than 0.025 from the baseline's recall--precision curve on the unseen kidney, and
+four arms on it for reference. Offset: the arm's precision minus the baseline's precision at the arm's
+recall. Pooled over folds.}
+\label{tab:curve}
+\small
+\setlength{\tabcolsep}{5pt}
+\fitbox{\begin{tabular}{lcccc}
+\toprule
+Arm & Recall & Precision & Baseline & Offset \\
+ & & & at that recall & \\
+\midrule
+Sham PCM, live & 0.367 & 0.073 & 0.388 & $-0.315$ \\
+Query refin.\ + label-inf.\ PCM & 0.357 & 0.178 & 0.408 & $-0.230$ \\
+Flip augmentation & 0.367 & 0.179 & 0.388 & $-0.209$ \\
+Spectral PCM, live & 0.461 & 0.160 & 0.281 & $-0.122$ \\
+Replacement refin.\ (printed) & 0.505 & 0.177 & 0.249 & $-0.072$ \\
+Label-informed PCM & 0.525 & 0.171 & 0.232 & $-0.061$ \\
+Label-inf.\ sham on refin.\,+\,Dice & 0.483 & 0.211 & 0.270 & $-0.059$ \\
+Label-informed sham & 0.551 & 0.174 & 0.219 & $-0.045$ \\
+Detached sham & 0.572 & 0.176 & 0.213 & $-0.038$ \\
+Frozen BatchNorm statistics & 0.593 & 0.171 & 0.203 & $-0.032$ \\
+\midrule
+Static-kernel refin. & 0.533 & 0.213 & 0.232 & $-0.019$ \\
+Query residual refin. & 0.541 & 0.219 & 0.225 & $-0.006$ \\
+Detached true PCM & 0.651 & 0.184 & 0.184 & $+0.000$ \\
+FG cross-entropy & 0.675 & 0.190 & 0.174 & $+0.016$ \\
+\midrule
+CE, foreground $\times2$ & 0.722 & 0.203 & 0.159 & $+0.043$ \\
+CE, class-weighted $(0.05,1)$ & 0.854 & 0.187 & 0.112 & $+0.075$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
